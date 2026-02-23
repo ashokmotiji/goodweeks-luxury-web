@@ -142,11 +142,8 @@ const HotelCard = ({
     </div>
   );
 
-  if (href) {
-    return <Link href={href}>{cardContent}</Link>;
-  }
-
-  return cardContent;
+  // Always wrap with Link for navigation to hotel detail page
+  return <Link href={`/hotel/${id}`}>{cardContent}</Link>;
 }
 
 export default HotelCard;
