@@ -22,40 +22,13 @@ const HomePage = () => {
   const [dates, setDates] = useState<DateRange | undefined>(undefined);
   const [dashboardData, setDashboardData] = useState<ApiResponse | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
+  console.log("selectedLocation", selectedLocation?.description);
   const [guests, setGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0 });
   const [isLoading, setIsLoading] = useState(false);
 
-  // Country name to country code mapping
-  const getCountryCode = (countryName: string): string => {
-    const countryCodes: Record<string, string> = {
-      'United Arab Emirates': 'AE',
-      'UAE': 'AE',
-      'United States': 'US',
-      'USA': 'US',
-      'United Kingdom': 'GB',
-      'UK': 'GB',
-      'India': 'IN',
-      'Canada': 'CA',
-      'Australia': 'AU',
-      'Germany': 'DE',
-      'France': 'FR',
-      'Italy': 'IT',
-      'Spain': 'ES',
-      'Japan': 'JP',
-      'China': 'CN',
-      'Singapore': 'SG',
-      'Malaysia': 'MY',
-      'Thailand': 'TH',
-      'Indonesia': 'ID',
-      'Philippines': 'PH'
-    };
-    
-    return countryCodes[countryName] || countryName.slice(0, 2).toUpperCase();
-  };
-
   const handleSearch = async () => {
     if (!selectedLocation || !dates) {
-      alert('Please select location and dates');
+      // alert('Please select location and dates');
       return;
     }
 
@@ -74,8 +47,8 @@ const HomePage = () => {
         }],
         ResponseTime: 23,
         IsDetailedResponse: true,
-        city: selectedLocation.city,
-        country: getCountryCode(selectedLocation.country),
+        city: selectedLocation.description.split(',')[0],
+        country: selectedLocation.country,
         Filters: {
           Refundable: false,
           NoOfRooms: 1,
@@ -89,7 +62,7 @@ const HomePage = () => {
       
     } catch (error) {
       console.error('Search failed:', error);
-      alert('Search failed. Please try again.');
+      // alert('Search failed. Please try again.');
     } finally {
       setIsLoading(false);
     }
