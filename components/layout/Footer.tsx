@@ -55,7 +55,7 @@ const Footer = () => {
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut" }}
         viewport={{ once: true }}
-        className="max-w-5xl mx-auto px-6 pt-16 pb-12"
+        className="mx-auto px-6 pt-16 pb-12"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-center md:text-left">
 

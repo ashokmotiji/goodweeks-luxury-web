@@ -41,18 +41,17 @@ const Navbar = () => {
   return (
     <>
       <nav
-        className={`sticky top-0 z-40 bg-white transition-shadow duration-300 ${
-          isScrolled ? 'shadow-md' : 'shadow-sm'
-        }`}
+        className={`sticky top-0 z-40 bg-white transition-shadow duration-300 ${isScrolled ? 'shadow-md' : 'shadow-sm'
+          }`}
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-7.5 ">
+          <div className="flex justify-between items-center py-3 sm:py-4 lg:py-5">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">
-              <img 
-                src="/headerlogo.svg" 
-                alt="Goodweek Logo" 
-                className="w-35 h-8 hover:opacity-80 transition-opacity"
+              <img
+                src="/headerlogo.svg"
+                alt="Goodweek Logo"
+                className="w-43 h-10 hover:opacity-80 transition-opacity"
               />
             </Link>
 
@@ -62,11 +61,10 @@ const Navbar = () => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`font-medium transition-colors relative group ${
-                    isActive(item.href)
-                      ? 'text-black'
-                      : 'text-gray-700 hover:text-black'
-                  }`}
+                  className={`font-medium transition-colors relative group ${isActive(item.href)
+                    ? 'text-black'
+                    : 'text-gray-700 hover:text-black'
+                    }`}
                 >
                   {item.label}
                   {isActive(item.href) && (
@@ -98,19 +96,16 @@ const Navbar = () => {
             >
               <div className="w-6 h-6 flex flex-col justify-center gap-1.5">
                 <span
-                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${
-                    isMobileOpen ? 'rotate-45 translate-y-2' : ''
-                  }`}
+                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${isMobileOpen ? 'rotate-45 translate-y-2' : ''
+                    }`}
                 ></span>
                 <span
-                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${
-                    isMobileOpen ? 'opacity-0' : ''
-                  }`}
+                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${isMobileOpen ? 'opacity-0' : ''
+                    }`}
                 ></span>
                 <span
-                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${
-                    isMobileOpen ? '-rotate-45 -translate-y-2' : ''
-                  }`}
+                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${isMobileOpen ? '-rotate-45 -translate-y-2' : ''
+                    }`}
                 ></span>
               </div>
             </button>
