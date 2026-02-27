@@ -1,7 +1,12 @@
 export interface Escape {
   id: number;
   title: string;
-  description: string;
+  address: string;
+  country: string;
+  city: string;
+  rating: string;
+  price: number;
+  currency: string;
   image: string;
   alt: string;
 }
@@ -46,8 +51,8 @@ const EscapeCard = ({ item }: EscapeCardProps) => {
         <h3 className="text-white font-bold text-xl sm:text-2xl leading-tight">
           {item.title}
         </h3>
-        <p className="text-white/75 text-xs sm:text-sm mt-1">
-          {item.description}
+        <p className="text-white/75 text-xs sm:text-sm mt-1 truncate">
+          {item.address}
         </p>
       </div>
     </div>

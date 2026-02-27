@@ -27,3 +27,27 @@ export interface PageData {
     seo: PageSEO;
     sections: PageSection[];
 }
+
+export interface LocationData {
+    country: string;
+    state: string;
+    city: string;
+    lat?: number;
+    lng?: number;
+    description: string;
+    placeId: string;
+}
+
+export interface SearchBarProps {
+    placeholder?: string;
+    label?: string;
+    className?: string;
+    inputClassName?: string;
+    suggestionsClassName?: string;
+    onLocationSelect?: (location: LocationData) => void;
+    onInputChange?: (value: string) => void;
+    disabled?: boolean;
+    showIcon?: boolean;
+    iconPosition?: 'left' | 'right';
+    apiKey?: string;
+}

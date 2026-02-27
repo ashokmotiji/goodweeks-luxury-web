@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import MobileMenu from '../ui/MobileMenu'
+import Button from '../ui/Button'
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -80,12 +81,12 @@ const Navbar = () => {
 
             {/* Desktop CTA Buttons */}
             <div className="hidden md:flex gap-3 items-center">
-              <button className="px-6 py-2 text-gray-700 hover:text-black hover:bg-gray-100 rounded-lg transition-colors font-medium">
+              <Button variant="register" size="md" className="px-6 py-2">
                 Register
-              </button>
-              <button className="px-6 py-2 bg-black text-white rounded-lg hover:bg-gray-800 transition-colors font-medium">
+              </Button>
+              <Button variant="secondary" size="md" className="px-6 py-2">
                 Login
-              </button>
+              </Button>
             </div>
 
             {/* Mobile Menu Button */}

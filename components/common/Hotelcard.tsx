@@ -1,13 +1,16 @@
 import Image from "next/image";
 import { Hotel } from "../sections/Featuredhotels";
+import Button from "../ui/Button";
+import { MapPin } from "lucide-react";
 
 interface HotelCardProps {
   hotel: Hotel;
 }
 
-export default function HotelCard({ hotel }: HotelCardProps) {
+const HotelCard = ({ hotel }: HotelCardProps) => {
   return (
-    <div className="flex-shrink-0 w-full sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
+    <div className="flex flex-col h-full flex-shrink-0 w-full sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
+
       {/* Image */}
       <div className="relative w-full h-56 sm:h-60 lg:h-64 overflow-hidden">
         <Image
@@ -20,21 +23,20 @@ export default function HotelCard({ hotel }: HotelCardProps) {
       </div>
 
       {/* Content */}
-      <div className="p-4">
-        {/* Name */}
-        <h3 className="text-lg font-bold text-gray-900 mb-1">{hotel.name}</h3>
+      <div className="p-4 flex flex-col flex-1">
 
-        {/* Location & Rating Row */}
+        {/* Name */}
+        <h3 className="text-lg font-bold text-gray-900 mb-1">
+          {hotel.name}
+        </h3>
+
+        {/* Location & Rating */}
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-1 text-gray-500 text-sm">
-            <svg
-              className="w-3.5 h-3.5 flex-shrink-0"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
-              <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-            </svg>
-            <span>{hotel.location}</span>
+            <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+            {/* <span>
+              {hotel.city}, {hotel.country}
+            </span> */}
           </div>
 
           <div className="flex items-center gap-1 text-sm">
@@ -45,13 +47,14 @@ export default function HotelCard({ hotel }: HotelCardProps) {
             >
               <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
             </svg>
-            <span className="font-medium text-gray-800">{hotel.rating}</span>
-            <span className="text-gray-400">({hotel.reviews} reviews)</span>
+            <span className="font-medium text-gray-800">
+              {hotel.rating}
+            </span>
           </div>
         </div>
 
-        {/* Divider */}
-        <div className="border-t border-gray-100 pt-4 flex items-center justify-between">
+        {/* Spacer to push button bottom */}
+        <div className="mt-auto border-t border-gray-100 pt-4 flex justify-between items-center">
           <div>
             <span className="text-2xl font-bold text-gray-900">
               ₹{hotel.price.toLocaleString("en-IN")}
@@ -59,11 +62,13 @@ export default function HotelCard({ hotel }: HotelCardProps) {
             <span className="text-sm text-gray-400 ml-1">/ night</span>
           </div>
 
-          <button className="bg-gray-900 hover:bg-gray-700 text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors duration-200 cursor-pointer">
+          <Button variant="secondary" size="md" className="px-5 py-2.5">
             Book Now
-          </button>
+          </Button>
         </div>
       </div>
     </div>
   );
 }
+
+export default HotelCard;

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import Button from "@/components/ui/Button";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -128,7 +129,9 @@ const HotelCard = ({
             </span>
             <span className="text-xs text-gray-400"> / night</span>
           </div>
-          <button
+          <Button
+            variant="secondary"
+            // size="sm"
             onClick={(e) => {
               e.preventDefault();
               onBook?.(id);
@@ -136,7 +139,7 @@ const HotelCard = ({
             className="bg-gray-900 hover:bg-gray-700 active:scale-95 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-all duration-150"
           >
             Book Now
-          </button>
+          </Button>
         </div>
       </div>
     </div>

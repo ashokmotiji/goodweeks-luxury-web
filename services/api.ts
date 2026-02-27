@@ -1,56 +1,96 @@
 import { config } from '@/lib/config';
 
-interface FetchOptions extends RequestInit {
+// ---------------------------------------------------------------------------
+// Types
+// ---------------------------------------------------------------------------
+
+/** Extra Next.js caching options — only meaningful for GET requests. */
+interface GetOptions extends RequestInit {
     /**
      * Next.js revalidation in seconds (ISR).
-     * Set to `false` to disable caching entirely (SSR with no-store).
-     * Set to a number for ISR revalidation interval.
-     * Omit for default Next.js caching behavior.
+     * - `number`  → ISR, revalidate every N seconds.
+     * - `false`   → SSR, no-store (always fresh).
+     * - omitted   → Next.js default caching behaviour.
      */
     revalidate?: number | false;
 }
 
-/**
- * Central fetch wrapper for the external API.
- *
- * - Uses native `fetch` so Next.js can control caching (ISR / SSR / SSG).
- * - Pass `revalidate: 60` for ISR.
- * - Pass `revalidate: false` for SSR (no-store).
- */
-export async function apiFetch<T>(
+/** Options for mutation requests (POST / PUT / PATCH / DELETE). */
+type MutationOptions = Omit<RequestInit, 'method' | 'body'>;
+
+// ---------------------------------------------------------------------------
+// Core
+// ---------------------------------------------------------------------------
+
+async function request<T>(
+    method: string,
     endpoint: string,
-    options: FetchOptions = {}
+    body?: unknown,
+    options: RequestInit = {},
+    revalidate?: number | false
 ): Promise<T> {
-    const { revalidate, next: _next, ...fetchOptions } = options;
-
     const url = `${config.apiUrl}${endpoint}`;
-
-    // Build Next.js cache options
-    const nextOptions: RequestInit & { next?: { revalidate?: number } } = {
-        ...fetchOptions,
+    const { next: _next, ...restOptions } = options as RequestInit & { next?: unknown };
+    const nextOptions: Record<string, unknown> = {
+        method,
+        ...restOptions,
         headers: {
             'Content-Type': 'application/json',
-            ...fetchOptions.headers,
-        },
+            ...(restOptions.headers as Record<string, string>),
+        } as HeadersInit,
+        ...(body !== undefined && { body: JSON.stringify(body) }),
     };
 
     if (revalidate === false) {
-        // SSR — no caching
         nextOptions.cache = 'no-store';
     } else if (typeof revalidate === 'number') {
-        // ISR — revalidate every N seconds
         nextOptions.next = { revalidate };
     }
 
-    const response = await fetch(url, nextOptions);
+    const response = await fetch(url, nextOptions as RequestInit);
 
     if (!response.ok) {
         console.error(
-            `[API Error] ${response.status}: ${response.statusText}`,
+            `[API Error] ${method} ${response.status}: ${response.statusText}`,
             url
         );
         throw new Error(`API Error: ${response.status} ${response.statusText}`);
     }
 
+    if (response.status === 204) {
+        return undefined as T;
+    }
+
     return response.json() as Promise<T>;
 }
+
+// ---------------------------------------------------------------------------
+// Public helpers
+// ---------------------------------------------------------------------------
+
+/** GET — supports Next.js ISR / SSR caching via `revalidate`. */
+export function apiGet<T>(endpoint: string, options: GetOptions = {}): Promise<T> {
+    const { revalidate, ...rest } = options;
+    return request<T>('GET', endpoint, undefined, rest, revalidate);
+}
+
+/** POST — sends `body` as JSON; no caching. */
+export function apiPost<T>(endpoint: string, body?: unknown, options: MutationOptions = {}): Promise<T> {
+    return request<T>('POST', endpoint, body, options);
+}
+
+/** PUT — replaces a resource. */
+export function apiPut<T>(endpoint: string, body?: unknown, options: MutationOptions = {}): Promise<T> {
+    return request<T>('PUT', endpoint, body, options);
+}
+
+/** PATCH — partially updates a resource. */
+export function apiPatch<T>(endpoint: string, body?: unknown, options: MutationOptions = {}): Promise<T> {
+    return request<T>('PATCH', endpoint, body, options);
+}
+
+/** DELETE — removes a resource. */
+export function apiDelete<T>(endpoint: string, options: MutationOptions = {}): Promise<T> {
+    return request<T>('DELETE', endpoint, undefined, options);
+}
+ 

@@ -1,6 +1,7 @@
 "use client";
 import HotelDetail from "@/components/common/Hoteldetail";
-import SearchBar from "@/components/common/SearchPanel";
+import SearchBar from "@/components/common/Search/SearchBar";
+// import SearchBar from "@/components/common/SearchPanel";
 
 const Page = () => {
     return (

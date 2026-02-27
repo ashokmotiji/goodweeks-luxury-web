@@ -7,79 +7,22 @@ export interface Hotel {
     id: number;
     name: string;
     location: string;
+    country: string;
+    city: string;
     rating: number;
     reviews: number;
     price: number;
     imageUrl: string;
 }
 
-const FeaturedHotels = () => {
+interface FeaturedHotelsProps {
+    hotels?: Hotel[];
+}
+
+const FeaturedHotels = ({ hotels = [] }: FeaturedHotelsProps) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(true);
-
-    const hotels: Hotel[] = [
-        {
-            id: 1,
-            name: "Burj Al Arab in Dubai",
-            location: "Dubai, UAE",
-            rating: 4.9,
-            reviews: 328,
-            price: 6500,
-            imageUrl:
-                "https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?w=800&q=80",
-        },
-        {
-            id: 2,
-            name: "Azure Paradise Resort",
-            location: "Maldives",
-            rating: 4.9,
-            reviews: 328,
-            price: 6500,
-            imageUrl:
-                "https://images.unsplash.com/photo-1540202404-a2f29016b523?w=800&q=80",
-        },
-        {
-            id: 3,
-            name: "Azure Paradise Resort",
-            location: "Maldives",
-            rating: 4.9,
-            reviews: 328,
-            price: 6500,
-            imageUrl:
-                "https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?w=800&q=80",
-        },
-        {
-            id: 4,
-            name: "The Grand Palazzo",
-            location: "Venice, Italy",
-            rating: 4.8,
-            reviews: 214,
-            price: 8900,
-            imageUrl:
-                "https://images.unsplash.com/photo-1568084680786-a84f91d1153c?w=800&q=80",
-        },
-        {
-            id: 5,
-            name: "Santorini Cliffside Villa",
-            location: "Santorini, Greece",
-            rating: 4.9,
-            reviews: 412,
-            price: 7200,
-            imageUrl:
-                "https://images.unsplash.com/photo-1570077188670-e3a8d69ac5ff?w=800&q=80",
-        },
-        {
-            id: 6,
-            name: "Bali Jungle Retreat",
-            location: "Ubud, Bali",
-            rating: 4.7,
-            reviews: 189,
-            price: 4500,
-            imageUrl:
-                "https://images.unsplash.com/photo-1537640538966-79f369143f8f?w=800&q=80",
-        },
-    ];
 
 
     const checkScroll = () => {

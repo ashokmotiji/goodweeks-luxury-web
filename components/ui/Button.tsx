@@ -1,9 +1,10 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'outline';
+    variant?: 'primary' | 'secondary' | 'outline' | 'register';
     size?: 'sm' | 'md' | 'lg';
     href?: string;
+    icon?: React.ReactNode;
     children: React.ReactNode;
 }
 
@@ -15,26 +16,42 @@ const sizeClasses = {
 
 const variantClasses = {
     primary:
-        'bg-primary text-white border-primary hover:bg-primary-dark hover:border-primary-dark hover:-translate-y-0.5 hover:shadow-card',
+        'bg-primary text-white border-primary hover:bg-primary-dark hover:border-primary-dark hover:shadow-card',
     secondary:
-        'bg-secondary text-white border-secondary hover:bg-slate-800 hover:-translate-y-0.5 hover:shadow-card',
+        'bg-secondary text-white border-secondary hover:bg-slate-800 hover:shadow-card',
     outline:
-        'bg-transparent text-primary border-primary hover:bg-primary hover:text-white hover:-translate-y-0.5',
+        'bg-transparent text-primary border-primary hover:bg-primary hover:text-white',
+    register:
+        'bg-gray-100 text-black border-transparent hover:bg-gray-200',
+
 } as const;
 
 export default function Button({
     variant = 'primary',
     size = 'md',
     href,
+    icon,
     children,
     className = '',
     ...props
 }: ButtonProps) {
-    const classes = `inline-flex items-center justify-center font-semibold border-2 rounded-xl cursor-pointer transition-all duration-150 whitespace-nowrap ${variantClasses[variant]} ${sizeClasses[size]} ${className}`.trim();
+    const classes = `
+        inline-flex items-center justify-center
+        font-semibold
+        border-2
+        rounded-full
+        cursor-pointer
+        transition-all duration-150
+        whitespace-nowrap
+        ${variantClasses[variant]}
+        ${sizeClasses[size]}
+        ${className}
+        `.trim();
 
     if (href) {
         return (
             <a href={href} className={classes}>
+                {icon && <span className="mr-2">{icon}</span>}
                 {children}
             </a>
         );
@@ -42,6 +59,7 @@ export default function Button({
 
     return (
         <button className={classes} {...props}>
+            {icon && <span className="mr-2">{icon}</span>}
             {children}
         </button>
     );

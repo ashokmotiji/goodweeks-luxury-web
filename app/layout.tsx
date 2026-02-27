@@ -11,14 +11,14 @@ const inter = Inter({
   variable: '--font-sans',
 });
 
-export const metadata: Metadata = {
-  title: {
-    default: config.siteName,
-    template: `%s | ${config.siteName}`,
-  },
-  description: 'Welcome to our company website.',
-  metadataBase: new URL(config.siteUrl),
-};
+// export const metadata: Metadata = {
+//   title: {
+//     default: config.siteName,
+//     template: `%s | ${config.siteName}`,
+//   },
+//   description: 'Welcome to our company website.',
+//   metadataBase: new URL(config.siteUrl),
+// };
 
 export default function RootLayout({
   children,
