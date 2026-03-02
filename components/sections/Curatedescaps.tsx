@@ -56,7 +56,7 @@ const CuratedEscapes = ({
   const isAtEnd = activeIndex === escapes.length - 1;
 
   return (
-    <section className={`w-full px-4 sm:px-8 lg:px-7 py-10 lg:py-16 bg-white select-none ${className}`}>
+    <section className={`container mx-auto px-[70px] py-[40px] bg-white select-none ${className}`}>
       {/* Header */}
       <div className="flex items-start justify-between mb-8">
         <div>

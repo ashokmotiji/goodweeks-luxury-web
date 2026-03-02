@@ -29,9 +29,8 @@ const HeroSection = ({
   }, [slides.length, interval]);
 
   return (
-    <div className={`px-4 sm:px-6 lg:px-8 py-6 ${className}`}>
-      <section className="relative mx-auto w-full max-w-7xl h-[85vh] min-h-[700px] max-h-[780px] rounded-3xl flex items-center justify-center shadow-xl">
-
+    <div className={`p-[30px] ${className}`}>
+      <section className="relative container mx-auto w-full h-[85vh] min-h-[700px] max-h-[780px] rounded-3xl flex items-center justify-center shadow-xl">
         {/* Background Slides */}
         <div className="absolute inset-0 rounded-3xl overflow-hidden">
           {slides.map((slide, index) => (

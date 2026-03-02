@@ -20,7 +20,7 @@ const ExploreFlightSection: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col justify-start h-full px-6 sm:px-6 md:px-6 pt-10">
+      <div className="relative z-10 flex flex-col justify-start h-full container mx-auto px-[70px] py-[40px]">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 text-white text-xs font-medium px-4 py-1.5 rounded-full w-fit mb-5">
           <SendHorizontal className="w-4 h-4" />
@@ -35,7 +35,7 @@ const ExploreFlightSection: React.FC = () => {
         </h1>
 
         {/* CTA Button */}
-        <Button variant="secondary" className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 active:scale-95 text-white text-sm font-semibold px-6 py-3 rounded-lg transition-all duration-200 w-fit">
+        <Button variant="primary" className="inline-flex items-center gap-2 text-white text-sm font-semibold px-6 py-3 rounded-lg transition-all duration-200 w-fit">
           Explore Flights
           <ArrowRight className="w-4 h-4" />
         </Button>

@@ -62,7 +62,7 @@ const HotelCard = ({ hotel }: HotelCardProps) => {
             <span className="text-sm text-gray-400 ml-1">/ night</span>
           </div>
 
-          <Button variant="secondary" size="md" className="px-5 py-2.5">
+          <Button variant="primary" size="md" className="px-5 py-2.5">
             Book Now
           </Button>
         </div>

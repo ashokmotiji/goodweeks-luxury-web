@@ -13,7 +13,7 @@ const SearchBar = ({
   placeholder = "Where are you going?",
   label = "Location",
   className = "flex flex-col gap-1.5 relative w-full max-w-md",
-  inputClassName = "w-full px-4 py-2 rounded-xl border border-gray-200 bg-white hover:border-gray-300 transition-all duration-200 text-left shadow-sm",
+  inputClassName = "w-full px-4 py-2 rounded-xl border border-black bg-white hover:border-gray-800 focus:border-black transition-all duration-200 text-left shadow-sm",
   suggestionsClassName = "absolute w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg z-50 max-h-60 overflow-y-auto",
   onLocationSelect,
   onInputChange,

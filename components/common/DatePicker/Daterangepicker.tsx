@@ -45,7 +45,7 @@ const DateRangePicker = ({
         type="button"
         onClick={() => setOpen(!open)}
         className="w-full flex items-center gap-3 
-        px-4 py-2.5 rounded-xl border border-gray-200 bg-white hover:border-gray-300 transition-all duration-200 text-left shadow-sm"
+        px-4 py-2.5 rounded-xl border border-black bg-white hover:border-gray-800 focus:border-black transition-all duration-200 text-left shadow-sm"
       >
         <Calendar size={18} className="text-gray-500" />
 
@@ -69,6 +69,7 @@ const DateRangePicker = ({
             selected={value}
             onSelect={onChange}
             numberOfMonths={numberOfMonths}
+            disabled={{ before: new Date() }}
           />
         </div>
       )}

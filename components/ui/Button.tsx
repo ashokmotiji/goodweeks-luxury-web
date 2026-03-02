@@ -6,6 +6,7 @@ interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
     href?: string;
     icon?: React.ReactNode;
     children: React.ReactNode;
+    onClick?: () => void;
 }
 
 const sizeClasses = {
@@ -16,7 +17,7 @@ const sizeClasses = {
 
 const variantClasses = {
     primary:
-        'bg-primary text-white border-primary hover:bg-primary-dark hover:border-primary-dark hover:shadow-card',
+        'bg-[#0A0A0A] text-white border-transparent hover:bg-[#1A1A1A] hover:shadow-card',
     secondary:
         'bg-secondary text-white border-secondary hover:bg-slate-800 hover:shadow-card',
     outline:
@@ -33,13 +34,14 @@ export default function Button({
     icon,
     children,
     className = '',
+    onClick,
     ...props
 }: ButtonProps) {
     const classes = `
         inline-flex items-center justify-center
         font-semibold
         border-2
-        rounded-full
+        rounded-[8px]
         cursor-pointer
         transition-all duration-150
         whitespace-nowrap
@@ -58,7 +60,7 @@ export default function Button({
     }
 
     return (
-        <button className={classes} {...props}>
+        <button className={classes} {...props} onClick={onClick}>
             {icon && <span className="mr-2">{icon}</span>}
             {children}
         </button>

@@ -130,10 +130,9 @@ const HotelCard = ({
             <span className="text-xs text-gray-400"> / night</span>
           </div>
           <Button
-            variant="secondary"
+            variant="primary"
             // size="sm"
-            onClick={(e) => {
-              e.preventDefault();
+            onClick={() => {
               onBook?.(id);
             }}
             className="bg-gray-900 hover:bg-gray-700 active:scale-95 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-all duration-150"

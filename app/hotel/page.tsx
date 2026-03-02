@@ -7,7 +7,16 @@ import FilterSidebar, {
 } from "@/components/common/filters";
 import HotelGrid from "@/app/hotel/componenets/Hotelgrid";
 import { HotelCardProps } from "@/app/hotel/componenets/Hotelcard";
+import {ArrowDownUp} from "lucide-react"
 import HeroSection from "@/components/sections/HeroSection";
+import SearchBar from "@/components/common/Search/SearchBar";
+import DateRangePicker, { DateRange } from "@/components/common/DatePicker/Daterangepicker";
+import GuestSection from "@/components/common/Guest/GuestSection";
+import { LocationData } from "@/types/page.types";
+import { GuestCounts } from "@/components/common/Guest/GuestSection";
+import Button from "@/components/ui/Button";
+import { Search } from "lucide-react";
+
 
 // ─── Mock Data ────────────────────────────────────────────────────────────────
 
@@ -130,6 +139,11 @@ const HotelsPage = () => {
   const [filters, setFilters] = useState<FilterState>(defaultFilters);
   const [sortBy, setSortBy] = useState<SortOption>("recommended");
   const [sortOpen, setSortOpen] = useState(false);
+  const [dates, setDates] = useState<DateRange | undefined>(undefined);
+  const [guests, setGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0 });
+  const [isLoading, setIsLoading] = useState(false);
+
+  const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
 
   // Client-side filtering + sorting (replace with API call in production)
   const filteredHotels = useMemo(() => {
@@ -154,11 +168,68 @@ const HotelsPage = () => {
 
   const handleBook = (id: string | number) => {
     alert(`Booking hotel #${id}`);
-  };
+  }; 
+
+  const handleSearch = () => {
+    console.log("Search clicked");
+  } 
 
   return (
     <main className="min-h-screen bg-gray-50">
-      <HeroSection slides={[]} />
+      {/* ───────── Hero Wrapper ───────── */}
+      <div className="relative bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
+        <div className="w-full h-[60vh] max-w-7xl pt-[70px] pb-[70px] flex flex-col items-center">
+
+            {/* Search Card */}
+            <div className="w-full max-w-5xl xl:max-w-6xl pointer-events-auto">
+              <div className="bg-white/95 backdrop-blur-lg rounded-3xl 
+                p-5 sm:p-6 md:p-8 transition-all">
+
+                {/* ✅ Responsive Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
+
+                  {/* Location */}
+                  <div className="w-full">
+                    <SearchBar 
+                      onLocationSelect={setSelectedLocation}
+                    />
+                  </div>
+
+                  {/* Dates */}
+                  <div className="w-full">
+                    <p className="text-sm mb-1.5 font-medium">Dates</p>
+                    <DateRangePicker
+                      value={dates}
+                      onChange={setDates}
+                      label="Dates"
+                      numberOfMonths={2}
+                    />
+                  </div>
+
+                  {/* Guests */}
+                  <div className="w-full sm:col-span-2 lg:col-span-1">
+                    <GuestSection 
+                      label="Guests" 
+                      value={guests}
+                      onChange={setGuests}
+                    />
+                  </div>
+
+                </div>
+                <Button 
+                  variant="primary" 
+                  size="lg" 
+                  className="w-full rounded-[140px]" 
+                  icon={<Search size={20} />}
+                  onClick={handleSearch}
+                  disabled={isLoading}
+                >
+                  {isLoading ? 'Searching...' : 'Search'}
+                </Button>
+              </div>
+            </div>
+          </div>
+      </div>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* Top bar */}
         <div className="flex items-center justify-between mb-5">
@@ -175,19 +246,7 @@ const HotelsPage = () => {
               onClick={() => setSortOpen((v) => !v)}
               className="flex items-center gap-2 border border-gray-200 bg-white rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:border-gray-400 transition-colors"
             >
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                viewBox="0 0 24 24"
-                stroke="currentColor"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M3 4h13M3 8h9m-9 4h6m4 0l4-4m0 0l4 4m-4-4v12"
-                />
-              </svg>
+              <ArrowDownUp size={20} />
               Sort
             </button>
             {sortOpen && (

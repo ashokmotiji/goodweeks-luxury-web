@@ -22,13 +22,11 @@ const HomePage = () => {
   const [dates, setDates] = useState<DateRange | undefined>(undefined);
   const [dashboardData, setDashboardData] = useState<ApiResponse | null>(null);
   const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
-  console.log("selectedLocation", selectedLocation?.description);
   const [guests, setGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0 });
   const [isLoading, setIsLoading] = useState(false);
 
   const handleSearch = async () => {
     if (!selectedLocation || !dates) {
-      // alert('Please select location and dates');
       return;
     }
 
@@ -135,14 +133,14 @@ const HomePage = () => {
     <div className="bg-gray-50 min-h-screen">
 
       {/* ───────── Hero Wrapper ───────── */}
-      <div className="relative">
+      <div className="relative ">
 
         <HeroSection slides={slides} />
 
         {/* Overlay */}
         <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
 
-          <div className="w-full max-w-7xl px-4 sm:px-6 lg:px-8 flex flex-col items-center">
+          <div className="w-full max-w-7xl p-[30px] flex flex-col items-center">
 
             {/* Hero Text */}
             <div className="text-center mb-10">
@@ -197,9 +195,9 @@ const HomePage = () => {
 
                 </div>
                 <Button 
-                  variant="secondary" 
+                  variant="primary" 
                   size="lg" 
-                  className="w-full" 
+                  className="w-full rounded-[140px]" 
                   icon={<Search size={20} />}
                   onClick={handleSearch}
                   disabled={isLoading}
