@@ -20,7 +20,7 @@ const ExploreFlightSection: React.FC = () => {
       </div>
 
       {/* Content */}
-      <div className="relative z-10 flex flex-col justify-start h-full container mx-auto px-[70px] py-[40px]">
+      <div className="relative z-10 flex flex-col justify-start h-full container px-[70px] py-[40px]">
         {/* Badge */}
         <div className="inline-flex items-center gap-2 bg-white/20 backdrop-blur-sm border border-white/30 text-white text-xs font-medium px-4 py-1.5 rounded-full w-fit mb-5">
           <SendHorizontal className="w-4 h-4" />

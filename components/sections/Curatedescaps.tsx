@@ -56,79 +56,81 @@ const CuratedEscapes = ({
   const isAtEnd = activeIndex === escapes.length - 1;
 
   return (
-    <section className={`container mx-auto px-[70px] py-[40px] bg-white select-none ${className}`}>
-      {/* Header */}
-      <div className="flex items-start justify-between mb-8">
-        <div>
-          <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
-            {title}
-          </h2>
-          <p className="mt-1.5 text-sm sm:text-base text-gray-500">
-            {description}
-          </p>
-        </div>
+    <section className={` bg-white`}>
+      <div className={`container px-[70px] py-[40px] bg-white select-none ${className}`}>
+        {/* Header */}
+        <div className="flex items-start justify-between mb-8">
+          <div>
+            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 leading-tight">
+              {title}
+            </h2>
+            <p className="mt-1.5 text-sm sm:text-base text-gray-500">
+              {description}
+            </p>
+          </div>
 
-        {/* Nav Arrows */}
-        <div className="flex items-center gap-2 mt-1 shrink-0 ml-4">
-          <button
-            onClick={prev}
-            disabled={isAtStart}
-            aria-label="Previous"
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-gray-300 flex items-center justify-center transition-all duration-200 ${isAtStart
+          {/* Nav Arrows */}
+          <div className="flex items-center gap-2 mt-1 shrink-0 ml-4">
+            <button
+              onClick={prev}
+              disabled={isAtStart}
+              aria-label="Previous"
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-gray-300 flex items-center justify-center transition-all duration-200 ${isAtStart
                 ? "opacity-30 cursor-not-allowed"
                 : "hover:bg-gray-100 hover:border-gray-400 cursor-pointer"
-              }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="15 18 9 12 15 6" />
-            </svg>
-          </button>
+                }`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="15 18 9 12 15 6" />
+              </svg>
+            </button>
 
-          <button
-            onClick={next}
-            disabled={isAtEnd}
-            aria-label="Next"
-            className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-gray-300 flex items-center justify-center transition-all duration-200 ${isAtEnd
+            <button
+              onClick={next}
+              disabled={isAtEnd}
+              aria-label="Next"
+              className={`w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-gray-300 flex items-center justify-center transition-all duration-200 ${isAtEnd
                 ? "opacity-30 cursor-not-allowed"
                 : "hover:bg-gray-100 hover:border-gray-400 cursor-pointer"
-              }`}
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <polyline points="9 18 15 12 9 6" />
-            </svg>
-          </button>
+                }`}
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <polyline points="9 18 15 12 9 6" />
+              </svg>
+            </button>
+          </div>
         </div>
-      </div>
 
-      {/* Slider Track — scroll-snap handles all movement */}
-      <div
-        ref={trackRef}
-        className="
+        {/* Slider Track — scroll-snap handles all movement */}
+        <div
+          ref={trackRef}
+          className="
           flex gap-4 sm:gap-4
           overflow-x-auto scroll-smooth
           snap-x snap-mandatory
           scrollbar-hide
           pb-1
         "
-        // Hide scrollbar cross-browser via inline style (Tailwind `scrollbar-hide` needs the plugin)
-        style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
-      >
-        {escapes.map((item) => (
-          <EscapeCard key={item.id} item={item} />
-        ))}
-      </div>
+          // Hide scrollbar cross-browser via inline style (Tailwind `scrollbar-hide` needs the plugin)
+          style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
+        >
+          {escapes.map((item) => (
+            <EscapeCard key={item.id} item={item} />
+          ))}
+        </div>
 
-      {/* Dot indicators — mobile only */}
-      <div className="flex justify-center gap-1.5 mt-6 sm:hidden">
-        {escapes.map((_, i) => (
-          <button
-            key={i}
-            onClick={() => scrollToIndex(i)}
-            className={`h-1.5 rounded-full transition-all duration-300 ${i === activeIndex ? "w-6 bg-gray-800" : "w-1.5 bg-gray-300"
-              }`}
-            aria-label={`Go to slide ${i + 1}`}
-          />
-        ))}
+        {/* Dot indicators — mobile only */}
+        <div className="flex justify-center gap-1.5 mt-6 sm:hidden">
+          {escapes.map((_, i) => (
+            <button
+              key={i}
+              onClick={() => scrollToIndex(i)}
+              className={`h-1.5 rounded-full transition-all duration-300 ${i === activeIndex ? "w-6 bg-gray-800" : "w-1.5 bg-gray-300"
+                }`}
+              aria-label={`Go to slide ${i + 1}`}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

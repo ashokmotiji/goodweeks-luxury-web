@@ -142,6 +142,11 @@
     .spinner {
         @apply w-10 h-10 border-3 border-border-default border-t-primary rounded-full animate-spin;
     }
+
+    .container {
+        margin: 0 auto;
+        padding: 0 30px;
+    }
 }
 
 /*

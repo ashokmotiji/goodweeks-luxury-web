@@ -52,7 +52,7 @@ const FeaturedHotels = ({ hotels = [] }: FeaturedHotelsProps) => {
     };
 
     return (
-        <section className="container mx-auto px-[70px] py-[40px]">
+        <section className="container px-[70px] py-[40px]">
             {/* Header */}
             <div className="flex items-start justify-between mb-6">
                 <div>

@@ -47,7 +47,7 @@ const Navbar = () => {
         className={`sticky top-0 z-40 bg-white transition-shadow duration-300 ${isScrolled ? 'shadow-md' : 'shadow-sm'
           }`}
       >
-        <div className="container mx-auto px-[30px] ">
+        <div className="container">
           <div className="flex justify-between items-center py-3 sm:py-4 lg:py-5">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">

@@ -43,27 +43,29 @@ const iconMap: Record<string, React.ReactNode> = {
 
 const WhyChooseSection: React.FC = () => {
   return (
-    <section className="container mx-auto px-[70px] py-[40px] bg-gray-50">
-      {/* Heading */}
-      <div className="mb-10 text-center">
-        <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">
-          Why Choose Goodweeks
-        </h2>
-        <p className="text-gray-500 text-sm sm:text-base">
-          Your trusted partner for premium travel experiences
-        </p>
-      </div>
+    <section className="bg-[#FAFAFA]">
+      <div className="container px-[70px] py-[40px]">
+        {/* Heading */}
+        <div className="mb-10 text-center">
+          <h2 className="text-3xl sm:text-4xl font-extrabold text-gray-900 mb-2">
+            Why Choose Goodweeks
+          </h2>
+          <p className="text-gray-500 text-sm sm:text-base">
+            Your trusted partner for premium travel experiences
+          </p>
+        </div>
 
-      {/* Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-        {features.map((feature) => (
-          <FeatureCard
-            key={feature.id}
-            icon={iconMap[feature.iconName]}
-            title={feature.title}
-            description={feature.description}
-          />
-        ))}
+        {/* Cards Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          {features.map((feature) => (
+            <FeatureCard
+              key={feature.id}
+              icon={iconMap[feature.iconName]}
+              title={feature.title}
+              description={feature.description}
+            />
+          ))}
+        </div>
       </div>
     </section>
   );

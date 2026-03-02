@@ -32,42 +32,26 @@ const Footer = () => {
   ];
 
   return (
-    <footer className="relative text-white overflow-hidden">
-
-      {/* ───────── Background Layers ───────── */}
-
-      {/* Base black */}
-      <div className="absolute inset-0 -z-20 bg-black" />
-
-      {/* Premium radial glow */}
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_center,rgba(255,255,255,0.12),transparent_55%)]" />
-
-      {/* Soft blur glow */}
-      <div className="absolute top-[-200px] left-1/2 -translate-x-1/2 w-[700px] h-[400px] bg-white/10 blur-[120px] rounded-full -z-10" />
-
-      {/* Subtle gradient fade */}
-      <div className="absolute inset-0 -z-10 bg-gradient-to-b from-[#1a1a1a] via-[#0f0f0f] to-black" />
-
-      {/* ───────── Content ───────── */}
-
+    <footer className="text-white overflow-hidden bg-gradient-to-b from-[rgb(76,76,76)] via-[rgb(28,28,28)] to-[rgb(10,10,10)]">
       <motion.div
         initial={{ opacity: 0, y: 60 }}
         whileInView={{ opacity: 1, y: 0 }}
         transition={{ duration: 1, ease: "easeOut" }}
         viewport={{ once: true }}
-        className="container mx-auto px-[150px] pt-[64px] pb-[80px]"
+        className="container px-[150px] pt-[64px] pb-[80px]"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-10 text-center md:text-left">
 
           {/* Brand */}
           <div className="flex flex-col items-center md:items-start">
-            <div className="mb-5">
-              <Image
-                src="/footerlogo.png"
-                alt="Goodweeks Logo"
-                width={140}
-                height={40}
-              />
+            <div className="mb-4">
+              <Link href="/" className="flex items-center gap-2 group">
+                <img
+                  src="/footer-logo.svg"
+                  alt="Goodweek Logo"
+                  className="w-43 h-10 hover:opacity-80 transition-opacity"
+                />
+              </Link>
             </div>
 
             <p className="text-sm text-white/55 leading-relaxed max-w-xs mb-6">
@@ -99,7 +83,7 @@ const Footer = () => {
 
           {/* Company */}
           <div>
-            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-5 tracking-wide">
+            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
               Company
             </h3>
             <ul className="space-y-3">
@@ -118,7 +102,7 @@ const Footer = () => {
 
           {/* Support */}
           <div>
-            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-5 tracking-wide">
+            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
               Support
             </h3>
             <ul className="space-y-3">
@@ -137,7 +121,7 @@ const Footer = () => {
 
           {/* Legal */}
           <div>
-            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-5 tracking-wide">
+            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
               Legal
             </h3>
             <ul className="space-y-3">
