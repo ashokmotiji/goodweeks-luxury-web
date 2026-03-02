@@ -1,7 +1,6 @@
 import React from 'react';
 
 interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-    variant?: 'primary' | 'secondary' | 'outline' | 'register' | 'custom';
     size?: 'sm' | 'md' | 'lg';
     href?: string;
     icon?: React.ReactNode;
@@ -17,47 +16,31 @@ const sizeClasses = {
 } as const;
 
 
-export default function Button({
-    variant = 'primary',
+const Button = ({
     size = 'md',
-    href,
     icon,
     children,
     className = '',
     type = 'button',
-    BackgroundColor = '#0A0A0A',
     ...props
-}: ButtonProps) {
-    const inlineStyles = { backgroundColor: BackgroundColor };
+}: ButtonProps) => {
 
-    const classes = `
-        inline-flex items-center justify-center
+    return (
+        <button className={`${className} inline-flex items-center justify-center
         font-semibold
         border-2
-        rounded-full
+        rounded-lg
         cursor-pointer
         transition-all duration-150
         whitespace-nowrap
-        text-white
+        text-[#FFFFFF]
         border-transparent
         hover:opacity-80
-        ${sizeClasses[size]}
-        ${className}
-        `.trim();
-
-    if (href) {
-        return (
-            <a href={href} className={classes} style={inlineStyles}>
-                {icon && <span className="mr-2">{icon}</span>}
-                {children}
-            </a>
-        );
-    }
-
-    return (
-        <button className={classes} {...props} type={type} style={inlineStyles}>
+        bg-[#0A0A0A]`} {...props} type={type} >
             {icon && <span className="mr-2">{icon}</span>}
             {children}
         </button>
     );
 }
+
+export default Button;

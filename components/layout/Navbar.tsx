@@ -4,9 +4,9 @@ import { useState, useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import MobileMenu from '../ui/MobileMenu'
-import Button from '../ui/Button'
 import Login from '../Authentication/Login'
 import Register from '../Authentication/Register'
+import Button from '../common/Button/Button'
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
@@ -83,15 +83,13 @@ const Navbar = () => {
             {/* Desktop CTA Buttons */}
             <div className="hidden md:flex gap-3 items-center">
               <Button
-                variant="register"
                 size="md"
-                className="px-6 py-2"
+                className="px-6 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] !text-[#0A0A0A]"
                 onClick={() => setActiveModal('register')}
               >
                 Register
               </Button>
               <Button
-                variant="secondary"
                 size="md"
                 className="px-6 py-2"
                 onClick={() => setActiveModal('login')}
@@ -101,9 +99,10 @@ const Navbar = () => {
             </div>
 
             {/* Mobile Menu Button */}
-            <button
+            <Button
+              size="sm"
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="md:hidden p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              className="md:hidden !p-2 hover:!bg-gray-100 !rounded-lg !border-0 !bg-transparent"
               aria-label="Toggle menu"
               aria-expanded={isMobileOpen}
             >
@@ -121,7 +120,7 @@ const Navbar = () => {
                     }`}
                 ></span>
               </div>
-            </button>
+            </Button>
           </div>
         </div>
       </nav>

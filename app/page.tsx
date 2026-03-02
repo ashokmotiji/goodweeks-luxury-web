@@ -10,13 +10,13 @@ import SearchBar from "@/components/common/Search/SearchBar";
 import GuestSection from "@/components/common/Guest/GuestSection";
 import DateRangePicker, { DateRange } from "@/components/common/DatePicker/Daterangepicker";
 import { Search } from "lucide-react";
-import Button from "@/components/ui/Button";
 import { getDashboardData } from "@/services/dashboard/dashboard.service";
 import { ApiResponse } from "@/types/dashboard/dashboard.types";
 import { searchHotels } from "@/services/search/search.service";
 import { SearchRequest } from "@/types/search/search.types";
 import { LocationData } from "@/types/page.types";
 import { GuestCounts } from "@/components/common/Guest/GuestSection";
+import Button from "@/components/common/Button/Button";
 
 const HomePage = () => {
   const [dates, setDates] = useState<DateRange | undefined>(undefined);
@@ -33,7 +33,7 @@ const HomePage = () => {
     }
 
     setIsLoading(true);
-    
+
     try {
       const searchRequest: SearchRequest = {
         CheckIn: dates?.from?.toISOString().split('T')[0] || '',
@@ -59,7 +59,7 @@ const HomePage = () => {
       const results = await searchHotels(searchRequest);
       console.log('Search results:', results);
       // TODO: Navigate to results page or display results
-      
+
     } catch (error) {
       console.error('Search failed:', error);
       // alert('Search failed. Please try again.');
@@ -74,10 +74,10 @@ const HomePage = () => {
     const addressParts = hotel.hotel_details.address.split(',');
     const city = addressParts[addressParts.length - 2]?.trim() || '';
     const country = addressParts[addressParts.length - 1]?.trim() || '';
-    
+
     // Get lowest price from available rooms
     const lowestPrice = hotel.Rooms?.[0]?.TotalFare || 0;
-    
+
     return {
       id: index + 1,
       title: hotel.hotel_details.hotel_name,
@@ -98,7 +98,7 @@ const HomePage = () => {
     const addressParts = hotel.hotel_details.address.split(',');
     const city = addressParts[addressParts.length - 2]?.trim() || '';
     const country = addressParts[addressParts.length - 1]?.trim() || '';
-    
+
     return {
       id: index + 1,
       name: hotel.hotel_details.hotel_name,
@@ -170,7 +170,7 @@ const HomePage = () => {
 
                   {/* Location */}
                   <div className="w-full">
-                    <SearchBar 
+                    <SearchBar
                       onLocationSelect={setSelectedLocation}
                     />
                   </div>
@@ -188,18 +188,17 @@ const HomePage = () => {
 
                   {/* Guests */}
                   <div className="w-full sm:col-span-2 lg:col-span-1">
-                    <GuestSection 
-                      label="Guests" 
+                    <GuestSection
+                      label="Guests"
                       value={guests}
                       onChange={setGuests}
                     />
                   </div>
 
                 </div>
-                <Button 
-                  variant="secondary" 
-                  size="lg" 
-                  className="w-full" 
+                <Button
+                  size="lg"
+                  className="w-full py-4 !rounded-full"
                   icon={<Search size={20} />}
                   onClick={handleSearch}
                   disabled={isLoading}

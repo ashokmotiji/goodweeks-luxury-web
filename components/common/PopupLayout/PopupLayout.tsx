@@ -32,23 +32,23 @@ const PopupLayout = ({ children, onClose, title, maxWidth = "480px" }: PopupLayo
                 style={{ maxWidth }}
             >
                 {/* Common Header with Title and Close Button */}
-                <div className="flex items-center justify-between pt-5 px-8 pb-3.5 border-b border-[rgba(230,230,230,1)]">
+                <div className="flex items-center justify-between pt-4 sm:pt-5 px-4 sm:px-6 lg:px-8 pb-3 sm:pb-3.5 border-b border-[rgba(230,230,230,1)]">
                     {title && (
-                        <h2 className="text-[24px] font-semibold tracking-tight">
+                        <h2 className="text-xl sm:text-2xl font-semibold tracking-tight">
                             {title}
                         </h2>
                     )}
                     <button
                         onClick={onClose}
                         aria-label="Close"
-                        className="text-xl text-gray-500 hover:text-gray-900 transition-colors leading-none ml-auto"
+                        className="text-xl text-gray-500 hover:text-gray-900 transition-colors leading-none ml-auto cursor-pointer p-1"
                     >
                         <X size={24} className="text-[#000000]" />
                     </button>
                 </div>
 
                 {/* Content */}
-                <div className="pt-10 px-7 pb-5">
+                <div className="pt-6 sm:pt-8 lg:pt-10 px-4 sm:px-5 lg:px-7 pb-4 sm:pb-5">
                     {children}
                 </div>
             </div>
