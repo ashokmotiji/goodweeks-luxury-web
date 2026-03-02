@@ -52,7 +52,7 @@ const Navbar = () => {
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 group">
               <img
-                src="/headerlogo.svg"
+                src="/svg/headerlogo.svg"
                 alt="Goodweek Logo"
                 className="w-43 h-10 hover:opacity-80 transition-opacity"
               />

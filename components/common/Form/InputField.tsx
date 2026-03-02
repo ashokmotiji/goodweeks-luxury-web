@@ -11,6 +11,7 @@ export interface InputFieldProps extends Omit<InputHTMLAttributes<HTMLInputEleme
   labelClassName?: string;
   errorClassName?: string;
   required?: boolean;
+  border?: string;
 }
 
 const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
@@ -26,6 +27,7 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
       required = false,
       type = "text",
       placeholder,
+      border,
       ...rest
     },
     ref
@@ -40,7 +42,7 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
         )}
         <div
           className={`flex items-center border border-[#999999] rounded-lg p-3 gap-2.5 bg-white focus-within:border-gray-900 transition-colors ${error ? "border-red-500" : ""
-            }`}
+            } ${border ? border : ""}`}
         >
           {Icon && <Icon className="w-4 h-4 text-[#010101] shrink-0" />}
           <input

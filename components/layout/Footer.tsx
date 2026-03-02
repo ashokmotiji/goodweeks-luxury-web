@@ -47,7 +47,7 @@ const Footer = () => {
             <div className="mb-4">
               <Link href="/" className="flex items-center gap-2 group">
                 <img
-                  src="/footer-logo.svg"
+                  src="/svg/footer-logo.svg"
                   alt="Goodweek Logo"
                   className="w-43 h-10 hover:opacity-80 transition-opacity"
                 />
