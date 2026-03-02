@@ -25,7 +25,7 @@
     --color-bg-dark: #0f172a;
 
     /* Text */
-    --color-text: #1e293b;
+    --color-text: #000000;
     --color-text-light: #64748b;
     --color-text-inverse: #f8fafc;
 
@@ -116,7 +116,7 @@
         font-family: var(--font-heading);
         font-weight: 700;
         line-height: 1.25;
-        color: var(--color-secondary);
+        color: var(--color-text);
     }
 
     address {
@@ -159,14 +159,28 @@
 /* ------------------- */
 
 @layer utilities {
-    .animate-fadeIn {
-        animation: fadeIn 0.2s ease-in-out;
+    .animate-fade-in {
+        animation: fadeIn 0.2s ease-out;
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.3s ease-out;
     }
 
     @keyframes fadeIn {
         from {
             opacity: 0;
-            transform: translateY(-4px);
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
         }
 
         to {
@@ -174,4 +188,16 @@
             transform: translateY(0);
         }
     }
+}
+
+
+/* ----------Phone Number Field---------- */
+.react-tel-input .flag-dropdown.open .selected-flag {
+    border-radius: 8px 0px 0px 8px !important;
+}
+
+.react-tel-input .selected-flag {
+    border-radius: 8px 0px 0px 8px !important;
+    padding-left: 12px !important;
+    width: 41px !important;
 }

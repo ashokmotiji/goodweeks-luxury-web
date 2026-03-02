@@ -1,5 +1,5 @@
 import Container from '@/components/ui/Container';
-import Button from '@/components/ui/Button';
+import Button from '@/components/common/Button/Button';
 
 export default function NotFound() {
     return (
@@ -10,7 +10,7 @@ export default function NotFound() {
                 <p className="text-base text-muted mb-8">
                     The page you are looking for does not exist or has been moved.
                 </p>
-                <Button variant="primary" size="lg" href="/">
+                <Button size="lg" href="/">
                     Back to Home
                 </Button>
             </Container>

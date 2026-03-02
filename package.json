@@ -9,16 +9,21 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@hookform/resolvers": "^5.2.2",
     "@react-google-maps/api": "^2.20.8",
     "framer-motion": "^12.34.2",
+    "libphonenumber-js": "^1.12.38",
     "lucide-react": "^0.574.0",
     "next": "16.1.6",
     "next-themes": "^0.4.6",
     "react": "19.2.3",
     "react-day-picker": "^9.13.2",
     "react-dom": "19.2.3",
+    "react-hook-form": "^7.71.2",
+    "react-phone-input-2": "^2.15.1",
     "react-tailwindcss-datepicker": "^2.0.0",
-    "rsuite": "^6.1.2"
+    "rsuite": "^6.1.2",
+    "zod": "^4.3.6"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",

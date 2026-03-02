@@ -1,7 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { ArrowRight, SendHorizontal } from "lucide-react";
-import Button from "@/components/ui/Button";
+import Button from "../common/Button/Button";
 
 const ExploreFlightSection: React.FC = () => {
   return (
@@ -13,7 +13,7 @@ const ExploreFlightSection: React.FC = () => {
           alt="Premium flight booking hero"
           fill
           className="object-cover object-center"
-          priority  
+          priority
         />
         {/* Dark overlay for text readability */}
         <div className="absolute inset-0 bg-black/30" />
@@ -35,7 +35,7 @@ const ExploreFlightSection: React.FC = () => {
         </h1>
 
         {/* CTA Button */}
-        <Button variant="primary" className="inline-flex items-center gap-2 text-white text-sm font-semibold px-6 py-3 rounded-lg transition-all duration-200 w-fit">
+        <Button className="inline-flex items-center gap-2 bg-gray-900 hover:bg-gray-800 active:scale-95 text-white text-sm font-semibold px-6 py-3 rounded-lg transition-all duration-200 w-fit">
           Explore Flights
           <ArrowRight className="w-4 h-4" />
         </Button>
