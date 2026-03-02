@@ -5,10 +5,13 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import MobileMenu from '../ui/MobileMenu'
 import Button from '../ui/Button'
+import Login from '../Authentication/Login'
+import Register from '../Authentication/Register'
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
+  const [activeModal, setActiveModal] = useState<'login' | 'register' | null>(null)
   const pathname = usePathname()
 
   // Track scroll position for shadow effect
@@ -79,10 +82,20 @@ const Navbar = () => {
 
             {/* Desktop CTA Buttons */}
             <div className="hidden md:flex gap-3 items-center">
-              <Button variant="register" size="md" className="px-6 py-2">
+              <Button
+                variant="register"
+                size="md"
+                className="px-6 py-2"
+                onClick={() => setActiveModal('register')}
+              >
                 Register
               </Button>
-              <Button variant="secondary" size="md" className="px-6 py-2">
+              <Button
+                variant="secondary"
+                size="md"
+                className="px-6 py-2"
+                onClick={() => setActiveModal('login')}
+              >
                 Login
               </Button>
             </div>
@@ -120,6 +133,23 @@ const Navbar = () => {
         isActive={isActive}
         onClose={() => setIsMobileOpen(false)}
       />
+
+      {/* Auth Modals */}
+      {activeModal === 'login' && (
+        <Login
+          onClose={() => setActiveModal(null)}
+          onContinue={() => { }}
+          onSignup={() => setActiveModal('register')}
+        />
+      )}
+
+      {activeModal === 'register' && (
+        <Register
+          onClose={() => setActiveModal(null)}
+          onContinue={() => { }}
+          onLogin={() => setActiveModal('login')}
+        />
+      )}
     </>
   )
 }
