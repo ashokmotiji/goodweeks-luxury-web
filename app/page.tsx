@@ -16,6 +16,7 @@ import { ApiResponse } from "@/types/dashboard/dashboard.types";
 import { LocationData } from "@/types/common";
 import { GuestCounts } from "@/components/form/GuestSection";
 import Button from "@/components/ui/Button";
+import notify from "@/components/toastnotification/Notify";
 
 type ActiveModule = 'hotels' | 'flights';
 
@@ -33,6 +34,7 @@ const HomePage = () => {
 
   // ─── Dashboard Data ──────────────────────────────────────────────────────────
   const [dashboardData, setDashboardData] = useState<ApiResponse | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
 
   // ─── Listen for Navbar module switch events ──────────────────────────────────
   useEffect(() => {
@@ -113,10 +115,14 @@ const HomePage = () => {
   useEffect(() => {
     const fetchDashboardData = async () => {
       try {
+        setIsLoading(true);
         const data = await getDashboardData();
         setDashboardData(data);
       } catch (error) {
-        console.error('Error fetching dashboard data:', error);
+        console.error('Error fetching dashboard data ---------->>', error);
+        notify('Error fetching dashboard data', 'error', error)
+      } finally {
+        setIsLoading(false);
       }
     };
     fetchDashboardData();
@@ -137,27 +143,27 @@ const HomePage = () => {
         <HeroSection slides={slides} />
 
         {/* Overlay */}
-        <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none">
+        <div className="absolute inset-0 flex items-center justify-center z-20 pointer-events-none px-4 sm:px-6 lg:px-8">
 
-          <div className="w-full max-w-7xl p-[30px] flex flex-col items-center">
+          <div className="w-full max-w-7xl p-4 sm:p-6 lg:p-[30px] flex flex-col items-center">
 
             {/* Hero Text */}
-            <div className="text-center mb-10">
+            <div className="text-center mb-6 sm:mb-8 lg:mb-10">
               <h1 className="text-white font-bold leading-tight drop-shadow-lg
-                text-3xl sm:text-4xl md:text-5xl lg:text-6xl
-                max-w-xl md:max-w-3xl mx-auto">
+                text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl
+                max-w-xs sm:max-w-md md:max-w-lg lg:max-w-2xl xl:max-w-3xl mx-auto">
                 Book Luxury Hotels & Flights Seamlessly
               </h1>
 
-              <p className="mt-4 text-white/85
-                text-sm sm:text-base md:text-lg
-                max-w-md md:max-w-xl mx-auto">
+              <p className="mt-3 sm:mt-4 text-white/85
+                text-xs sm:text-sm md:text-base lg:text-lg
+                max-w-xs sm:max-w-md md:max-w-lg lg:max-w-xl mx-auto">
                 Experience premium travel with curated stays and effortless flight booking
               </p>
             </div>
 
             {/* Search Card */}
-            <div id="search-section" className="w-full max-w-5xl xl:max-w-6xl pointer-events-auto">
+            <div id="search-section" className="w-full max-w-4xl sm:max-w-5xl lg:max-w-6xl xl:max-w-7xl pointer-events-auto">
               <div className="bg-white/95 backdrop-blur-lg rounded-3xl 
                 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)] 
                 p-5 sm:p-6 md:p-8 transition-all">
@@ -281,8 +287,8 @@ const HomePage = () => {
 
       {/* ───────── Rest of Page ───────── */}
       <div className="">
-        <CuratedEscapes escapes={escapes} />
-        <FeaturedHotels hotels={featuredHotels} />
+        <CuratedEscapes escapes={escapes} loading={isLoading} />
+        <FeaturedHotels hotels={featuredHotels} loading={isLoading} />
         <ExploreFlightSection />
         <WhychooseSection />
       </div>

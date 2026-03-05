@@ -2,6 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import HotelCard from "./HotelCard";
+import { HotelCardSkeleton } from '@/components/skeleton';
 
 export interface Hotel {
     id: number;
@@ -17,13 +18,13 @@ export interface Hotel {
 
 interface FeaturedHotelsProps {
     hotels?: Hotel[];
+    loading?: boolean;
 }
 
-const FeaturedHotels = ({ hotels = [] }: FeaturedHotelsProps) => {
+const FeaturedHotels = ({ hotels = [], loading = false }: FeaturedHotelsProps) => {
     const scrollRef = useRef<HTMLDivElement>(null);
     const [canScrollLeft, setCanScrollLeft] = useState(false);
     const [canScrollRight, setCanScrollRight] = useState(true);
-
 
     const checkScroll = () => {
         const el = scrollRef.current;
@@ -95,9 +96,16 @@ const FeaturedHotels = ({ hotels = [] }: FeaturedHotelsProps) => {
                 className="flex gap-4 overflow-x-auto scroll-smooth pb-2"
                 style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
             >
-                {hotels.map((hotel) => (
-                    <HotelCard key={hotel.id} hotel={hotel} />
-                ))}
+                {loading ? (
+                    // Show 3 skeleton cards during loading
+                    Array.from({ length: 3 }).map((_, index) => (
+                        <HotelCardSkeleton key={index} />
+                    ))
+                ) : (
+                    hotels.map((hotel) => (
+                        <HotelCard key={hotel.id} hotel={hotel} />
+                    ))
+                )}
             </div>
         </section>
     );
