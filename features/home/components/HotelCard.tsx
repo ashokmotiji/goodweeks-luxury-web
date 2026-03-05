@@ -25,47 +25,66 @@ const HotelCard = ({ hotel }: HotelCardProps) => {
             {/* Content */}
             <div className="p-4 flex flex-col flex-1">
 
-                {/* Name */}
-                <h3 className="text-lg font-bold text-gray-900 mb-1">
+                {/* Hotel Name */}
+                <h3 className="text-lg font-bold text-gray-900 mb-1 line-clamp-1">
                     {hotel.name}
                 </h3>
 
                 {/* Location & Rating */}
-                <div className="flex items-center justify-between mb-4">
-                    <div className="flex items-center gap-1 text-gray-500 text-sm">
+                <div className="flex items-center justify-between gap-2 mb-4">
+
+                    {/* Location */}
+                    <div className="flex items-center gap-1 text-gray-500 text-sm max-w-[65%]">
                         <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                        <span className="truncate">{hotel.location}</span>
                     </div>
 
-                    <div className="flex items-center gap-1 text-sm">
+                    {/* Rating + Reviews */}
+                    <div className="flex items-center gap-1 text-sm flex-shrink-0">
                         <svg
-                            className="w-4 h-4 text-yellow-400 flex-shrink-0"
+                            className="w-4 h-4 text-yellow-400"
                             viewBox="0 0 24 24"
                             fill="currentColor"
                         >
-                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 
+              9.24l-7.19-.61L12 2 9.19 8.63 
+              2 9.24l5.46 4.73L5.82 21z" />
                         </svg>
+
                         <span className="font-medium text-gray-800">
                             {hotel.rating}
                         </span>
+
+                        <span className="text-gray-400">
+                            ({hotel.reviews ?? 0})
+                        </span>
                     </div>
+
                 </div>
 
-                {/* Spacer to push button bottom */}
-                <div className="mt-auto border-t border-gray-100 pt-4 flex justify-between items-center">
+                {/* Price & Button */}
+                <div className="mt-auto border-t border-gray-100 pt-4 flex items-center justify-between gap-3">
+
                     <div>
                         <span className="text-2xl font-bold text-gray-900">
-                            ₹{hotel.price.toLocaleString("en-IN")}
+                            {hotel.price.toLocaleString("en-IN", {
+                                style: "currency",
+                                currency: "INR",
+                                maximumFractionDigits: 0,
+                            })}
                         </span>
                         <span className="text-sm text-gray-400 ml-1">/ night</span>
                     </div>
 
-                    <Button size="md" className="px-5 py-2.5 w-full mt-8 sm:mt-10 lg:mt-14">
+                    <Button size="md" className="px-4 py-2 whitespace-nowrap">
                         Book Now
                     </Button>
+
                 </div>
+
             </div>
         </div>
     );
-}
+};
 
 export default HotelCard;

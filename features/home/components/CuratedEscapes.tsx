@@ -2,19 +2,23 @@
 
 import { useRef, useState, useCallback, useEffect } from "react";
 import EscapeCard, { Escape } from './EscapeCard';
+import { EscapeCardSkeleton } from '@/components/skeleton';
+import { ArrowRight } from "lucide-react";
 
 interface CuratedEscapesProps {
   escapes?: Escape[];
   title?: string;
   description?: string;
   className?: string;
+  loading?: boolean;
 }
 
 const CuratedEscapes = ({
   escapes = [],
   title = "Curated Escapes for Every Mood",
   description = "Hand-picked accommodations that redefine comfort and elegance",
-  className = ""
+  className = "",
+  loading = false
 }: CuratedEscapesProps) => {
   const trackRef = useRef<HTMLDivElement>(null);
   const [activeIndex, setActiveIndex] = useState(0);
@@ -114,23 +118,32 @@ const CuratedEscapes = ({
           // Hide scrollbar cross-browser via inline style (Tailwind `scrollbar-hide` needs the plugin)
           style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
         >
-          {escapes.map((item) => (
-            <EscapeCard key={item.id} item={item} />
-          ))}
+          {loading ? (
+            // Show 4 skeleton cards during loading
+            Array.from({ length: 4 }).map((_, index) => (
+              <EscapeCardSkeleton key={index} />
+            ))
+          ) : (
+            escapes.map((item) => (
+              <EscapeCard key={item.id} item={item} />
+            ))
+          )}
         </div>
 
         {/* Dot indicators — mobile only */}
-        <div className="flex justify-center gap-1.5 mt-6 sm:hidden">
-          {escapes.map((_, i) => (
-            <button
-              key={i}
-              onClick={() => scrollToIndex(i)}
-              className={`h-1.5 rounded-full transition-all duration-300 ${i === activeIndex ? "w-6 bg-gray-800" : "w-1.5 bg-gray-300"
-                }`}
-              aria-label={`Go to slide ${i + 1}`}
-            />
-          ))}
-        </div>
+        {!loading && (
+          <div className="flex justify-center gap-1.5 mt-6 sm:hidden">
+            {escapes.map((_, i) => (
+              <button
+                key={i}
+                onClick={() => scrollToIndex(i)}
+                className={`h-1.5 rounded-full transition-all duration-300 ${i === activeIndex ? "w-6 bg-gray-800" : "w-1.5 bg-gray-300"
+                  }`}
+                aria-label={`Go to slide ${i + 1}`}
+              />
+            ))}
+          </div>
+        )}
       </div>
     </section>
   );

@@ -5,6 +5,8 @@ import Footer from '@/components/layout/Footer';
 import GoogleMapsProvider from '@/components/providers/GoogleMapsProvider';
 import { config } from '@/lib/config';
 import '@/styles/globals.css';
+import { ToastContainer } from 'react-toastify';
+import 'react-toastify/dist/ReactToastify.css';
 
 const inter = Inter({
   subsets: ['latin'],
@@ -40,6 +42,7 @@ export default function RootLayout({
           <main>{children}</main>
           <Footer />
         </GoogleMapsProvider>
+        <ToastContainer />
       </body>
     </html>
   );

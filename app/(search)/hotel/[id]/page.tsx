@@ -11,18 +11,36 @@ const Page = () => {
     const [value, setValue] = useState<DateRange>({} as DateRange);
     return (
         <>
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex items-center justify-center mt-5 space-x-4 bg-white rounded-lg shadow-md border border-gray-200 p-4">
-                <SearchBar />
-                <DateRangePicker value={value} onChange={setValue} />
-                <GuestSelector />
-                <Button
-                    variant="primary"
-                    icon={<Search />}
-                    onClick={() => { }}
-                    className="px-6 py-2.5 rounded-lg "
-                >
-                    Search
-                </Button>
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                <div className=" flex flex-col lg:flex-row gap-4 items-stretch lg:items-end">
+
+                    {/* Location */}
+                    <div className="flex-1">
+                        <SearchBar />
+                    </div>
+
+                    {/* Date */}
+                    <div className="flex-1">    
+                        <p className="text-sm mb-1.5 font-medium">Dates</p>
+                        <DateRangePicker value={value} onChange={setValue} />
+                    </div>
+
+                    {/* Guests */}
+                    <div className="flex-1">
+                        <GuestSelector />
+                    </div>
+
+                    {/* Button */}
+                    <Button
+                        variant="primary"
+                        icon={<Search size={18} />}
+                        // className="lg:w-auto w-full px-6 rounded-lg"
+                        onClick={() => { }}
+                    >
+                        Search
+                    </Button>
+
+                </div>
             </div>
             <HotelDetail />
         </>
