@@ -130,14 +130,15 @@ const HotelPageContent = () => {
 
                 const results = await searchHotels(searchRequest);
 
-                if (results?.hotels) {
-                    const transformed: HotelCardProps[] = results.hotels.map((hotel: any, index: number) => ({
+                if (results?.HotelResult) {
+                    const transformed: HotelCardProps[] = results.HotelResult.map((hotel: any, index: number) => ({
                         id: hotel.HotelCode || index + 1,
                         name: hotel.hotel_details?.hotel_name || hotel.HotelName || 'Hotel',
                         location: `${parsedParams.city}, ${parsedParams.country}`,
                         rating: parseFloat(hotel.hotel_details?.star_rating || '4') || 4,
                         reviewCount: Math.floor(Math.random() * 400) + 50,
                         pricePerNight: hotel.Rooms?.[0]?.TotalFare || 0,
+                        currency: hotel.Currency || 'USD',
                         imageUrl: hotel.hotel_details?.image_url || '',
                         amenities: hotel.hotel_details?.hotel_facilities?.slice(0, 3) || ["WiFi", "Pool", "Spa"],
                         href: `/hotel/${hotel.HotelCode}`,
@@ -188,7 +189,7 @@ const HotelPageContent = () => {
         if (!selectedLocation || !dates?.from || !dates?.to) return;
 
         const params = new URLSearchParams({
-            city: selectedLocation.description.split(',')[0].trim(),
+            city: selectedLocation.city || selectedLocation.description.split(',')[0].trim(),
             country: selectedLocation.country || '',
             checkIn: dates.from.toISOString().split('T')[0],
             checkOut: dates.to.toISOString().split('T')[0],
@@ -233,7 +234,7 @@ const HotelPageContent = () => {
 
                                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
                                     <div className="w-full">
-                                        <SearchBar onLocationSelect={setSelectedLocation} />
+                                        <SearchBar onLocationSelect={setSelectedLocation} value="" />
                                     </div>
                                     <div className="w-full">
                                         <p className="text-sm mb-1.5 font-medium">Dates</p>
@@ -293,7 +294,7 @@ const HotelPageContent = () => {
 
                             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
                                 <div className="w-full">
-                                    <SearchBar onLocationSelect={setSelectedLocation} />
+                                    <SearchBar onLocationSelect={setSelectedLocation} value={parsedParams?.city || ''} />
                                 </div>
                                 <div className="w-full">
                                     <p className="text-sm mb-1.5 font-medium">Dates</p>
