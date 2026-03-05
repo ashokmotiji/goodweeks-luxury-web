@@ -1,17 +1,23 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import PopupLayout from "@/components/ui/PopupLayout";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
+import type { PhoneMetadata } from "@/components/form/PhoneNumberField";
 import Button from "@/components/ui/Button";
 import { LegalText } from "./Common";
 import { loginSchema, type LoginFormValues } from "@/features/auth/validations";
 import OtpVerification from "./OtpVerification";
+import { loginWithPhone, AuthApiError } from "@/features/auth/services/auth.service";
 
-const Login = ({ onClose, onContinue, onSignup }: any) => {
+const Login = ({ onClose, onContinue, onSignup }: { onClose: () => void; onContinue?: () => void; onSignup: () => void }) => {
     const [showOtp, setShowOtp] = useState(false);
-    const [phoneNumber, setPhoneNumber] = useState("");
+    const [isSubmitting, setIsSubmitting] = useState(false);
+    const [apiError, setApiError] = useState<string | null>(null);
+
+    // Store phone metadata from PhoneNumberField (reliable dial code + national number)
+    const phoneMeta = useRef<PhoneMetadata | null>(null);
 
     const {
         handleSubmit,
@@ -24,13 +30,34 @@ const Login = ({ onClose, onContinue, onSignup }: any) => {
         },
     });
 
-    const onSubmit = (data: LoginFormValues) => {
-        setPhoneNumber(data.phone);
-        setShowOtp(true);
+    const onSubmit = async (data: LoginFormValues) => {
+        setApiError(null);
+        setIsSubmitting(true);
+
+        const dialCode = phoneMeta.current?.dialCode || '+91';
+        const nationalNumber = phoneMeta.current?.nationalNumber || data.phone;
+
+        try {
+            await loginWithPhone({
+                phone: nationalNumber,
+                countryCode: dialCode,
+            });
+
+            setShowOtp(true);
+        } catch (error) {
+            if (error instanceof AuthApiError) {
+                setApiError(error.message);
+            } else {
+                setApiError("Failed to send OTP. Please try again.");
+            }
+        } finally {
+            setIsSubmitting(false);
+        }
     };
 
-    const handleOtpVerify = (otp: string) => {
-        onContinue?.(phoneNumber, otp);
+    const handleLoginSuccess = () => {
+        onContinue?.();
+        onClose();
     };
 
     const handleOtpBack = () => {
@@ -42,8 +69,10 @@ const Login = ({ onClose, onContinue, onSignup }: any) => {
             <OtpVerification
                 onClose={onClose}
                 onBack={handleOtpBack}
-                onVerify={handleOtpVerify}
-                phone={phoneNumber}
+                onVerified={handleLoginSuccess}
+                phone={phoneMeta.current?.nationalNumber || ''}
+                countryCode={phoneMeta.current?.dialCode || '+91'}
+                mode="login"
             />
         );
     }
@@ -59,6 +88,9 @@ const Login = ({ onClose, onContinue, onSignup }: any) => {
                             label="Mobile Number"
                             value={field.value}
                             onChange={field.onChange}
+                            onPhoneMetadata={(meta) => {
+                                phoneMeta.current = meta;
+                            }}
                             error={fieldState.error?.message}
                             required
                             className="mb-1"
@@ -66,8 +98,17 @@ const Login = ({ onClose, onContinue, onSignup }: any) => {
                     )}
                 />
 
-                <Button type="submit" size="md" className="w-full mt-8 sm:mt-10 lg:mt-14 py-3 sm:py-3.5 lg:py-4 !rounded-full">
-                    Continue
+                {apiError && (
+                    <p className="text-xs text-red-500 mt-2">{apiError}</p>
+                )}
+
+                <Button
+                    type="submit"
+                    size="md"
+                    className="w-full mt-8 sm:mt-10 lg:mt-14 py-3 sm:py-3.5 lg:py-4 !rounded-full"
+                    disabled={isSubmitting}
+                >
+                    {isSubmitting ? 'Sending OTP...' : 'Continue'}
                 </Button>
             </form>
 

@@ -7,6 +7,15 @@ import {
     type CountryCode,
 } from "libphonenumber-js";
 
+export interface PhoneMetadata {
+    /** National number without dial code (e.g. "9876543210") */
+    nationalNumber: string;
+    /** Dial code with + prefix (e.g. "+91") */
+    dialCode: string;
+    /** 2-letter ISO country code (e.g. "IN") */
+    countryISO: string;
+}
+
 type PhoneNumberFieldProps = {
     label: React.ReactNode;
     error?: string;
@@ -15,6 +24,8 @@ type PhoneNumberFieldProps = {
     inputClassName?: string;
     buttonClassName?: string;
     disableValidation?: boolean;
+    /** Called with parsed phone metadata whenever the value changes */
+    onPhoneMetadata?: (meta: PhoneMetadata) => void;
 } & Omit<PhoneInputProps, "inputClass" | "containerClass" | "specialLabel">;
 
 const dropdownClasses =
@@ -29,6 +40,7 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
     buttonClassName = "",
     value,
     onChange,
+    onPhoneMetadata,
     disableValidation = false,
     ...rest
 }) => {
@@ -72,6 +84,15 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
         const valueWithCountryCode = dialCode
             ? `+${dialCode}${nationalNumber ? `${nationalNumber}` : ""}`
             : rawValueStr;
+
+        // Expose parsed phone metadata
+        if (onPhoneMetadata && dialCode) {
+            onPhoneMetadata({
+                nationalNumber,
+                dialCode: `+${dialCode}`,
+                countryISO: upperCountryCode || '',
+            });
+        }
 
         onChange(valueWithCountryCode, country, e, formattedValue);
     };

@@ -7,10 +7,36 @@ import Button from "@/components/ui/Button";
 import InputField from "@/components/form/InputField";
 import { otpSchema, OTP_LENGTH, type OtpFormValues } from "@/features/auth/validations";
 import { LegalText } from "./Common";
+import { verifyOtp, loginWithPhone, sendPhoneOtp, AuthApiError } from "@/features/auth/services/auth.service";
+import { useAuthStore } from "@/features/auth/store/auth.store";
 
-const OtpVerification = ({ onClose, onBack, onVerify, phone, countdown = 32 }: { onClose: () => void; onBack: () => void; onVerify: (otp: string) => void; phone: string; countdown?: number }) => {
+interface OtpVerificationProps {
+    onClose: () => void;
+    onBack: () => void;
+    onVerified: () => void;
+    phone: string;
+    countryCode: string;
+    mode: 'login' | 'register';
+    countdown?: number;
+}
+
+const OtpVerification = ({
+    onClose,
+    onBack,
+    onVerified,
+    phone,
+    countryCode,
+    mode,
+    countdown = 32,
+}: OtpVerificationProps) => {
     const [timer, setTimer] = useState(countdown);
+    const [isVerifying, setIsVerifying] = useState(false);
+    const [isResending, setIsResending] = useState(false);
+    const [apiError, setApiError] = useState<string | null>(null);
     const inputs = useRef<(HTMLInputElement | null)[]>([]);
+
+    const setAuth = useAuthStore((s) => s.setAuth);
+    const deviceToken = useAuthStore((s) => s.deviceToken);
 
     const {
         handleSubmit,
@@ -61,17 +87,67 @@ const OtpVerification = ({ onClose, onBack, onVerify, phone, countdown = 32 }: {
         inputs.current[Math.min(pasted.length, OTP_LENGTH - 1)]?.focus();
     };
 
-    const onSubmit = (data: OtpFormValues) => {
+    const onSubmit = async (data: OtpFormValues) => {
         const code = data.otp.join("");
-        onVerify?.(code);
+        setApiError(null);
+        setIsVerifying(true);
+
+        try {
+            const response = await verifyOtp({
+                phone,
+                countryCode,
+                otp: code,
+                device_token: deviceToken,
+                device_type: 'web',
+            });
+
+            // Store auth data — user and token are inside response.data
+            if (response?.data?.token && response?.data?.user) {
+                setAuth(response.data.token, response.data.user);
+            }
+
+            onVerified();
+        } catch (error) {
+            if (error instanceof AuthApiError) {
+                setApiError(error.message);
+            } else {
+                setApiError("OTP verification failed. Please try again.");
+            }
+        } finally {
+            setIsVerifying(false);
+        }
     };
 
-    const handleResend = () => {
-        if (timer > 0) return;
-        otpValues.forEach((_, idx) => setValue(`otp.${idx}`, ""));
-        setTimer(countdown);
-        inputs.current[0]?.focus();
+    const handleResend = async () => {
+        if (timer > 0 || isResending) return;
+
+        setIsResending(true);
+        setApiError(null);
+
+        try {
+            // Use the correct resend API based on mode
+            if (mode === 'register') {
+                await sendPhoneOtp({ phone, countryCode });
+            } else {
+                await loginWithPhone({ phone, countryCode });
+            }
+
+            // Reset OTP fields and timer
+            otpValues.forEach((_, idx) => setValue(`otp.${idx}`, ""));
+            setTimer(countdown);
+            inputs.current[0]?.focus();
+        } catch (error) {
+            if (error instanceof AuthApiError) {
+                setApiError(error.message);
+            } else {
+                setApiError("Failed to resend OTP. Please try again.");
+            }
+        } finally {
+            setIsResending(false);
+        }
     };
+
+    const displayPhone = countryCode ? `${countryCode} ${phone}` : phone;
 
     return (
         <PopupLayout onClose={onClose} maxWidth='580px'>
@@ -79,7 +155,7 @@ const OtpVerification = ({ onClose, onBack, onVerify, phone, countdown = 32 }: {
             <p className="text-sm sm:text-[14px] text-[#919191] mb-4 sm:mb-6">
                 OTP has been sent to your{" "}
                 <span className="font-semibold text-[#000000] uppercase">
-                    {phone || "MOBILE"}
+                    {displayPhone || "MOBILE"}
                 </span>
             </p>
 
@@ -114,19 +190,29 @@ const OtpVerification = ({ onClose, onBack, onVerify, phone, countdown = 32 }: {
                     </p>
                 )}
 
+                {apiError && (
+                    <p className="text-xs text-red-500 mb-2">{apiError}</p>
+                )}
+
                 {/* Timer + Resend */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-5 sm:mb-7 gap-2 sm:gap-0 text-[13px]">
                     <span className="text-gray-500 text-sm sm:text-[13px]">{timer > 0 ? `00:${pad(timer)}` : "00:00"}</span>
                     <div
                         onClick={handleResend}
-                        className="text-[#000000] cursor-pointer text-sm sm:text-[13px]"
+                        className={`text-sm sm:text-[13px] cursor-pointer ${timer > 0 || isResending ? 'text-gray-400 cursor-not-allowed' : 'text-[#000000]'
+                            }`}
                     >
-                        Resend Code
+                        {isResending ? 'Resending...' : 'Resend Code'}
                     </div>
                 </div>
 
-                <Button type="submit" size="md" className="w-full py-3 sm:py-3.5 lg:py-4 !rounded-full" >
-                    Verify OTP
+                <Button
+                    type="submit"
+                    size="md"
+                    className="w-full py-3 sm:py-3.5 lg:py-4 !rounded-full"
+                    disabled={isVerifying}
+                >
+                    {isVerifying ? 'Verifying...' : 'Verify OTP'}
                 </Button>
             </form>
             <LegalText />

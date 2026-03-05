@@ -23,7 +23,8 @@
     "react-phone-input-2": "^2.15.1",
     "react-tailwindcss-datepicker": "^2.0.0",
     "rsuite": "^6.1.2",
-    "zod": "^4.3.6"
+    "zod": "^4.3.6",
+    "zustand": "^5.0.11"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.1.18",

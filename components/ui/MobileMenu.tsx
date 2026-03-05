@@ -48,10 +48,7 @@ export default function MobileMenu({
       {showLogin && (
         <Login
           onClose={() => setShowLogin(false)}
-          onContinue={(phone: string, otp: string) => {
-            console.log('Login success:', phone, otp)
-            setShowLogin(false)
-          }}
+          onContinue={() => setShowLogin(false)}
           onSignup={handleSwitchToRegister}
         />
       )}
@@ -60,10 +57,7 @@ export default function MobileMenu({
       {showRegister && (
         <Register
           onClose={() => setShowRegister(false)}
-          onContinue={(data) => {
-            console.log('Register success:', data)
-            setShowRegister(false)
-          }}
+          onContinue={() => setShowRegister(false)}
           onLogin={handleSwitchToLogin}
         />
       )}

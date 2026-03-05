@@ -19,6 +19,29 @@ interface GetOptions extends RequestInit {
 type MutationOptions = Omit<RequestInit, 'method' | 'body'>;
 
 // ---------------------------------------------------------------------------
+// Error class — carries the full server response
+// ---------------------------------------------------------------------------
+
+export class ApiError extends Error {
+    /** HTTP status code (e.g. 400, 401, 500) */
+    status: number;
+    /** HTTP status text (e.g. "Bad Request") */
+    statusText: string;
+    /** Parsed response body — the ACTUAL error payload from the server */
+    body: any;
+
+    constructor(status: number, statusText: string, body: any) {
+        // Use server message if available, otherwise fall back to status text
+        const serverMessage = body?.message || body?.error || statusText;
+        super(serverMessage);
+        this.name = 'ApiError';
+        this.status = status;
+        this.statusText = statusText;
+        this.body = body;
+    }
+}
+
+// ---------------------------------------------------------------------------
 // Core
 // ---------------------------------------------------------------------------
 
@@ -31,11 +54,29 @@ async function request<T>(
 ): Promise<T> {
     const url = `${config.apiUrl}${endpoint}`;
     const { next: _next, ...restOptions } = options as RequestInit & { next?: unknown };
+
+    // Auto-inject auth token if available (read directly from localStorage to avoid circular deps)
+    let authHeader: Record<string, string> = {};
+    if (typeof window !== 'undefined') {
+        try {
+            const stored = localStorage.getItem('goodweeks-auth');
+            if (stored) {
+                const { state } = JSON.parse(stored);
+                if (state?.token) {
+                    authHeader = { Authorization: `Bearer ${state.token}` };
+                }
+            }
+        } catch {
+            // Storage not available or malformed — skip
+        }
+    }
+
     const nextOptions: Record<string, unknown> = {
         method,
         ...restOptions,
         headers: {
             'Content-Type': 'application/json',
+            ...authHeader,
             ...(restOptions.headers as Record<string, string>),
         } as HeadersInit,
         ...(body !== undefined && { body: JSON.stringify(body) }),
@@ -50,11 +91,26 @@ async function request<T>(
     const response = await fetch(url, nextOptions as RequestInit);
 
     if (!response.ok) {
+        // Read the FULL error response body
+        let errorBody: any;
+        try {
+            errorBody = await response.json();
+        } catch {
+            // Response isn't JSON — read as plain text
+            try {
+                errorBody = { message: await response.text() };
+            } catch {
+                errorBody = { message: response.statusText };
+            }
+        }
+
         console.error(
-            `[API Error] ${method} ${response.status}: ${response.statusText}`,
-            url
+            `[API Error] ${method} ${url}`,
+            `\n  Status: ${response.status} ${response.statusText}`,
+            `\n  Body:`, errorBody,
         );
-        throw new Error(`API Error: ${response.status} ${response.statusText}`);
+
+        throw new ApiError(response.status, response.statusText, errorBody);
     }
 
     if (response.status === 204) {
