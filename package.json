@@ -10,7 +10,6 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
-    "@react-google-maps/api": "^2.20.8",
     "framer-motion": "^12.34.2",
     "libphonenumber-js": "^1.12.38",
     "lucide-react": "^0.574.0",

@@ -24,8 +24,10 @@ export interface SearchRequest {
 }
 
 export interface SearchData {
-    // Add your search response interface here
-    hotels?: any[];
-    totalCount?: number;
-    message?: string;
+    Status?: {
+        Code: number;
+        Description: string;
+    };
+    HotelResult?: any[];
+    searchId?: number;
 }

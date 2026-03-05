@@ -53,7 +53,7 @@ const HomePage = () => {
     setIsSearching(true);
 
     const params = new URLSearchParams({
-      city: selectedLocation.description.split(',')[0].trim(),
+      city: selectedLocation.city || selectedLocation.description.split(',')[0].trim(),
       country: selectedLocation.country || '',
       checkIn: dates.from.toISOString().split('T')[0],
       checkOut: dates.to.toISOString().split('T')[0],
@@ -167,8 +167,8 @@ const HomePage = () => {
                   <button
                     onClick={() => setActiveModule('hotels')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${activeModule === 'hotels'
-                        ? 'bg-[#0A0A0A] text-white shadow-md'
-                        : 'text-gray-600 hover:text-gray-900'
+                      ? 'bg-[#0A0A0A] text-white shadow-md'
+                      : 'text-gray-600 hover:text-gray-900'
                       }`}
                   >
                     <Building2 size={16} />
@@ -177,8 +177,8 @@ const HomePage = () => {
                   <button
                     onClick={() => setActiveModule('flights')}
                     className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${activeModule === 'flights'
-                        ? 'bg-[#0A0A0A] text-white shadow-md'
-                        : 'text-gray-600 hover:text-gray-900'
+                      ? 'bg-[#0A0A0A] text-white shadow-md'
+                      : 'text-gray-600 hover:text-gray-900'
                       }`}
                   >
                     <Plane size={16} />
