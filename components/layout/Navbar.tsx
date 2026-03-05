@@ -2,125 +2,158 @@
 
 import { useState, useEffect } from 'react'
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
+import { Menu, X } from 'lucide-react'
 import MobileMenu from '../ui/MobileMenu'
-import Login from '../Authentication/Login'
-import Register from '../Authentication/Register'
-import Button from '../common/Button/Button'
+import Login from '@/features/auth/components/Login'
+import Register from '@/features/auth/components/Register'
+
+export type ActiveModule = 'hotels' | 'flights'
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [activeModal, setActiveModal] = useState<'login' | 'register' | null>(null)
   const pathname = usePathname()
+  const router = useRouter()
 
-  // Track scroll position for shadow effect
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 0)
-    }
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 10)
     window.addEventListener('scroll', handleScroll)
     return () => window.removeEventListener('scroll', handleScroll)
   }, [])
 
-  // Close mobile menu when route changes
   useEffect(() => {
     setIsMobileOpen(false)
   }, [pathname])
 
-  const navItems = [
-    { href: '/hotel', label: 'Hotel' },
-    { href: '/flight', label: 'Flight' },
-    { href: '/booking', label: 'Booking' },
+  // Determine which module is active based on URL
+  const getActiveModule = (): ActiveModule => {
+    if (pathname.startsWith('/flight')) return 'flights'
+    return 'hotels' // Default — hotels is always active on / and /hotel
+  }
+
+  const activeModule = getActiveModule()
+
+  // Module items: Hotels & Flights — these control module state
+  const moduleItems = [
+    { id: 'hotels' as ActiveModule, label: 'Hotels', href: '/hotel' },
+    { id: 'flights' as ActiveModule, label: 'Flights', href: '/flight' },
   ]
 
-  const isActive = (href: string) => {
-    if (href === '/' && pathname === '/') return true
-    if (href !== '/' && pathname.startsWith(href)) return true
-    return false
+  // Utility nav items — these are always regular links
+  const utilityItems = [
+    { href: '/contact', label: 'Contact' },
+    { href: '/help', label: 'Help' },
+  ]
+
+  const isUtilityActive = (href: string) => pathname.startsWith(href)
+
+  const handleModuleClick = (module: ActiveModule) => {
+    if (pathname === '/') {
+      // On homepage: scroll to search and dispatch event to switch module
+      window.dispatchEvent(new CustomEvent('switchModule', { detail: module }))
+      // Scroll to search section
+      const searchSection = document.getElementById('search-section')
+      if (searchSection) {
+        searchSection.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      }
+    } else {
+      // On other pages: navigate to listing page (will show search-first if no params)
+      const href = module === 'hotels' ? '/hotel' : '/flight'
+      router.push(href)
+    }
   }
 
   return (
     <>
       <nav
-        className={`sticky top-0 z-40 bg-white transition-shadow duration-300 ${isScrolled ? 'shadow-md' : 'shadow-sm'
+        className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled
+            ? 'bg-white/80 backdrop-blur-xl shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
+            : 'bg-white'
           }`}
       >
-        <div className="container">
-          <div className="flex justify-between items-center py-3 sm:py-4 lg:py-5">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex justify-between items-center h-16 sm:h-[72px]">
             {/* Logo */}
-            <Link href="/" className="flex items-center gap-2 group">
+            <Link href="/" className="flex items-center gap-2 shrink-0">
               <img
                 src="/svg/headerlogo.svg"
-                alt="Goodweek Logo"
-                className="w-43 h-10 hover:opacity-80 transition-opacity"
+                alt="Goodweeks"
+                className="h-8 sm:h-9 w-auto hover:opacity-80 transition-opacity"
               />
             </Link>
 
-            {/* Desktop Navigation */}
-            <div className="hidden md:flex gap-8">
-              {navItems.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`font-medium transition-colors relative group ${isActive(item.href)
-                    ? 'text-black'
-                    : 'text-gray-700 hover:text-black'
+            {/* Desktop Navigation — centered */}
+            <div className="hidden md:flex items-center gap-1">
+              {/* Module selectors */}
+              {moduleItems.map((item) => (
+                <button
+                  key={item.id}
+                  onClick={() => handleModuleClick(item.id)}
+                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 cursor-pointer ${activeModule === item.id
+                      ? 'text-[#0A0A0A] bg-gray-100'
+                      : 'text-gray-500 hover:text-[#0A0A0A] hover:bg-gray-50'
                     }`}
                 >
                   {item.label}
-                  {isActive(item.href) && (
-                    <span className="absolute bottom-0 left-0 w-full h-0.5 bg-black"></span>
-                  )}
-                  {!isActive(item.href) && (
-                    <span className="absolute bottom-0 left-0 w-0 h-0.5 bg-black group-hover:w-full transition-all duration-300"></span>
-                  )}
+                </button>
+              ))}
+
+              {/* Divider */}
+              <div className="w-px h-5 bg-gray-200 mx-1" />
+
+              {/* Utility links */}
+              {utilityItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 ${isUtilityActive(item.href)
+                      ? 'text-[#0A0A0A] bg-gray-100'
+                      : 'text-gray-500 hover:text-[#0A0A0A] hover:bg-gray-50'
+                    }`}
+                >
+                  {item.label}
                 </Link>
               ))}
             </div>
 
-            {/* Desktop CTA Buttons */}
-            <div className="hidden md:flex gap-3 items-center">
-              <Button
-                size="md"
-                className="px-6 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] !text-[#0A0A0A]"
+            {/* Desktop CTA */}
+            <div className="hidden md:flex gap-2.5 items-center">
+              <button
                 onClick={() => setActiveModal('register')}
+                className="px-5 py-2 text-[13px] font-semibold text-gray-700
+                  rounded-full border border-gray-200
+                  hover:border-gray-300 hover:bg-gray-50
+                  active:scale-[0.97]
+                  transition-all duration-150 cursor-pointer"
               >
                 Register
-              </Button>
-              <Button
-                size="md"
-                className="px-6 py-2"
+              </button>
+              <button
                 onClick={() => setActiveModal('login')}
+                className="px-5 py-2 text-[13px] font-semibold text-white
+                  rounded-full bg-[#0A0A0A]
+                  hover:bg-[#1A1A1A] hover:shadow-md
+                  active:scale-[0.97]
+                  transition-all duration-150 cursor-pointer"
               >
                 Login
-              </Button>
+              </button>
             </div>
 
-            {/* Mobile Menu Button */}
-            <Button
-              size="sm"
+            {/* Mobile Menu Toggle */}
+            <button
               onClick={() => setIsMobileOpen(!isMobileOpen)}
-              className="md:hidden !p-2 hover:!bg-gray-100 !rounded-lg !border-0 !bg-transparent"
+              className="md:hidden relative w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 transition-colors cursor-pointer"
               aria-label="Toggle menu"
               aria-expanded={isMobileOpen}
             >
-              <div className="w-6 h-6 flex flex-col justify-center gap-1.5">
-                <span
-                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${isMobileOpen ? 'rotate-45 translate-y-2' : ''
-                    }`}
-                ></span>
-                <span
-                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${isMobileOpen ? 'opacity-0' : ''
-                    }`}
-                ></span>
-                <span
-                  className={`h-0.5 w-6 bg-black transition-all duration-300 ${isMobileOpen ? '-rotate-45 -translate-y-2' : ''
-                    }`}
-                ></span>
+              <div className="relative w-5 h-5">
+                <Menu className={`w-5 h-5 text-gray-800 absolute inset-0 transition-all duration-300 ${isMobileOpen ? 'opacity-0 rotate-90 scale-75' : 'opacity-100 rotate-0 scale-100'}`} />
+                <X className={`w-5 h-5 text-gray-800 absolute inset-0 transition-all duration-300 ${isMobileOpen ? 'opacity-100 rotate-0 scale-100' : 'opacity-0 -rotate-90 scale-75'}`} />
               </div>
-            </Button>
+            </button>
           </div>
         </div>
       </nav>
@@ -128,8 +161,12 @@ const Navbar = () => {
       {/* Mobile Menu */}
       <MobileMenu
         isOpen={isMobileOpen}
-        navItems={navItems}
-        isActive={isActive}
+        navItems={[...moduleItems.map(m => ({ href: m.href, label: m.label })), ...utilityItems]}
+        isActive={(href) => {
+          if (href === '/hotel') return activeModule === 'hotels'
+          if (href === '/flight') return activeModule === 'flights'
+          return pathname.startsWith(href)
+        }}
         onClose={() => setIsMobileOpen(false)}
       />
 

@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Inter, Montserrat } from 'next/font/google';
 import Header from '@/components/layout/Header';
 import Footer from '@/components/layout/Footer';
+import GoogleMapsProvider from '@/components/providers/GoogleMapsProvider';
 import { config } from '@/lib/config';
 import '@/styles/globals.css';
 
@@ -34,9 +35,11 @@ export default function RootLayout({
   return (
     <html lang="en" className={`${inter.variable} ${montserrat.variable}`}>
       <body>
-        <Header />
-        <main>{children}</main>
-        <Footer />
+        <GoogleMapsProvider>
+          <Header />
+          <main>{children}</main>
+          <Footer />
+        </GoogleMapsProvider>
       </body>
     </html>
   );

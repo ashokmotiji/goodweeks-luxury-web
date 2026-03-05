@@ -2,9 +2,9 @@
 
 import { useState } from 'react'
 import Link from 'next/link'
-import Login from '../Authentication/Login'
-import Register from '../Authentication/Register'
-import Button from '../common/Button/Button'
+import Login from '@/features/auth/components/Login'
+import Register from '@/features/auth/components/Register'
+import Button from './Button'
 
 interface MobileMenuProps {
   isOpen: boolean

@@ -1,0 +1,71 @@
+import Image from "next/image";
+import { Hotel } from "./FeaturedHotels";
+import { MapPin } from "lucide-react";
+import Button from "@/components/ui/Button";
+
+interface HotelCardProps {
+    hotel: Hotel;
+}
+
+const HotelCard = ({ hotel }: HotelCardProps) => {
+    return (
+        <div className="flex flex-col h-full flex-shrink-0 w-full sm:w-[calc(50%-8px)] lg:w-[calc(33.333%-11px)] bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow duration-300">
+
+            {/* Image */}
+            <div className="relative w-full h-56 sm:h-60 lg:h-64 overflow-hidden">
+                <Image
+                    src={hotel.imageUrl}
+                    alt={hotel.name}
+                    fill
+                    className="object-cover"
+                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                />
+            </div>
+
+            {/* Content */}
+            <div className="p-4 flex flex-col flex-1">
+
+                {/* Name */}
+                <h3 className="text-lg font-bold text-gray-900 mb-1">
+                    {hotel.name}
+                </h3>
+
+                {/* Location & Rating */}
+                <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-1 text-gray-500 text-sm">
+                        <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                    </div>
+
+                    <div className="flex items-center gap-1 text-sm">
+                        <svg
+                            className="w-4 h-4 text-yellow-400 flex-shrink-0"
+                            viewBox="0 0 24 24"
+                            fill="currentColor"
+                        >
+                            <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z" />
+                        </svg>
+                        <span className="font-medium text-gray-800">
+                            {hotel.rating}
+                        </span>
+                    </div>
+                </div>
+
+                {/* Spacer to push button bottom */}
+                <div className="mt-auto border-t border-gray-100 pt-4 flex justify-between items-center">
+                    <div>
+                        <span className="text-2xl font-bold text-gray-900">
+                            ₹{hotel.price.toLocaleString("en-IN")}
+                        </span>
+                        <span className="text-sm text-gray-400 ml-1">/ night</span>
+                    </div>
+
+                    <Button size="md" className="px-5 py-2.5 w-full mt-8 sm:mt-10 lg:mt-14">
+                        Book Now
+                    </Button>
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default HotelCard;

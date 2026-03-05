@@ -93,4 +93,3 @@ export function apiPatch<T>(endpoint: string, body?: unknown, options: MutationO
 export function apiDelete<T>(endpoint: string, options: MutationOptions = {}): Promise<T> {
     return request<T>('DELETE', endpoint, undefined, options);
 }
- 

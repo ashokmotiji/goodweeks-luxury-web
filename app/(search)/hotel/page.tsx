@@ -1,0 +1,415 @@
+"use client";
+
+import { useState, useMemo, useEffect, Suspense } from "react";
+import { useSearchParams, useRouter } from "next/navigation";
+import FilterSidebar, {
+    FilterState,
+    defaultFilters,
+} from "@/features/hotel/components/FilterSidebar";
+import HotelGrid from "@/features/hotel/components/HotelGrid";
+import { HotelCardProps } from "@/features/hotel/components/HotelCard";
+import { ArrowDownUp, Search, Building2 } from "lucide-react";
+import SearchBar from "@/components/search/SearchBar";
+import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
+import GuestSection from "@/components/form/GuestSection";
+import { LocationData } from "@/types/common";
+import { GuestCounts } from "@/components/form/GuestSection";
+import Button from "@/components/ui/Button";
+import { searchHotels } from "@/features/hotel/services/search.service";
+import { SearchRequest } from "@/features/hotel/types/search.types";
+
+// ─── Sort options ─────────────────────────────────────────────────────────────
+
+type SortOption = "recommended" | "price_asc" | "price_desc" | "rating";
+
+const SORT_OPTIONS: { value: SortOption; label: string }[] = [
+    { value: "recommended", label: "Recommended" },
+    { value: "price_asc", label: "Price: Low to High" },
+    { value: "price_desc", label: "Price: High to Low" },
+    { value: "rating", label: "Top Rated" },
+];
+
+// ─── Param validation ─────────────────────────────────────────────────────────
+
+interface SearchParams {
+    city: string;
+    country: string;
+    checkIn: string;
+    checkOut: string;
+    adults: number;
+    children: number;
+    rooms: number;
+}
+
+function parseSearchParams(params: URLSearchParams): SearchParams | null {
+    const city = params.get('city');
+    const country = params.get('country');
+    const checkIn = params.get('checkIn');
+    const checkOut = params.get('checkOut');
+    const adults = params.get('adults');
+
+    // Require city, country, checkIn, checkOut, adults
+    if (!city || !country || !checkIn || !checkOut || !adults) {
+        return null;
+    }
+
+    return {
+        city,
+        country,
+        checkIn,
+        checkOut,
+        adults: parseInt(adults, 10) || 2,
+        children: parseInt(params.get('children') || '0', 10),
+        rooms: parseInt(params.get('rooms') || '1', 10),
+    };
+}
+
+// ─── Hotel Page Content ───────────────────────────────────────────────────────
+
+const HotelPageContent = () => {
+    const searchParams = useSearchParams();
+    const router = useRouter();
+    const parsedParams = parseSearchParams(searchParams);
+    const hasValidParams = parsedParams !== null;
+
+    // ─── State ────────────────────────────────────────────────────────────────
+    const [filters, setFilters] = useState<FilterState>(defaultFilters);
+    const [sortBy, setSortBy] = useState<SortOption>("recommended");
+    const [sortOpen, setSortOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(false);
+    const [hotels, setHotels] = useState<HotelCardProps[]>([]);
+    const [searchError, setSearchError] = useState<string | null>(null);
+
+    // Search-first view state
+    const [dates, setDates] = useState<DateRange | undefined>(() => {
+        if (parsedParams) {
+            return {
+                from: new Date(parsedParams.checkIn),
+                to: new Date(parsedParams.checkOut),
+            };
+        }
+        return undefined;
+    });
+    const [guests, setGuests] = useState<GuestCounts>(() => ({
+        adults: parsedParams?.adults || 2,
+        children: parsedParams?.children || 0,
+        infants: 0,
+    }));
+    const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
+
+    // ─── Fetch hotels when valid params exist ─────────────────────────────────
+    useEffect(() => {
+        if (!hasValidParams || !parsedParams) return;
+
+        const fetchHotels = async () => {
+            setIsLoading(true);
+            setSearchError(null);
+
+            try {
+                const searchRequest: SearchRequest = {
+                    CheckIn: parsedParams.checkIn,
+                    CheckOut: parsedParams.checkOut,
+                    NoOfRooms: parsedParams.rooms,
+                    PaxRooms: [{
+                        Adults: parsedParams.adults,
+                        Children: parsedParams.children,
+                        ChildrenAges: parsedParams.children > 0
+                            ? Array(parsedParams.children).fill(5)
+                            : []
+                    }],
+                    ResponseTime: 23,
+                    IsDetailedResponse: true,
+                    city: parsedParams.city,
+                    country: parsedParams.country,
+                    Filters: {
+                        Refundable: false,
+                        NoOfRooms: parsedParams.rooms,
+                        MealType: "All"
+                    }
+                };
+
+                const results = await searchHotels(searchRequest);
+
+                if (results?.hotels) {
+                    const transformed: HotelCardProps[] = results.hotels.map((hotel: any, index: number) => ({
+                        id: hotel.HotelCode || index + 1,
+                        name: hotel.hotel_details?.hotel_name || hotel.HotelName || 'Hotel',
+                        location: `${parsedParams.city}, ${parsedParams.country}`,
+                        rating: parseFloat(hotel.hotel_details?.star_rating || '4') || 4,
+                        reviewCount: Math.floor(Math.random() * 400) + 50,
+                        pricePerNight: hotel.Rooms?.[0]?.TotalFare || 0,
+                        imageUrl: hotel.hotel_details?.image_url || '',
+                        amenities: hotel.hotel_details?.hotel_facilities?.slice(0, 3) || ["WiFi", "Pool", "Spa"],
+                        href: `/hotel/${hotel.HotelCode}`,
+                    }));
+                    setHotels(transformed);
+                } else {
+                    setHotels([]);
+                }
+            } catch (error) {
+                console.error('Hotel search failed:', error);
+                setSearchError('Search failed. Please try again.');
+                setHotels([]);
+            } finally {
+                setIsLoading(false);
+            }
+        };
+
+        fetchHotels();
+    }, [searchParams.toString()]);
+
+    // ─── Client-side filtering + sorting ──────────────────────────────────────
+    const filteredHotels = useMemo(() => {
+        let results = hotels.filter(
+            (h) => h.pricePerNight <= filters.priceRange
+        );
+
+        switch (sortBy) {
+            case "price_asc":
+                results = [...results].sort((a, b) => a.pricePerNight - b.pricePerNight);
+                break;
+            case "price_desc":
+                results = [...results].sort((a, b) => b.pricePerNight - a.pricePerNight);
+                break;
+            case "rating":
+                results = [...results].sort((a, b) => b.rating - a.rating);
+                break;
+        }
+
+        return results;
+    }, [hotels, filters, sortBy]);
+
+    const handleBook = (id: string | number) => {
+        router.push(`/hotel/${id}`);
+    };
+
+    // ─── Re-search: navigate with new params ─────────────────────────────────
+    const handleSearch = () => {
+        if (!selectedLocation || !dates?.from || !dates?.to) return;
+
+        const params = new URLSearchParams({
+            city: selectedLocation.description.split(',')[0].trim(),
+            country: selectedLocation.country || '',
+            checkIn: dates.from.toISOString().split('T')[0],
+            checkOut: dates.to.toISOString().split('T')[0],
+            adults: String(guests.adults),
+            children: String(guests.children),
+            rooms: '1',
+        });
+
+        router.push(`/hotel?${params.toString()}`);
+    };
+
+    // ─── SEARCH-FIRST VIEW (no valid params) ──────────────────────────────────
+    if (!hasValidParams) {
+        return (
+            <main className="min-h-screen bg-gray-50">
+                <div className="relative bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
+                    <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 flex flex-col items-center">
+
+                        {/* Hero Text */}
+                        <div className="text-center mb-10 sm:mb-12">
+                            <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-xs font-medium px-4 py-1.5 rounded-full mb-6">
+                                <Building2 size={14} />
+                                Hotel Search
+                            </div>
+                            <h1 className="text-white font-bold leading-tight drop-shadow-lg
+                                text-3xl sm:text-4xl md:text-5xl
+                                max-w-xl md:max-w-3xl mx-auto">
+                                Find Your Perfect Stay
+                            </h1>
+                            <p className="mt-4 text-white/70
+                                text-sm sm:text-base
+                                max-w-md md:max-w-xl mx-auto">
+                                Search for hotels by destination, dates, and guests to find the best deals
+                            </p>
+                        </div>
+
+                        {/* Search Card */}
+                        <div className="w-full max-w-5xl xl:max-w-6xl">
+                            <div className="bg-white/95 backdrop-blur-lg rounded-3xl 
+                                shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)]
+                                p-5 sm:p-6 md:p-8 transition-all">
+
+                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
+                                    <div className="w-full">
+                                        <SearchBar onLocationSelect={setSelectedLocation} />
+                                    </div>
+                                    <div className="w-full">
+                                        <p className="text-sm mb-1.5 font-medium">Dates</p>
+                                        <DateRangePicker
+                                            value={dates}
+                                            onChange={setDates}
+                                            label="Dates"
+                                            numberOfMonths={2}
+                                        />
+                                    </div>
+                                    <div className="w-full sm:col-span-2 lg:col-span-1">
+                                        <GuestSection
+                                            label="Guests"
+                                            value={guests}
+                                            onChange={setGuests}
+                                        />
+                                    </div>
+                                </div>
+                                <Button
+                                    size="lg"
+                                    className="w-full py-4 !rounded-full"
+                                    icon={<Search size={20} />}
+                                    onClick={handleSearch}
+                                >
+                                    Search Hotels
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        );
+    }
+
+    // ─── RESULTS VIEW (valid params) ──────────────────────────────────────────
+    return (
+        <main className="min-h-screen bg-gray-50">
+            {/* ───────── Compact Search Header ───────── */}
+            <div className="relative bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
+                <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col items-center">
+
+                    <div className="text-center mb-6">
+                        <h1 className="text-white font-bold text-xl sm:text-2xl md:text-3xl">
+                            Hotels in {parsedParams?.city}
+                        </h1>
+                        <p className="mt-1 text-white/60 text-sm">
+                            {parsedParams?.checkIn} → {parsedParams?.checkOut} · {parsedParams?.adults} adult{parsedParams?.adults !== 1 ? 's' : ''}
+                            {(parsedParams?.children ?? 0) > 0 ? `, ${parsedParams?.children} children` : ''}
+                        </p>
+                    </div>
+
+                    {/* Compact Search Bar for re-search */}
+                    <div className="w-full max-w-5xl xl:max-w-6xl">
+                        <div className="bg-white/95 backdrop-blur-lg rounded-2xl 
+                            shadow-[0_20px_50px_-15px_rgba(0,0,0,0.3)]
+                            p-4 sm:p-5 transition-all">
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+                                <div className="w-full">
+                                    <SearchBar onLocationSelect={setSelectedLocation} />
+                                </div>
+                                <div className="w-full">
+                                    <p className="text-sm mb-1.5 font-medium">Dates</p>
+                                    <DateRangePicker
+                                        value={dates}
+                                        onChange={setDates}
+                                        label="Dates"
+                                        numberOfMonths={2}
+                                    />
+                                </div>
+                                <div className="w-full">
+                                    <GuestSection
+                                        label="Guests"
+                                        value={guests}
+                                        onChange={setGuests}
+                                    />
+                                </div>
+                                <Button
+                                    size="md"
+                                    className="w-full !rounded-full"
+                                    icon={<Search size={16} />}
+                                    onClick={handleSearch}
+                                    disabled={isLoading}
+                                >
+                                    {isLoading ? 'Searching...' : 'Update Search'}
+                                </Button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {/* ───────── Results Section ───────── */}
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+                {/* Top bar */}
+                <div className="flex items-center justify-between mb-5">
+                    <div>
+                        {searchError ? (
+                            <p className="text-sm text-red-500 font-medium">{searchError}</p>
+                        ) : (
+                            <p className="text-sm text-gray-600">
+                                {isLoading ? (
+                                    <span className="text-gray-400">Searching hotels...</span>
+                                ) : (
+                                    <>
+                                        <span className="font-semibold text-gray-900">
+                                            {filteredHotels.length}
+                                        </span>{" "}
+                                        properties found in {parsedParams?.city}
+                                    </>
+                                )}
+                            </p>
+                        )}
+                    </div>
+
+                    {/* Sort dropdown */}
+                    <div className="relative">
+                        <button
+                            onClick={() => setSortOpen((v) => !v)}
+                            className="flex items-center gap-2 border border-gray-200 bg-white rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:border-gray-400 transition-colors cursor-pointer"
+                        >
+                            <ArrowDownUp size={16} />
+                            Sort
+                        </button>
+                        {sortOpen && (
+                            <>
+                                <div
+                                    className="fixed inset-0 z-10"
+                                    onClick={() => setSortOpen(false)}
+                                />
+                                <div className="absolute right-0 top-full mt-1 z-20 bg-white border border-gray-200 rounded-xl shadow-lg py-1 w-48">
+                                    {SORT_OPTIONS.map((opt) => (
+                                        <button
+                                            key={opt.value}
+                                            onClick={() => {
+                                                setSortBy(opt.value);
+                                                setSortOpen(false);
+                                            }}
+                                            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 cursor-pointer ${sortBy === opt.value
+                                                ? "font-semibold text-gray-900"
+                                                : "text-gray-700"
+                                                }`}
+                                        >
+                                            {opt.label}
+                                        </button>
+                                    ))}
+                                </div>
+                            </>
+                        )}
+                    </div>
+                </div>
+
+                {/* Layout */}
+                <div className="flex gap-6 items-start">
+                    <FilterSidebar filters={filters} onChange={setFilters} />
+                    <div className="flex-1 min-w-0">
+                        <HotelGrid hotels={filteredHotels} loading={isLoading} onBook={handleBook} />
+                    </div>
+                </div>
+            </div>
+        </main>
+    );
+}
+
+// ─── Page Wrapper (Suspense boundary for useSearchParams) ─────────────────────
+
+const HotelsPage = () => {
+    return (
+        <Suspense fallback={
+            <main className="min-h-screen bg-gray-50 flex items-center justify-center">
+                <div className="text-gray-400">Loading...</div>
+            </main>
+        }>
+            <HotelPageContent />
+        </Suspense>
+    );
+}
+
+export default HotelsPage;
