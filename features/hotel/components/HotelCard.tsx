@@ -13,6 +13,7 @@ export interface HotelCardProps {
   rating: number;
   reviewCount: number;
   pricePerNight: number;
+  currency?: string;
   imageUrl: string;
   amenities?: string[];
   href?: string;
@@ -55,6 +56,7 @@ const HotelCard = ({
   rating,
   reviewCount,
   pricePerNight,
+  currency = "INR",
   imageUrl,
   amenities = ["Concierge", "WiFi", "Bar"],
   href,
@@ -125,9 +127,9 @@ const HotelCard = ({
         <div className="flex items-center justify-between mt-3">
           <div>
             <span className="text-base font-bold text-gray-900">
-              ₹{pricePerNight.toLocaleString()}
+              {currency === 'INR' ? '₹' : currency}{pricePerNight.toLocaleString()}
             </span>
-            <span className="text-xs text-gray-400"> / night</span>
+            <span className="text-xs text-gray-400"> total</span>
           </div>
           <Button
             onClick={() => {

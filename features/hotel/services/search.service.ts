@@ -1,14 +1,9 @@
 import { apiPost } from '@/services/api';
-import { SearchData, SearchRequest } from '@/features/hotel/types/search.types';
+import { SearchData, SearchRequest, SearchApiResponse } from '@/features/hotel/types/search.types';
 
-/** search panel — SSR, always fresh */
-// export async function getSearchPanelData(): Promise<SearchData> {
-//     return apiPost<SearchData>('/tbo/search', { 
-//         revalidate: false 
-//     });
-// }
-
-/** search hotels with request body */
+/** Search hotels — extracts data from the API envelope */
 export async function searchHotels(searchRequest: SearchRequest): Promise<SearchData> {
-    return apiPost<SearchData>('/tbo/search', searchRequest);
+    const response = await apiPost<SearchApiResponse>('/tbo/search', searchRequest);
+    // API returns { success, message, data: { Status, HotelResult[], searchId } }
+    return response.data;
 }

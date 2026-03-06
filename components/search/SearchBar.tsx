@@ -85,15 +85,12 @@ const SearchBar = ({
     } else {
       const hotel = suggestion as HotelSuggestion;
       setInput(hotel.hotel_name);
-      // For hotel suggestions, parse city from address
-      const addressParts = hotel.address?.split(",") || [];
-      const city = addressParts[addressParts.length - 2]?.trim() || "";
-      const country = addressParts[addressParts.length - 1]?.trim() || "";
       onLocationSelect?.({
-        city,
-        country,
+        city: hotel.city || '',
+        country: hotel.country || '',
         state: "",
         description: hotel.hotel_name,
+        hotelCode: hotel.hotel_id,
       });
     }
     setSuggestions([]);

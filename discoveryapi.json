@@ -1,0 +1,835 @@
+// https://api.luxury.jetelis.live/api/tbo/discovery?q=goa
+[
+    {
+        "type": "hotel",
+        "hotel_id": "1516140",
+        "hotel_name": "Wallacia Hotel",
+        "address": "1590 Mulgoa Rd, Wallacia NSW 2745, ",
+        "star_rating": "4.0",
+        "city": "Wallacia",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1330756",
+        "hotel_name": "Culgoa Point Beach Resort",
+        "address": "5 Quamby Pl, Noosa Heads QLD 4567, ",
+        "star_rating": "4.0",
+        "city": "Noosa Heads",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1521161",
+        "hotel_name": "Terama Ski Lodge",
+        "address": "101 Goal Post Rd, Mt BullerVictoria 3723",
+        "star_rating": "4.0",
+        "city": "Mount Buller",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1174811",
+        "hotel_name": "The Goat and Goose Bed & Breakfast",
+        "address": "27B McRae Street, Lakes EntranceVictoria 3909",
+        "star_rating": "3.0",
+        "city": "Lakes Entrance",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1458867",
+        "hotel_name": "Goat Square Cottages",
+        "address": "33 John Street, TanundaSouth Australia 5352",
+        "star_rating": "3.0",
+        "city": "Tanunda",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "5369521",
+        "hotel_name": "Sapphire Shores At Pambula Beach",
+        "address": "Sapphire Shores 49 Culgoa Crescent, ",
+        "star_rating": "3.0",
+        "city": "Pambula",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "5253791",
+        "hotel_name": "40 Culgoa Point",
+        "address": "40 5 Quamby Place, ",
+        "star_rating": "3.0",
+        "city": "Noosa Heads",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1397924",
+        "hotel_name": "Duck Inn Mt Buller",
+        "address": "18 Goal Post Road, Mount Buller AlpineVictoria 3723",
+        "star_rating": "3.0",
+        "city": "Mount Buller",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1144005",
+        "hotel_name": "Panoramic Resort Panvel",
+        "address": "Mumbai Goa Road Near Karnala Bird Sanctuary Kalhe Gaon Taluka Panvel.District Raigad Karnala Bird Santuary, Kalhe Gaon Tal, Near Karnala Bird SantuaryKalhegoanPanvel 410221",
+        "star_rating": "3.0",
+        "city": "Karnala",
+        "country": "India"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1309948",
+        "hotel_name": "Motel Marengo",
+        "address": "26 28 Great Ocean Road Marengo Beach, MarengoApollo BayVictoria 3233",
+        "star_rating": "3.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1570042",
+        "hotel_name": "Hotel Alfa",
+        "address": "Azad Shopping Center Opp. Goregoan Station(W, 3rd FloorNear Surabhi SnacksOpposite Goregaon Station",
+        "star_rating": "3.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1506886",
+        "hotel_name": "Stay Vista Rooms near Marine Drive",
+        "address": "Pandita Rama Bhai Road Girgoan Chowpatty, Girgoan ChowpattyMaharashtra400007 Mumbai",
+        "star_rating": "3.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1124526",
+        "hotel_name": "Hotel Sampoorna",
+        "address": "Link Road, Opposite Goregoan Sports ClubMalad WestMumbai 400064",
+        "star_rating": "3.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "5453317",
+        "hotel_name": "OYO 4082 Apartment Vashi",
+        "address": "Plot No. 21 2Nd Floor Sector 12 D Bonkode Goan Road Kopar Khairane bonkode goan road,kopar khairane, ",
+        "star_rating": "3.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1680275",
+        "hotel_name": "Jai Malahar Residency",
+        "address": "92/1 Panvel Goa Road, PalaspeTaluka PanvelRaigad District",
+        "star_rating": "3.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1465404",
+        "hotel_name": "Amber Lodge Mt Buller Hostel",
+        "address": "8 Goal Post Road, Mt BullerVictoria 3723",
+        "star_rating": "2.0",
+        "city": "Mount Buller",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1468624",
+        "hotel_name": "Oyo 7153 Hotel Amber",
+        "address": "Daulathram Mansion 3Rd Floor Plot No.6 Salgaonkar Road Colaba Indhu Clinic Chirag Ins Shikhra Colaba Fire Station Salgoankar Road, Sasoon Dock ,Colaba, 3rd FloorDaulathram MansionAbove Corporation Bank",
+        "star_rating": "2.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1124531",
+        "hotel_name": "Hotel Sapna",
+        "address": "Pandita Rama Bhai Rd Girgoan Chowpatty Near Wilson College, Opposite Bhartiya Vidhya BhawanBehind Wilson CollegeGirgoan Chowpatty",
+        "star_rating": "2.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "5459582",
+        "hotel_name": "OYO 13468 Hotel Jai Malhar Residency",
+        "address": "Survey No 92 1 Palaspe Panvel Goa Rd Panvel. panvel-goa rd, panvel. ",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1313212",
+        "hotel_name": "Quality Inn Penrith",
+        "address": "261 Mulgoa Road PenrithNew South Wales 2750",
+        "star_rating": "0.0",
+        "city": "Sydney",
+        "country": "Australia"
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1163718",
+        "hotel_name": "Concord Pilar Apart Suite 313 - Almendros",
+        "address": "Ruta Panamericana Km 49,5 Ramal Pilar",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1861723",
+        "hotel_name": "Hotel Umbral de la colonia",
+        "address": "M. Moreno 1238 3085 PilarSanta Fe",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1840626",
+        "hotel_name": "Hilton Pilar",
+        "address": "Ruta 8 Km 60.5 FátimaBuenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1778154",
+        "hotel_name": "The Polo House",
+        "address": "Ruta Provincial 34 1629 Pilar",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1776918",
+        "hotel_name": "La Ignacia Bed and Breakfast",
+        "address": "Ituzaingo 108 1631 Pilar",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1775432",
+        "hotel_name": "El Ombu",
+        "address": "Ruta 34 km 3.5 1629 Pilar",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1713837",
+        "hotel_name": "Quintaesencia Hotel",
+        "address": "J. Manfredi 1455 1629 PilarBuenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1699329",
+        "hotel_name": "Casasur Pilar Hotel",
+        "address": "R. Caamano 1370 La Lonja1669 Pilar",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1574609",
+        "hotel_name": "Cabañas Las Lavandas en Pilar",
+        "address": "Las Casuarinas Y El Palenque 1629 PilarBuenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1433585",
+        "hotel_name": "Hotel Spa Estancia San Joaquin",
+        "address": "Ruta Provincial N°6 km 171.51629 PilarProvincia de Buenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1397320",
+        "hotel_name": "Posada del Remanso",
+        "address": "Ruta 8 km 59 Entrada Manzanares",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1392789",
+        "hotel_name": "Little Ranch Hotel Spa",
+        "address": "Las Caléndulas 2592 Del VisoPilar",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1384965",
+        "hotel_name": "Casa Campus Pilar",
+        "address": "Mariano Acosta 1650 PilarBuenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1378395",
+        "hotel_name": "Ibis Pilar",
+        "address": "Las Magnolias 533 Km 50 Ramal Pilar Km 50 Ramal Pilar",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1296913",
+        "hotel_name": "Dazzler Camberland Hotel Pilar",
+        "address": "Panamericana Ruta 8 km 64.5,1633 Pilar,Buenos Aires PilarBuenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1274196",
+        "hotel_name": "Howard Johnson by Wyndham Resort Pilar",
+        "address": "Cancha Rayada y Argerich Panamericana Km 52 Km 52",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1228160",
+        "hotel_name": "Sheraton Pilar Hotel & Convention Center",
+        "address": "Panamericana Km 49,5,1629 Pilar,Buenos Aires 1629 PilarBuenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1225814",
+        "hotel_name": "Pilar Apart",
+        "address": "Muzilli 1270 esquina Presidente Perón",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1225813",
+        "hotel_name": "La Posta del Pilar Hotel & Spa",
+        "address": "Melincue 845 Fatima FatimaPilar - Buenos Aires",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1225809",
+        "hotel_name": "Green",
+        "address": "Ramallo 536 (Altura Ruta 8 Km 62)",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1225808",
+        "hotel_name": "Hostal Azul Hotel Parque",
+        "address": "Av. Presidente Perón esquina Alemania Pilar 1635",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "1007394",
+        "hotel_name": "Pro Hotel",
+        "address": "Peron 1461 PilarBuenos Aires 1635",
+        "star_rating": "0.0",
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "hotel",
+        "hotel_id": "5803983",
+        "hotel_name": "Complejo Kalifornia Low Cost",
+        "address": "Juan Bautista Ambrosetti 1096, ",
+        "star_rating": null,
+        "city": null,
+        "country": null
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Goa Velha, Goa, India",
+        "city": "Goa Velha",
+        "state": "Goa",
+        "country": "India"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Goālpāra, Assam, India",
+        "city": "Goālpāra",
+        "state": "Assam",
+        "country": "India"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Naubaisa Goan, Assam, India",
+        "city": "Naubaisa Goan",
+        "state": "Assam",
+        "country": "India"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "São José da Lagoa Tapada, Paraíba, Brazil",
+        "city": "São José da Lagoa Tapada",
+        "state": "Paraíba",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Seca, Paraíba, Brazil",
+        "city": "Lagoa Seca",
+        "state": "Paraíba",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Salgada, Rio Grande do Norte, Brazil",
+        "city": "Lagoa Salgada",
+        "state": "Rio Grande do Norte",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Nova, Rio Grande do Norte, Brazil",
+        "city": "Lagoa Nova",
+        "state": "Rio Grande do Norte",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Grande, Pernambuco, Brazil",
+        "city": "Lagoa Grande",
+        "state": "Pernambuco",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa dos Gatos, Pernambuco, Brazil",
+        "city": "Lagoa dos Gatos",
+        "state": "Pernambuco",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa de São Francisco, Piauí, Brazil",
+        "city": "Lagoa de São Francisco",
+        "state": "Piauí",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa do Ouro, Pernambuco, Brazil",
+        "city": "Lagoa do Ouro",
+        "state": "Pernambuco",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa do Itaenga, Pernambuco, Brazil",
+        "city": "Lagoa do Itaenga",
+        "state": "Pernambuco",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa do Carro, Pernambuco, Brazil",
+        "city": "Lagoa do Carro",
+        "state": "Pernambuco",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa de Pedras, Rio Grande do Norte, Brazil",
+        "city": "Lagoa de Pedras",
+        "state": "Rio Grande do Norte",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa da Canoa, Alagoas, Brazil",
+        "city": "Lagoa da Canoa",
+        "state": "Alagoas",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Alagoa Nova, Paraíba, Brazil",
+        "city": "Alagoa Nova",
+        "state": "Paraíba",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Alagoa Grande, Paraíba, Brazil",
+        "city": "Alagoa Grande",
+        "state": "Paraíba",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "São Sebastião de Lagoa de Roça, Paraíba, Brazil",
+        "city": "São Sebastião de Lagoa de Roça",
+        "state": "Paraíba",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Três Lagoas, Mato Grosso do Sul, Brazil",
+        "city": "Três Lagoas",
+        "state": "Mato Grosso do Sul",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Sete Lagoas, Minas Gerais, Brazil",
+        "city": "Sete Lagoas",
+        "state": "Minas Gerais",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Vermelha, Rio Grande do Sul, Brazil",
+        "city": "Lagoa Vermelha",
+        "state": "Rio Grande do Sul",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Santa, Minas Gerais, Brazil",
+        "city": "Lagoa Santa",
+        "state": "Minas Gerais",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Real, Bahia, Brazil",
+        "city": "Lagoa Real",
+        "state": "Bahia",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoão, Rio Grande do Sul, Brazil",
+        "city": "Lagoão",
+        "state": "Rio Grande do Sul",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Formosa, Minas Gerais, Brazil",
+        "city": "Lagoa Formosa",
+        "state": "Minas Gerais",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Dourada, Minas Gerais, Brazil",
+        "city": "Lagoa Dourada",
+        "state": "Minas Gerais",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa da Prata, Minas Gerais, Brazil",
+        "city": "Lagoa da Prata",
+        "state": "Minas Gerais",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Conceição das Alagoas, Minas Gerais, Brazil",
+        "city": "Conceição das Alagoas",
+        "state": "Minas Gerais",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Campina da Lagoa, Paraná, Brazil",
+        "city": "Campina da Lagoa",
+        "state": "Paraná",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa da Confusão, Tocantins, Brazil",
+        "city": "Lagoa da Confusão",
+        "state": "Tocantins",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Estrela de Alagoas, Alagoas, Brazil",
+        "city": "Estrela de Alagoas",
+        "state": "Alagoas",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Alegre, Piauí, Brazil",
+        "city": "Lagoa Alegre",
+        "state": "Piauí",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa d'Anta, Rio Grande do Norte, Brazil",
+        "city": "Lagoa d'Anta",
+        "state": "Rio Grande do Norte",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa de Dentro, Paraíba, Brazil",
+        "city": "Lagoa de Dentro",
+        "state": "Paraíba",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa do Mato, Maranhão, Brazil",
+        "city": "Lagoa do Mato",
+        "state": "Maranhão",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Grande, Minas Gerais, Brazil",
+        "city": "Lagoa Grande",
+        "state": "Minas Gerais",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa do Barro do Piauí, Piauí, Brazil",
+        "city": "Lagoa do Barro do Piauí",
+        "state": "Piauí",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa Grande do Maranhão, Maranhão, Brazil",
+        "city": "Lagoa Grande do Maranhão",
+        "state": "Maranhão",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Bossangoa, Ouham, Central African Republic",
+        "city": "Bossangoa",
+        "state": "Ouham",
+        "country": "Central African Republic"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Petitgoa I, Bas-Sassandra District, Ivory Coast",
+        "city": "Petitgoa I",
+        "state": "Bas-Sassandra District",
+        "country": "Ivory Coast"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Goazra, Sassandra-Marahoué, Ivory Coast",
+        "city": "Goazra",
+        "state": "Sassandra-Marahoué",
+        "country": "Ivory Coast"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Bédigoazon, Montagnes, Ivory Coast",
+        "city": "Bédigoazon",
+        "state": "Montagnes",
+        "country": "Ivory Coast"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Garagoa, Boyacá, Colombia",
+        "city": "Garagoa",
+        "state": "Boyacá",
+        "country": "Colombia"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Goaso, Ahafo, Ghana",
+        "city": "Goaso",
+        "state": "Ahafo",
+        "country": "Ghana"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Nongoa, Kankan Region, Guinea",
+        "city": "Nongoa",
+        "state": "Kankan Region",
+        "country": "Guinea"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Miragoâne, Nippes, Haiti",
+        "city": "Miragoâne",
+        "state": "Nippes",
+        "country": "Haiti"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Yenagoa, Bayelsa State, Nigeria",
+        "city": "Yenagoa",
+        "state": "Bayelsa State",
+        "country": "Nigeria"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Pangoa, Cuzco Department, Peru",
+        "city": "Pangoa",
+        "state": "Cuzco Department",
+        "country": "Peru"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "San Martín de Pangoa, Junin, Peru",
+        "city": "San Martín de Pangoa",
+        "state": "Junin",
+        "country": "Peru"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Goa, Bicol Region, Philippines",
+        "city": "Goa",
+        "state": "Bicol Region",
+        "country": "Philippines"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa, Faro, Portugal",
+        "city": "Lagoa",
+        "state": "Faro",
+        "country": "Portugal"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Lagoa, Azores, Portugal",
+        "city": "Lagoa",
+        "state": "Azores",
+        "country": "Portugal"
+    },
+    {
+        "type": "destination",
+        "destination_type": "city",
+        "name": "Pogoanele, Buzău County, Romania",
+        "city": "Pogoanele",
+        "state": "Buzău County",
+        "country": "Romania"
+    },
+    {
+        "type": "destination",
+        "destination_type": "state",
+        "name": "Goa, India",
+        "state": "Goa",
+        "country": "India"
+    },
+    {
+        "type": "destination",
+        "destination_type": "state",
+        "name": "Alagoas, Brazil",
+        "state": "Alagoas",
+        "country": "Brazil"
+    },
+    {
+        "type": "destination",
+        "destination_type": "state",
+        "name": "Goa, India",
+        "state": "Goa",
+        "country": "India"
+    }
+]

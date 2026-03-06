@@ -35,6 +35,7 @@ export interface LocationData {
     lat?: number;
     lng?: number;
     description: string;
+    hotelCode?: string;
 }
 
 export interface SearchBarProps {
