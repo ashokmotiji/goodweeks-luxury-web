@@ -271,57 +271,6 @@ const HotelPageContent = () => {
         router.push(`/hotel?${params.toString()}`);
     };
 
-    // ─── Search form section (reusable) ───────────────────────────────────────
-    const SearchForm = ({ compact = false }: { compact?: boolean }) => (
-        <>
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${compact ? 'lg:grid-cols-4 gap-3 items-end' : 'lg:grid-cols-3 gap-4 lg:gap-6 mb-6'}`}>
-                <div className="w-full">
-                    <SearchBar
-                        onLocationSelect={setSelectedLocation}
-                        value={selectedLocation?.city || ''}
-                    />
-                </div>
-                <div className="w-full">
-                    <p className="text-sm mb-1.5 font-medium">Dates</p>
-                    <DateRangePicker
-                        value={dates}
-                        onChange={setDates}
-                        label="Dates"
-                        numberOfMonths={2}
-                    />
-                </div>
-                <div className={`w-full ${compact ? '' : 'sm:col-span-2 lg:col-span-1'}`}>
-                    <GuestSection
-                        label="Guests"
-                        value={guests}
-                        onChange={setGuests}
-                    />
-                </div>
-                {compact && (
-                    <Button
-                        size="md"
-                        className="w-full !rounded-full"
-                        icon={<Search size={16} />}
-                        onClick={handleSearch}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? 'Searching...' : 'Update Search'}
-                    </Button>
-                )}
-            </div>
-            {!compact && (
-                <Button
-                    size="lg"
-                    className="w-full py-4 !rounded-full"
-                    icon={<Search size={20} />}
-                    onClick={handleSearch}
-                >
-                    Search Hotels
-                </Button>
-            )}
-        </>
-    );
-
     // ─── SEARCH-FIRST VIEW (no valid params) ──────────────────────────────────
     if (!hasValidParams) {
         return (
@@ -350,19 +299,7 @@ const HotelPageContent = () => {
                                 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)]
                                 p-5 sm:p-6 md:p-8 transition-all">
                                 <HotelSearch
-                                    onSearch={({ location, dates, guests }) => {
-                                        if (!location || !dates?.from || !dates?.to) return;
-                                        const params = new URLSearchParams({
-                                            city: location.city || location.description.split(',')[0].trim(),
-                                            country: location.country || '',
-                                            checkIn: dates.from.toISOString().split('T')[0],
-                                            checkOut: dates.to.toISOString().split('T')[0],
-                                            adults: String(guests.adults),
-                                            children: String(guests.children),
-                                            rooms: '1',
-                                        });
-                                        router.push(`/hotel?${params.toString()}`);
-                                    }}
+                                    onSearch={handleSearch}
                                     buttonText="Search Hotels"
                                 />
                             </div>
