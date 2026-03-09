@@ -7,7 +7,8 @@ import CuratedEscapes from "@/features/home/components/CuratedEscapes";
 import FeaturedHotels from "@/features/home/components/FeaturedHotels";
 import ExploreFlightSection from "@/features/home/components/ExploreFlightSection";
 import WhychooseSection from "@/features/home/components/WhyChooseSection";
-import SearchBar from "@/components/search/SearchBar";
+import HotelSearch from "@/components/ui/HotelSearch";
+import FlightSearch from "@/components/ui/FlightSearch";
 import GuestSection from "@/components/form/GuestSection";
 import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
 import { Search, Building2, Plane } from "lucide-react";
@@ -26,15 +27,13 @@ const HomePage = () => {
   // ─── Module State ────────────────────────────────────────────────────────────
   const [activeModule, setActiveModule] = useState<ActiveModule>('hotels');
 
-  // ─── Hotel Search State ──────────────────────────────────────────────────────
-  const [dates, setDates] = useState<DateRange | undefined>(undefined);
-  const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(null);
-  const [guests, setGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0 });
-  const [isSearching, setIsSearching] = useState(false);
-
   // ─── Dashboard Data ──────────────────────────────────────────────────────────
   const [dashboardData, setDashboardData] = useState<ApiResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  // ─── Flight Search State (for placeholder) ───────────────────────────────────
+  const [flightDates, setFlightDates] = useState<DateRange | undefined>(undefined);
+  const [flightGuests, setFlightGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0 });
 
   // ─── Listen for Navbar module switch events ──────────────────────────────────
   useEffect(() => {
@@ -45,18 +44,22 @@ const HomePage = () => {
     return () => window.removeEventListener('switchModule', handleSwitch as EventListener);
   }, []);
 
-  // ─── Hotel Search → Navigate to /hotel with params ───────────────────────────
-  const handleHotelSearch = () => {
-    if (!selectedLocation || !dates?.from || !dates?.to) {
+  // ─── Hotel Search ────────────────────────────────────────────────────────────
+  const handleHotelSearch = ({ location, dates, guests }: {
+    location: LocationData | null;
+    dates: DateRange | undefined;
+    guests: GuestCounts;
+  }) => {
+    if (!location || !dates?.from || !dates?.to) {
       // TODO: Show validation toast
       return;
     }
 
-    setIsSearching(true);
+    setIsLoading(true);
 
     const params = new URLSearchParams({
-      city: selectedLocation.city || selectedLocation.description.split(',')[0].trim(),
-      country: selectedLocation.country || '',
+      city: location.city || location.description.split(',')[0].trim(),
+      country: location.country || '',
       checkIn: dates.from.toISOString().split('T')[0],
       checkOut: dates.to.toISOString().split('T')[0],
       adults: String(guests.adults),
@@ -196,89 +199,26 @@ const HomePage = () => {
 
                 {/* ─── Hotel Search Form ─── */}
                 {activeModule === 'hotels' && (
-                  <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
-                      <div className="w-full">
-                        <SearchBar onLocationSelect={setSelectedLocation} />
-                      </div>
-                      <div className="w-full">
-                        <p className="text-sm mb-1.5 font-medium">Dates</p>
-                        <DateRangePicker
-                          value={dates}
-                          onChange={setDates}
-                          label="Dates"
-                          numberOfMonths={2}
-                        />
-                      </div>
-                      <div className="w-full sm:col-span-2 lg:col-span-1">
-                        <GuestSection
-                          label="Guests"
-                          value={guests}
-                          onChange={setGuests}
-                        />
-                      </div>
-                    </div>
-                    <Button
-                      size="lg"
-                      className="w-full py-4 !rounded-full"
-                      icon={<Search size={20} />}
-                      onClick={handleHotelSearch}
-                      disabled={isSearching}
-                    >
-                      {isSearching ? 'Searching...' : 'Search Hotels'}
-                    </Button>
-                  </>
+                  <HotelSearch
+                    onSearch={handleHotelSearch}
+                    isLoading={isLoading}
+                    buttonText="Search Hotels"
+                    loadingText="Searching..."
+                  />
                 )}
 
-                {/* ─── Flight Search Form (Placeholder) ─── */}
+                {/* ─── Flight Search Form ─── */}
                 {activeModule === 'flights' && (
-                  <>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-6">
-                      <div className="w-full">
-                        <label className="text-sm font-semibold block mb-1.5">From</label>
-                        <input
-                          type="text"
-                          placeholder="Departure city"
-                          className="w-full px-4 py-2 rounded-xl border border-black bg-white hover:border-gray-800 focus:border-black transition-all duration-200 text-left shadow-sm"
-                          disabled
-                        />
-                      </div>
-                      <div className="w-full">
-                        <label className="text-sm font-semibold block mb-1.5">To</label>
-                        <input
-                          type="text"
-                          placeholder="Arrival city"
-                          className="w-full px-4 py-2 rounded-xl border border-black bg-white hover:border-gray-800 focus:border-black transition-all duration-200 text-left shadow-sm"
-                          disabled
-                        />
-                      </div>
-                      <div className="w-full">
-                        <p className="text-sm mb-1.5 font-medium">Travel Dates</p>
-                        <DateRangePicker
-                          value={dates}
-                          onChange={setDates}
-                          label="Dates"
-                          numberOfMonths={2}
-                        />
-                      </div>
-                      <div className="w-full">
-                        <GuestSection
-                          label="Passengers"
-                          value={guests}
-                          onChange={setGuests}
-                        />
-                      </div>
-                    </div>
-                    <Button
-                      size="lg"
-                      className="w-full py-4 !rounded-full"
-                      icon={<Search size={20} />}
-                      onClick={handleFlightSearch}
-                      disabled
-                    >
-                      Search Flights — Coming Soon
-                    </Button>
-                  </>
+                  <FlightSearch
+                    dates={flightDates}
+                    onDatesChange={setFlightDates}
+                    guests={flightGuests}
+                    onGuestsChange={setFlightGuests}
+                    onSearch={handleFlightSearch}
+                    buttonText="Search Flights — Coming Soon"
+                    disabled
+                    inputClassName="w-full px-4 py-2 rounded-xl border border-black bg-white hover:border-gray-800 focus:border-black transition-all duration-200 text-left shadow-sm"
+                  />
                 )}
 
               </div>

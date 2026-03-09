@@ -2,11 +2,10 @@
 
 import { Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { Plane, Search, ArrowLeftRight } from "lucide-react";
-import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
-import GuestSection from "@/components/form/GuestSection";
+import { Plane } from "lucide-react";
+import FlightSearch from "@/components/ui/FlightSearch";
+import { DateRange } from "@/components/form/DateRangePicker";
 import { GuestCounts } from "@/components/form/GuestSection";
-import Button from "@/components/ui/Button";
 import { useState } from "react";
 
 // ─── Flight Page Content ──────────────────────────────────────────────────────
@@ -47,61 +46,15 @@ const FlightPageContent = () => {
                         <div className="bg-white/95 backdrop-blur-lg rounded-3xl 
                             shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)]
                             p-5 sm:p-6 md:p-8 transition-all">
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-6 mb-6">
-                                <div className="w-full">
-                                    <label className="text-sm font-semibold block mb-1.5">From</label>
-                                    <input
-                                        type="text"
-                                        placeholder="Departure city"
-                                        className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-gray-50 text-gray-400 cursor-not-allowed"
-                                        disabled
-                                    />
-                                </div>
-                                <div className="w-full">
-                                    <label className="text-sm font-semibold block mb-1.5">To</label>
-                                    <input
-                                        type="text"
-                                        placeholder="Arrival city"
-                                        className="w-full px-4 py-2 rounded-xl border border-gray-300 bg-gray-50 text-gray-400 cursor-not-allowed"
-                                        disabled
-                                    />
-                                </div>
-                                <div className="w-full">
-                                    <p className="text-sm mb-1.5 font-medium">Travel Dates</p>
-                                    <DateRangePicker
-                                        value={dates}
-                                        onChange={setDates}
-                                        label="Dates"
-                                        numberOfMonths={2}
-                                    />
-                                </div>
-                                <div className="w-full">
-                                    <GuestSection
-                                        label="Passengers"
-                                        value={guests}
-                                        onChange={setGuests}
-                                    />
-                                </div>
-                            </div>
-                            <Button
-                                size="lg"
-                                className="w-full py-4 !rounded-full opacity-60 cursor-not-allowed"
-                                icon={<Search size={20} />}
+                            <FlightSearch
+                                dates={dates}
+                                onDatesChange={setDates}
+                                guests={guests}
+                                onGuestsChange={setGuests}
+                                buttonText="Search Flights — Coming Soon"
                                 disabled
-                            >
-                                Search Flights — Coming Soon
-                            </Button>
-
-                            {/* Coming Soon Notice */}
-                            <div className="mt-6 p-4 bg-amber-50 border border-amber-200 rounded-xl text-center">
-                                <p className="text-sm text-amber-800 font-medium">
-                                    ✈️ Flight booking is coming soon!
-                                </p>
-                                <p className="text-xs text-amber-600 mt-1">
-                                    We&apos;re integrating with top airlines to bring you the best flight deals.
-                                </p>
-                            </div>
+                                showComingSoonNotice
+                            />
                         </div>
                     </div>
                 </div>

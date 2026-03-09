@@ -9,11 +9,10 @@ import FilterSidebar, {
 import HotelGrid from "@/features/hotel/components/HotelGrid";
 import { HotelCardProps } from "@/features/hotel/components/HotelCard";
 import { ArrowDownUp, Search, Building2 } from "lucide-react";
-import SearchBar from "@/components/search/SearchBar";
-import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
-import GuestSection from "@/components/form/GuestSection";
+import HotelSearch from "@/components/ui/HotelSearch";
 import { LocationData } from "@/types/common";
 import { GuestCounts } from "@/components/form/GuestSection";
+import { DateRange } from "@/components/form/DateRangePicker";
 import Button from "@/components/ui/Button";
 import { searchHotels } from "@/features/hotel/services/search.service";
 import { SearchRequest } from "@/features/hotel/types/search.types";
@@ -231,36 +230,22 @@ const HotelPageContent = () => {
                             <div className="bg-white/95 backdrop-blur-lg rounded-3xl 
                                 shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)]
                                 p-5 sm:p-6 md:p-8 transition-all">
-
-                                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 lg:gap-6 mb-6">
-                                    <div className="w-full">
-                                        <SearchBar onLocationSelect={setSelectedLocation} value="" />
-                                    </div>
-                                    <div className="w-full">
-                                        <p className="text-sm mb-1.5 font-medium">Dates</p>
-                                        <DateRangePicker
-                                            value={dates}
-                                            onChange={setDates}
-                                            label="Dates"
-                                            numberOfMonths={2}
-                                        />
-                                    </div>
-                                    <div className="w-full sm:col-span-2 lg:col-span-1">
-                                        <GuestSection
-                                            label="Guests"
-                                            value={guests}
-                                            onChange={setGuests}
-                                        />
-                                    </div>
-                                </div>
-                                <Button
-                                    size="lg"
-                                    className="w-full py-4 !rounded-full"
-                                    icon={<Search size={20} />}
-                                    onClick={handleSearch}
-                                >
-                                    Search Hotels
-                                </Button>
+                                <HotelSearch
+                                    onSearch={({ location, dates, guests }) => {
+                                        if (!location || !dates?.from || !dates?.to) return;
+                                        const params = new URLSearchParams({
+                                            city: location.city || location.description.split(',')[0].trim(),
+                                            country: location.country || '',
+                                            checkIn: dates.from.toISOString().split('T')[0],
+                                            checkOut: dates.to.toISOString().split('T')[0],
+                                            adults: String(guests.adults),
+                                            children: String(guests.children),
+                                            rooms: '1',
+                                        });
+                                        router.push(`/hotel?${params.toString()}`);
+                                    }}
+                                    buttonText="Search Hotels"
+                                />
                             </div>
                         </div>
                     </div>
@@ -291,44 +276,38 @@ const HotelPageContent = () => {
                         <div className="bg-white/95 backdrop-blur-lg rounded-2xl 
                             shadow-[0_20px_50px_-15px_rgba(0,0,0,0.3)]
                             p-4 sm:p-5 transition-all">
+                            <HotelSearch
+                                onSearch={({ location, dates, guests }) => {
+                                    if (!location || !dates?.from || !dates?.to) return;
+                                    const params = new URLSearchParams({
+                                        city: location.city || location.description.split(',')[0].trim(),
+                                        country: location.country || '',
+                                        checkIn: dates.from.toISOString().split('T')[0],
+                                        checkOut: dates.to.toISOString().split('T')[0],
+                                        adults: String(guests.adults),
+                                        children: String(guests.children),
+                                        rooms: '1',
+                                    });
+                                    router.push(`/hotel?${params.toString()}`);
+                                }}
+                                location={selectedLocation}
+                                onLocationChange={setSelectedLocation}
+                                dates={dates}
+                                onDatesChange={setDates}
+                                guests={guests}
+                                onGuestsChange={setGuests}
+                                buttonText="Update Search"
+                                loadingText="Searching..."
+                                isLoading={isLoading}
 
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-                                <div className="w-full">
-                                    <SearchBar onLocationSelect={setSelectedLocation} value={parsedParams?.city || ''} />
-                                </div>
-                                <div className="w-full">
-                                    <p className="text-sm mb-1.5 font-medium">Dates</p>
-                                    <DateRangePicker
-                                        value={dates}
-                                        onChange={setDates}
-                                        label="Dates"
-                                        numberOfMonths={2}
-                                    />
-                                </div>
-                                <div className="w-full">
-                                    <GuestSection
-                                        label="Guests"
-                                        value={guests}
-                                        onChange={setGuests}
-                                    />
-                                </div>
-                                <Button
-                                    size="md"
-                                    className="w-full !rounded-full !px-[16px] !py-[10px]"
-                                    icon={<Search size={16} />}
-                                    onClick={handleSearch}
-                                    disabled={isLoading}
-                                >
-                                    {isLoading ? 'Searching...' : 'Update Search'}
-                                </Button>
-                            </div>
+                            />
                         </div>
                     </div>
                 </div>
             </div>
 
             {/* ───────── Results Section ───────── */}
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <div className="container pt-4 pb-4 md:pt-[30px] md:pb-[30px]">
                 {/* Top bar */}
                 <div className="flex items-center justify-between mb-5">
                     <div>
