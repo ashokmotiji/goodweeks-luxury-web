@@ -40,7 +40,7 @@ const BookingPage = () => {
   return (
     <div className="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8">
       {/* ── Page Header ── */}
-      <h1 className="text-3xl font-bold text-gray-900 mb-6">Bookings</h1>
+      {/* <h1 className="text-3xl font-bold text-gray-900 mb-6">Bookings</h1> */}
 
       {/* ── Sticky Tabs Container ── */}
       <div className="sticky top-0 bg-white z-10 pb-4">
