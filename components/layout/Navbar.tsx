@@ -125,18 +125,27 @@ const Navbar = () => {
             <div className="hidden md:flex gap-2.5 items-center">
               {isAuthenticated ? (
                 <>
-                  {/* User avatar */}
-                  {user?.profile_image ? (
-                    <img
-                      src={user.profile_image}
-                      alt={`${user.first_name || ''} ${user.last_name || ''}`}
-                      className="w-9 h-9 rounded-full object-cover"
-                    />
-                  ) : (
-                    <div className="w-9 h-9 rounded-full bg-[#0A0A0A] flex items-center justify-center text-white text-[13px] font-bold">
-                      {user?.first_name?.[0]?.toUpperCase()}{user?.last_name?.[0]?.toUpperCase()}
-                    </div>
-                  )}
+                  {/* User avatar and profile link */}
+                  <Link
+                    href="/profile"
+                    className="flex items-center gap-2 group cursor-pointer"
+                  >
+                    {user?.profile_image ? (
+                      <img
+                        src={user.profile_image}
+                        alt={`${user.first_name || ''} ${user.last_name || ''}`}
+                        className="w-9 h-9 rounded-full object-cover border border-transparent group-hover:border-gray-200"
+                      />
+                    ) : (
+                      <div className="w-9 h-9 rounded-full bg-[#0A0A0A] flex items-center justify-center text-white text-[13px] font-bold group-hover:bg-gray-800">
+                        {user?.first_name?.[0]?.toUpperCase()}{user?.last_name?.[0]?.toUpperCase()}
+                      </div>
+                    )}
+                    <span className="hidden lg:block text-[13px] font-medium text-gray-700 group-hover:text-[#0A0A0A]">
+                      My Profile
+                    </span>
+                  </Link>
+
                   <button
                     onClick={logout}
                     className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-gray-700

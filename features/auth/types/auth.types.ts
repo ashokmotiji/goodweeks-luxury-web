@@ -57,7 +57,58 @@ export interface AuthUser {
     address: string | null;
     city: string | null;
     country: string;
+    is_email_verified?: boolean;
+    is_phone_verified?: boolean;
 }
+
+export interface ProfileResponseData {
+    uuid: string;
+    email: string;
+    firstName: string;
+    lastName: string;
+    phone: string;
+    countryCode: string;
+    profileImage: string | null;
+    dateOfBirth: string | null;
+    gender: string | null;
+    address: string | null;
+    city: string | null;
+    country: string;
+    isEmailVerified: boolean;
+    isPhoneVerified: boolean;
+    createdAt?: string;
+    updatedAt?: string;
+}
+
+export interface ProfileApiResponse {
+    success: boolean;
+    message: string;
+    data: ProfileResponseData;
+}
+
+/**
+ * Maps API's camelCase profile data to our internal snake_case AuthUser
+ */
+export function mapProfileToUser(data: ProfileResponseData): AuthUser {
+    return {
+        uuid: data.uuid,
+        email: data.email,
+        first_name: data.firstName,
+        last_name: data.lastName,
+        phone: data.phone,
+        country_code: data.countryCode,
+        role: 'user', // Default role if not provided
+        profile_image: data.profileImage,
+        date_of_birth: data.dateOfBirth,
+        gender: data.gender,
+        address: data.address,
+        city: data.city,
+        country: data.country,
+        is_email_verified: data.isEmailVerified,
+        is_phone_verified: data.isPhoneVerified,
+    };
+}
+
 
 export interface AuthResponse {
     success: boolean;

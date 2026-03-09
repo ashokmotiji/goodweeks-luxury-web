@@ -104,6 +104,7 @@ export const useAuth = () => useAuthStore(useShallow((s) => ({
     token: s.token,
     isAuthenticated: !!s.token && !!s.user,
     deviceToken: s.deviceToken,
+    _hasHydrated: s._hasHydrated,
 })));
 
 export const useAuthActions = () => useAuthStore(useShallow((s) => ({

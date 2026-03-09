@@ -16,7 +16,7 @@ interface OtpVerificationProps {
     onVerified: () => void;
     phone: string;
     countryCode: string;
-    mode: 'login' | 'register';
+    mode: 'login' | 'register' | 'profile_update';
     countdown?: number;
 }
 
@@ -36,6 +36,7 @@ const OtpVerification = ({
     const inputs = useRef<(HTMLInputElement | null)[]>([]);
 
     const setAuth = useAuthStore((s) => s.setAuth);
+    const updateUser = useAuthStore((s) => s.updateUser);
     const deviceToken = useAuthStore((s) => s.deviceToken);
 
     const {
@@ -93,17 +94,31 @@ const OtpVerification = ({
         setIsVerifying(true);
 
         try {
-            const response = await verifyOtp({
-                phone,
-                countryCode,
-                otp: code,
-                device_token: deviceToken,
-                device_type: 'web',
-            });
+            if (mode === 'profile_update') {
+                const { verifyProfileOtp } = await import("@/features/auth/services/auth.service");
+                const response = await verifyProfileOtp({
+                    phone,
+                    countryCode,
+                    otp: code,
+                    device_token: deviceToken,
+                    device_type: 'web',
+                });
+                if (response?.data?.user) {
+                    updateUser(response.data.user);
+                }
+            } else {
+                const response = await verifyOtp({
+                    phone,
+                    countryCode,
+                    otp: code,
+                    device_token: deviceToken,
+                    device_type: 'web',
+                });
 
-            // Store auth data — user and token are inside response.data
-            if (response?.data?.token && response?.data?.user) {
-                setAuth(response.data.token, response.data.user);
+                // Store auth data — user and token are inside response.data
+                if (response?.data?.token && response?.data?.user) {
+                    setAuth(response.data.token, response.data.user);
+                }
             }
 
             onVerified();
@@ -117,6 +132,7 @@ const OtpVerification = ({
             setIsVerifying(false);
         }
     };
+
 
     const handleResend = async () => {
         if (timer > 0 || isResending) return;

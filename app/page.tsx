@@ -64,6 +64,10 @@ const HomePage = () => {
       rooms: '1',
     });
 
+    if (selectedLocation.hotelCode) {
+      params.set('hotelCode', selectedLocation.hotelCode);
+    }
+
     router.push(`/hotel?${params.toString()}`);
   };
 
