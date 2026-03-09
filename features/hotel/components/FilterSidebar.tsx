@@ -19,6 +19,7 @@ interface FilterSidebarProps {
   filters: FilterState;
   onChange: (filters: FilterState) => void;
   className?: string;
+  maxPrice?: number;
 }
 
 // ─── Constants ────────────────────────────────────────────────────────────────
@@ -157,8 +158,10 @@ export const FilterSidebar = ({
   filters,
   onChange,
   className = "",
+  maxPrice: maxPriceProp,
 }: FilterSidebarProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const pMax = maxPriceProp || 50000;
 
   const toggleArrayItem = useCallback(
     (key: keyof FilterState, item: string) => {
@@ -206,7 +209,7 @@ export const FilterSidebar = ({
         <input
           type="range"
           min={0}
-          max={10000}
+          max={pMax}
           step={100}
           value={filters.priceRange}
           onChange={(e) =>
@@ -219,7 +222,7 @@ export const FilterSidebar = ({
           <span className="font-medium text-gray-700">
             ₹{filters.priceRange.toLocaleString()}
           </span>
-          <span>₹10000</span>
+          <span>₹{pMax.toLocaleString()}</span>
         </div>
       </div>
 

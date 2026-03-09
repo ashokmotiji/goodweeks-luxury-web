@@ -8,6 +8,8 @@ export interface HotelSuggestion {
     hotel_name: string;
     address: string;
     star_rating: string;
+    city: string | null;
+    country: string | null;
 }
 
 export interface DestinationSuggestion {
