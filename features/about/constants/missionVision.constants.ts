@@ -3,6 +3,9 @@ import { Target, Eye } from "lucide-react";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
+// const missionIcon = <Target/>;
+// const visionIcon = <Eye />;
+
 export const MISSION_VISION_DATA: MissionVisionItem[] = [
   {
     title: "Our Mission",
@@ -17,7 +20,7 @@ export const MISSION_VISION_DATA: MissionVisionItem[] = [
     ],
     imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80",
     imageAlt: "Waterfall with a person standing on a rock",
-    icon: <Target className="w-8 h-8" />,
+    // icon: missionIcon,
     imagePosition: "right",
   },
   {
@@ -33,7 +36,7 @@ export const MISSION_VISION_DATA: MissionVisionItem[] = [
     ],
     imageUrl: "https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?w=600&q=80",
     imageAlt: "Mount Fuji with a lake",
-    icon: <Eye className="w-8 h-8" />,
+    // icon: visionIcon,
     imagePosition: "left",
   },
 ];

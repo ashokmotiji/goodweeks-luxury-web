@@ -5,6 +5,7 @@ import HeroBanner from '@/components/banner/Herobanner'
 import WhyChooseSection from '@/features/home/components/WhyChooseSection'
 import MissionVisionSection from '@/features/about/components/MissionVisionSection'
 import { MISSION_VISION_DATA } from '@/features/about/constants/missionVision.constants'
+import StatsSection from '@/features/about/components/Statssection'
 
 const AboutPage = () => {
   const heroBannerProps: HeroBannerProps = {
@@ -18,9 +19,10 @@ const AboutPage = () => {
   }
 
   return (
-    <div className='max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-12'>
+    <div className='max-w-7xl py-5 mx-auto sm:px-6 lg:px-8 mb-12'>
       <HeroBanner {...heroBannerProps} />
-      <MissionVisionSection items={MISSION_VISION_DATA} className="py-16 px-4" />
+      <MissionVisionSection items={MISSION_VISION_DATA} className="py-16" />
+      <StatsSection />
       <WhyChooseSection />
     </div>
   )
