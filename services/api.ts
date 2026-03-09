@@ -71,16 +71,29 @@ async function request<T>(
         }
     }
 
-    const nextOptions: Record<string, unknown> = {
+    const headers: Record<string, string> = {
+        ...authHeader,
+        ...(restOptions.headers as Record<string, string>),
+    };
+
+    let requestBody: BodyInit | null | undefined = undefined;
+
+    if (body instanceof FormData) {
+        requestBody = body;
+        // Do NOT set Content-Type for FormData, browser needs to set boundary
+    } else if (body !== undefined) {
+        headers['Content-Type'] = 'application/json';
+        requestBody = JSON.stringify(body);
+    }
+
+    const nextOptions: RequestInit = {
         method,
         ...restOptions,
-        headers: {
-            'Content-Type': 'application/json',
-            ...authHeader,
-            ...(restOptions.headers as Record<string, string>),
-        } as HeadersInit,
-        ...(body !== undefined && { body: JSON.stringify(body) }),
+        headers,
+        body: requestBody,
     };
+
+
 
     if (revalidate === false) {
         nextOptions.cache = 'no-store';
