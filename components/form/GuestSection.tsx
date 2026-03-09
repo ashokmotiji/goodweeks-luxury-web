@@ -87,10 +87,10 @@ const GuestSelector = ({
     sublabel: string;
     min: number;
   }[] = [
-    { key: "adults", label: "Adults", sublabel: "Ages 13 or above", min: minAdults },
-    { key: "children", label: "Children", sublabel: "Ages 2–12", min: 0 },
-    { key: "infants", label: "Infants", sublabel: "Under 2", min: 0 },
-  ];
+      { key: "adults", label: "Adults", sublabel: "Ages 13 or above", min: minAdults },
+      { key: "children", label: "Children", sublabel: "Ages 2–12", min: 0 },
+      { key: "infants", label: "Infants", sublabel: "Under 2", min: 0 },
+    ];
 
   return (
     <div className={`relative w-full ${className}`}>
@@ -174,8 +174,8 @@ const GuestSelector = ({
           {/* Done button */}
           <Button
             onClick={() => setIsOpen(false)}
-            variant="secondary"
-            className="mt-5 w-full py-2.5 rounded-xl bg-gray-900 text-white text-sm font-semibold hover:bg-gray-700 transition-colors duration-150"
+            size="md"
+            className="!mt-5 !w-full !py-2.5 !rounded-xl !bg-gray-900 !text-white !text-sm !font-semibold hover:!bg-gray-700 transition-colors duration-150"
           >
             Done
           </Button>

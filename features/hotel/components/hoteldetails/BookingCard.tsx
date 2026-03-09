@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Calendar, Users } from "lucide-react";
+import Button from "@/components/ui/Button";
 
 interface BookingState {
   checkIn: string;
@@ -133,12 +134,13 @@ const BookingCard = ({
       </div>
 
       {/* Book Button */}
-      <button 
+      <Button
         onClick={handleBookNow}
-        className="w-full bg-gray-900 hover:bg-gray-700 text-white font-semibold py-3 rounded-xl transition-colors text-sm tracking-wide"
+        size="md"
+        className="!w-full !bg-gray-900 hover:!bg-gray-700 !text-white !font-semibold !py-3 !rounded-xl transition-colors !text-sm !tracking-wide"
       >
         Book Now
-      </button>
+      </Button>
       <p className="text-center text-xs text-gray-400 mt-2">You won't be charged yet</p>
     </div>
   );

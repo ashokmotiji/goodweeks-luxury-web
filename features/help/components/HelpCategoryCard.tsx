@@ -1,5 +1,6 @@
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
+import Button from "@/components/ui/Button";
 
 interface HelpCategoryCardProps {
   icon: LucideIcon;
@@ -23,12 +24,13 @@ const HelpCategoryCard: React.FC<HelpCategoryCardProps> = ({
       <p className="text-xl text-[#666666] leading-relaxed mb-9 flex-grow">
         {description}
       </p>
-      <button
+      <Button
         onClick={onViewArticles}
-        className="text-[20px] font-bold text-[#0A0A0A] underline underline-offset-4 hover:opacity-70 transition-opacity text-left"
+        size="md"
+        className="!text-[20px] !font-bold !text-[#0A0A0A] !underline !underline-offset-4 hover:!opacity-70 transition-opacity !text-left !bg-transparent !border-0"
       >
         View Articles
-      </button>
+      </Button>
     </div>
   );
 };

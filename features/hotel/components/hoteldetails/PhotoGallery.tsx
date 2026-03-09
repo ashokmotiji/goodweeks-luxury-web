@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { Eye } from "lucide-react";
+import Button from "@/components/ui/Button";
 
 interface ImageType {
   src: string;
@@ -42,13 +43,14 @@ const PhotoGallery = ({ images, onViewAllPhotos }: PhotoGalleryProps) => {
 
               {/* View All Photos Button */}
               {idx === 3 && (
-                <button
+                <Button
                   onClick={onViewAllPhotos}
-                  className="absolute bottom-3 right-3 bg-white/90 backdrop-blur-sm text-gray-900 text-sm font-medium px-3 py-1.5 rounded-md flex items-center gap-1 shadow hover:bg-white transition"
+                  size="md"
+                  icon={<Eye size={16} />}
+                  className="!absolute !bottom-3 !right-3 !bg-white/90 !backdrop-blur-sm !text-gray-900 !text-sm !font-medium !px-3 !py-1.5 !rounded-md !flex !items-center !gap-1 !shadow hover:!bg-white transition"
                 >
-                  <Eye size={16} />
                   View all photos
-                </button>
+                </Button>
               )}
             </div>
           ))}

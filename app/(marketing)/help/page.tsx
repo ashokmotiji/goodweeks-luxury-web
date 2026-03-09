@@ -5,6 +5,7 @@ import { Search, CreditCard, Building2, Plane, User, Wrench, ConciergeBell } fro
 import HelpCategoryCard from "@/features/help/components/HelpCategoryCard";
 import HelpTopicItem from "@/features/help/components/HelpTopicItem";
 import InputField from "@/components/form/InputField";
+import Button from "@/components/ui/Button";
 
 const HelpCenterPage = () => {
     const [searchQuery, setSearchQuery] = useState("");
@@ -105,12 +106,14 @@ const HelpCenterPage = () => {
                                 inputClassName="!pl-4 !pr-12 !pt-2 !pb-2 !text-sm"
                                 border="!rounded-full !bg-[#F3F4F6] !border-0"
                             />
-                            <button
+                            <Button
                                 type="submit"
-                                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#0A0A0A] rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
+                                size="md"
+                                icon={<Search className="w-4 h-4 text-white" />}
+                                className="!absolute !pl-2 !right-3 !top-1/2 -translate-y-1/2 !w-8 !h-8 !bg-[#0A0A0A] !rounded-full !flex !items-center !justify-center hover:!opacity-80 transition-opacity"
                             >
-                                <Search className="w-4 h-4 text-white" />
-                            </button>
+                                {null}
+                            </Button>
                         </div>
                     </form>
                 </div>

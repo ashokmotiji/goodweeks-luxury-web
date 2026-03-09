@@ -112,11 +112,10 @@ function CheckboxItem({ label, checked, onChange, count }: CheckboxItemProps) {
     <label className="flex items-center justify-between gap-2 cursor-pointer group py-0.5">
       <div className="flex items-center gap-2">
         <div
-          className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center transition-colors ${
-            checked
-              ? "bg-gray-900 border-gray-900"
-              : "border-gray-300 group-hover:border-gray-500"
-          }`}
+          className={`w-4 h-4 rounded border flex-shrink-0 flex items-center justify-center transition-colors ${checked
+            ? "bg-gray-900 border-gray-900"
+            : "border-gray-300 group-hover:border-gray-500"
+            }`}
           onClick={() => onChange(!checked)}
         >
           {checked && (
@@ -379,9 +378,8 @@ export const FilterSidebar = ({
 
       {/* Mobile drawer */}
       <div
-        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-80 bg-white overflow-y-auto p-5 transition-transform duration-300 ${
-          isOpen ? "translate-x-0" : "-translate-x-full"
-        }`}
+        className={`lg:hidden fixed inset-y-0 left-0 z-50 w-80 bg-white overflow-y-auto p-5 transition-transform duration-300 ${isOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
       >
         <div className="flex items-center justify-between mb-4">
           <span className="font-semibold text-gray-900">Filters</span>

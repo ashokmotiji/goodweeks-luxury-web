@@ -8,11 +8,11 @@ import MobileMenu from '../ui/MobileMenu'
 import Login from '@/features/auth/components/Login'
 import Register from '@/features/auth/components/Register'
 import { useAuth, useAuthActions } from '@/features/auth/store/auth.store'
+import Button from '../ui/Button'
 
 export type ActiveModule = 'hotels' | 'flights'
 
 const Navbar = () => {
-  const [isScrolled, setIsScrolled] = useState(false)
   const [isMobileOpen, setIsMobileOpen] = useState(false)
   const [activeModal, setActiveModal] = useState<'login' | 'register' | null>(null)
   const pathname = usePathname()
@@ -20,11 +20,6 @@ const Navbar = () => {
   const { isAuthenticated, user } = useAuth()
   const { logout } = useAuthActions()
 
-  useEffect(() => {
-    const handleScroll = () => setIsScrolled(window.scrollY > 10)
-    window.addEventListener('scroll', handleScroll)
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
 
   useEffect(() => {
     setIsMobileOpen(false)
@@ -70,13 +65,8 @@ const Navbar = () => {
 
   return (
     <>
-      <nav
-        className={`sticky top-0 z-40 transition-all duration-300 ${isScrolled
-          ? 'bg-white/80 backdrop-blur-xl shadow-[0_1px_3px_rgba(0,0,0,0.08)]'
-          : 'bg-white'
-          }`}
-      >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <nav>
+        <div className="container">
           <div className="flex justify-between items-center h-16 sm:h-[72px]">
             {/* Logo */}
             <Link href="/" className="flex items-center gap-2 shrink-0">
@@ -91,16 +81,16 @@ const Navbar = () => {
             <div className="hidden md:flex items-center gap-1">
               {/* Module selectors */}
               {moduleItems.map((item) => (
-                <button
-                  key={item.id}
-                  onClick={() => handleModuleClick(item.id)}
-                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 cursor-pointer ${activeModule === item.id
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 ${isUtilityActive(item.href)
                     ? 'text-[#0A0A0A] bg-gray-100'
                     : 'text-gray-500 hover:text-[#0A0A0A] hover:bg-gray-50'
                     }`}
                 >
                   {item.label}
-                </button>
+                </Link>
               ))}
 
               {/* Divider */}
@@ -137,40 +127,34 @@ const Navbar = () => {
                       {user?.first_name?.[0]?.toUpperCase()}{user?.last_name?.[0]?.toUpperCase()}
                     </div>
                   )}
-                  <button
+                  <Button
                     onClick={logout}
-                    className="flex items-center gap-1.5 px-4 py-2 text-[13px] font-semibold text-gray-700
-                      rounded-full border border-gray-200
-                      hover:border-red-300 hover:bg-red-50 hover:text-red-600
-                      active:scale-[0.97]
-                      transition-all duration-150 cursor-pointer"
+                    size="md"
+                    icon={<LogOut size={14} />}
+                    className="!flex !items-center !gap-1.5 !px-4 !py-2 !text-[13px] !font-semibold !text-gray-700
+                      !rounded-full !border !border-gray-200 !bg-transparent
+                      hover:!border-red-300 hover:!bg-red-50 hover:!text-red-600
+                      active:!scale-[0.97]"
                   >
-                    <LogOut size={14} />
                     Logout
-                  </button>
+                  </Button>
                 </>
               ) : (
                 <>
-                  <button
+                  <Button
+                    size="md"
+                    className="px-6 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] !text-[#0A0A0A]"
                     onClick={() => setActiveModal('register')}
-                    className="px-5 py-2 text-[13px] font-semibold text-gray-700
-                      rounded-full border border-gray-200
-                      hover:border-gray-300 hover:bg-gray-50
-                      active:scale-[0.97]
-                      transition-all duration-150 cursor-pointer"
                   >
                     Register
-                  </button>
-                  <button
+                  </Button>
+                  <Button
+                    size="md"
+                    className="px-6 py-2"
                     onClick={() => setActiveModal('login')}
-                    className="px-5 py-2 text-[13px] font-semibold text-white
-                      rounded-full bg-[#0A0A0A]
-                      hover:bg-[#1A1A1A] hover:shadow-md
-                      active:scale-[0.97]
-                      transition-all duration-150 cursor-pointer"
                   >
                     Login
-                  </button>
+                  </Button>
                 </>
               )}
             </div>

@@ -314,7 +314,7 @@ const HotelPageContent = () => {
                                 </div>
                                 <Button
                                     size="md"
-                                    className="w-full !rounded-full"
+                                    className="w-full !rounded-full !px-[16px] !py-[10px]"
                                     icon={<Search size={16} />}
                                     onClick={handleSearch}
                                     disabled={isLoading}
@@ -352,13 +352,14 @@ const HotelPageContent = () => {
 
                     {/* Sort dropdown */}
                     <div className="relative">
-                        <button
+                        <Button
                             onClick={() => setSortOpen((v) => !v)}
-                            className="flex items-center gap-2 border border-gray-200 bg-white rounded-lg px-3 py-2 text-sm font-medium text-gray-700 hover:border-gray-400 transition-colors cursor-pointer"
+                            size="md"
+                            icon={<ArrowDownUp size={16} />}
+                            className="!flex !items-center !gap-2 !border !border-gray-200 !bg-white !rounded-lg !px-3 !py-2 !text-sm !font-medium !text-gray-700 hover:!border-gray-400 transition-colors"
                         >
-                            <ArrowDownUp size={16} />
                             Sort
-                        </button>
+                        </Button>
                         {sortOpen && (
                             <>
                                 <div

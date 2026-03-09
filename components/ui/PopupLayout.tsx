@@ -1,6 +1,7 @@
 "use client";
 import { X } from "lucide-react";
 import { useEffect } from "react";
+import Button from "./Button";
 
 interface PopupLayoutProps {
     children: React.ReactNode;
@@ -38,13 +39,14 @@ const PopupLayout = ({ children, onClose, title, maxWidth = "480px" }: PopupLayo
                             {title}
                         </h2>
                     )}
-                    <button
+                    <Button
                         onClick={onClose}
                         aria-label="Close"
-                        className="text-xl text-gray-500 hover:text-gray-900 transition-colors leading-none ml-auto cursor-pointer p-1"
+                        size="md"
+                        className="!text-xl !text-gray-500 hover:!text-gray-900 transition-colors !leading-none !ml-auto !p-1 !bg-transparent !border-0"
                     >
                         <X size={24} className="text-[#000000]" />
-                    </button>
+                    </Button>
                 </div>
 
                 {/* Content */}

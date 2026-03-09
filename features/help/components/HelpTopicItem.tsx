@@ -1,4 +1,5 @@
 import React from 'react';
+import Button from "@/components/ui/Button";
 
 interface HelpTopicItemProps {
   question: string;
@@ -13,14 +14,15 @@ const HelpTopicItem: React.FC<HelpTopicItemProps> = ({
 }) => {
   return (
     <div className="py-5 sm:py-6 border-b border-[#E5E5E5] last:border-b-0">
-      <button
+      <Button
         onClick={onClick}
-        className="text-left w-full group cursor-pointer mb-5"
+        size="md"
+        className="!text-left !w-full !group !cursor-pointer !mb-5 !bg-transparent !border-0"
       >
         <div className="text-[22px] font-semibold text-[#0A0A0A] underline underline-offset-4 group-hover:opacity-70 transition-opacity">
           {question}
         </div>
-      </button>
+      </Button>
       <p className="text-[18px] text-[#00000099] leading-relaxed">
         {answer}
       </p>

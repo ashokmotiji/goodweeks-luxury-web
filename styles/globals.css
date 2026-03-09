@@ -147,7 +147,13 @@
 
     .container {
         margin: 0 auto;
-        padding: 0 30px;
+        padding: 0 16px;
+    }
+
+    @media (min-width: 768px) {
+        .container {
+            padding: 0 30px;
+        }
     }
 }
 

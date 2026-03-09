@@ -29,7 +29,7 @@ const HeroSection = ({
   }, [slides.length, interval]);
 
   return (
-    <div className={`container ${className}`}>
+    <div className={`container ${className} pt-4 md:pt-[30px]`}>
       <section className="relative w-full h-[85vh] min-h-[700px] max-h-[780px] rounded-3xl flex items-center justify-center shadow-xl">
         {/* Background Slides */}
         <div className="absolute inset-0 rounded-3xl overflow-hidden">

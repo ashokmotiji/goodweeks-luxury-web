@@ -1,4 +1,5 @@
-import {ArrowRight} from "lucide-react"
+import { ArrowRight } from "lucide-react"
+import Button from "@/components/ui/Button"
 
 export interface Escape {
   id: number;
@@ -42,10 +43,13 @@ const EscapeCard = ({ item }: EscapeCardProps) => {
       {/* Content */}
       <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6">
         {/* Explore pill */}
-        <button className="mb-3 flex items-center gap-1.5 bg-white/20 backdrop-blur-md border border-white/30 text-white text-xs sm:text-sm font-medium px-3.5 py-1.5 rounded-full transition-all duration-200 hover:bg-white/30">
+        <Button
+          size="md"
+          icon={<ArrowRight size={16} />}
+          className="!mb-3 !flex !items-center !gap-1.5 !bg-white/20 !backdrop-blur-md !border !border-white/30 !text-white !text-xs sm:!text-sm !font-medium !px-3.5 !py-1.5 !rounded-full transition-all duration-200 hover:!bg-white/30"
+        >
           Explore
-          <ArrowRight size={16} />
-        </button>
+        </Button>
 
         <h3 className="text-white font-bold text-xl sm:text-2xl truncate leading-tight">
           {item.title}

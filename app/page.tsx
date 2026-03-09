@@ -170,26 +170,28 @@ const HomePage = () => {
 
                 {/* ─── Module Toggle Tabs ─── */}
                 <div className="flex items-center gap-1 mb-6 bg-gray-100 rounded-full p-1 w-fit">
-                  <button
+                  <Button
                     onClick={() => setActiveModule('hotels')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${activeModule === 'hotels'
-                      ? 'bg-[#0A0A0A] text-white shadow-md'
-                      : 'text-gray-600 hover:text-gray-900'
+                    size="md"
+                    icon={<Building2 size={16} />}
+                    className={`!flex !items-center !gap-2 !px-5 !py-2.5 !rounded-full !text-sm !font-semibold transition-all duration-200 ${activeModule === 'hotels'
+                      ? '!bg-[#0A0A0A] !text-white shadow-md'
+                      : '!bg-transparent !text-gray-600 hover:!text-gray-900'
                       }`}
                   >
-                    <Building2 size={16} />
                     Hotels
-                  </button>
-                  <button
+                  </Button>
+                  <Button
                     onClick={() => setActiveModule('flights')}
-                    className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all duration-200 cursor-pointer ${activeModule === 'flights'
-                      ? 'bg-[#0A0A0A] text-white shadow-md'
-                      : 'text-gray-600 hover:text-gray-900'
+                    size="md"
+                    icon={<Plane size={16} />}
+                    className={`!flex !items-center !gap-2 !px-5 !py-2.5 !rounded-full !text-sm !font-semibold transition-all duration-200 ${activeModule === 'flights'
+                      ? '!bg-[#0A0A0A] !text-white shadow-md'
+                      : '!bg-transparent !text-gray-600 hover:!text-gray-900'
                       }`}
                   >
-                    <Plane size={16} />
                     Flights
-                  </button>
+                  </Button>
                 </div>
 
                 {/* ─── Hotel Search Form ─── */}
