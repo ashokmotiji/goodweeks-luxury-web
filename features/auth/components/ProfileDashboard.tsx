@@ -1,11 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 import { useForm } from "react-hook-form";
-import { User, Mail, Phone, MapPin, Calendar, Globe, Camera, Loader2, CheckCircle2 } from "lucide-react";
+import { User, MapPin, Camera, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
+import { Country, City } from "country-state-city";
 import Button from "@/components/ui/Button";
 import InputField from "@/components/form/InputField";
+import Selection, { SelectionOption } from "@/components/form/Selection";
+import PhoneNumberField from "@/components/form/PhoneNumberField";
+import SingleDatePicker from "@/components/form/SingleDatePicker";
 import { useAuth, useAuthActions } from "@/features/auth/store/auth.store";
 import { getProfile, updateProfile } from "@/features/auth/services/profile.service";
 import { sendPhoneOtp } from "@/features/auth/services/auth.service";
@@ -22,19 +26,45 @@ const ProfileDashboard = () => {
     const [showOtp, setShowOtp] = useState(false);
     const [pendingData, setPendingData] = useState<Partial<AuthUser> | null>(null);
 
+    // Country and City options
     const {
         register,
         handleSubmit,
         reset,
         watch,
-        getValues, // Added getValues for full state sync
+        getValues,
+        setValue,
         formState: { errors, isDirty },
     } = useForm<AuthUser>({
         defaultValues: user || {} as AuthUser,
     });
 
     const currentPhone = watch("phone");
-    const currentCountryCode = watch("country_code");
+    const currentDob = watch("date_of_birth");
+
+    // Convert date string to Date for SingleDatePicker
+    const dobDate: Date | undefined = currentDob
+        ? new Date(currentDob)
+        : undefined;
+
+    // Country and City options
+    const countryOptions: SelectionOption[] = useMemo(() => {
+        return Country.getAllCountries().map((country) => ({
+            label: country.name,
+            value: country.isoCode,
+        }));
+    }, []);
+
+    const currentCountry = watch("country");
+
+    const cityOptions: SelectionOption[] = useMemo(() => {
+        if (!currentCountry) return [];
+        const cities = City.getCitiesOfCountry(currentCountry);
+        return cities ? cities.map((city) => ({
+            label: city.name,
+            value: city.name,
+        })) : [];
+    }, [currentCountry]);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -154,7 +184,7 @@ const ProfileDashboard = () => {
 
     return (
         <div className="max-w-4xl mx-auto py-8 px-4">
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden">
+            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm">
                 {/* Header/Cover */}
                 <div className="h-32 bg-gradient-to-r from-gray-900 to-gray-800" />
 
@@ -225,50 +255,99 @@ const ProfileDashboard = () => {
                                     icon={User}
                                 />
 
-                                <InputField
-                                    label="Gender"
-                                    {...register("gender")}
-                                    icon={User}
-                                />
+                                <div className="w-full pb-[30px]">
+                                    <label className="block text-sm font-normal mb-1.5">Gender</label>
+                                    <div className="flex gap-4">
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="radio"
+                                                value="male"
+                                                {...register("gender")}
+                                                className="w-4 h-4 accent-black cursor-pointer"
+                                            />
+                                            <span className="text-sm text-gray-700">Male</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="radio"
+                                                value="female"
+                                                {...register("gender")}
+                                                className="w-4 h-4 accent-black cursor-pointer"
+                                            />
+                                            <span className="text-sm text-gray-700">Female</span>
+                                        </label>
+                                        <label className="flex items-center gap-2 cursor-pointer">
+                                            <input
+                                                type="radio"
+                                                value="other"
+                                                {...register("gender")}
+                                                className="w-4 h-4 accent-black cursor-pointer"
+                                            />
+                                            <span className="text-sm text-gray-700">Other</span>
+                                        </label>
+                                    </div>
+                                </div>
 
-                                <InputField
-                                    label="Date of Birth"
-                                    type="date"
-                                    {...register("date_of_birth")}
-                                    icon={Calendar}
-                                />
+                                <div className="w-full">
+                                    <SingleDatePicker
+                                        value={dobDate}
+                                        onChange={(date) => {
+                                            if (date) {
+                                                // Use local date to avoid timezone issues
+                                                const year = date.getFullYear();
+                                                const month = String(date.getMonth() + 1).padStart(2, '0');
+                                                const day = String(date.getDate()).padStart(2, '0');
+                                                setValue("date_of_birth", `${year}-${month}-${day}`, { shouldDirty: true });
+                                            }
+                                        }}
+                                        label="Date of Birth"
+                                        placeholder="Select Date"
+                                        numberOfMonths={1}
+                                        disabled={{ after: new Date() }}
+                                    />
+                                </div>
                             </div>
 
                             {/* Contact & Location */}
                             <div className="space-y-4">
                                 <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Contact & Location</h3>
 
-                                <div className="grid grid-cols-3 gap-2">
-                                    <div className="col-span-1">
-                                        <InputField
-                                            label="Code"
-                                            {...register("country_code")}
-                                        />
-                                    </div>
-                                    <div className="col-span-2">
-                                        <InputField
-                                            label="Phone Number"
-                                            {...register("phone")}
-                                            icon={Phone}
-                                        />
-                                    </div>
-                                </div>
-
-                                <InputField
-                                    label="City"
-                                    {...register("city")}
-                                    icon={MapPin}
+                                <PhoneNumberField
+                                    label="Phone Number"
+                                    value={currentPhone || ''}
+                                    onChange={(value) => {
+                                        setValue("phone", value as string, { shouldDirty: true });
+                                    }}
+                                    onPhoneMetadata={(meta) => {
+                                        setValue("country_code", meta.dialCode, { shouldDirty: true });
+                                    }}
+                                    required
                                 />
 
-                                <InputField
+                                <Selection
                                     label="Country"
-                                    {...register("country")}
-                                    icon={Globe}
+                                    placeholder="Select Country"
+                                    options={countryOptions}
+                                    value={countryOptions.find(opt => opt.value === currentCountry) || null}
+                                    onChange={(option) => {
+                                        const value = option ? (option as SelectionOption).value : "";
+                                        setValue("country", value as string, { shouldDirty: true });
+                                        setValue("city", "", { shouldDirty: true });
+                                    }}
+                                    isSearchable={true}
+                                />
+
+                                <Selection
+                                    label="City"
+                                    placeholder={currentCountry ? "Select or type City" : "Select Country first"}
+                                    options={cityOptions}
+                                    value={cityOptions.find(opt => opt.value === watch("city")) || (watch("city") ? { label: watch("city") as string, value: watch("city") as string } : null)}
+                                    onChange={(option) => {
+                                        const value = option ? (option as SelectionOption).value : "";
+                                        setValue("city", value as string, { shouldDirty: true });
+                                    }}
+                                    isSearchable={true}
+                                    isDisabled={!currentCountry}
                                 />
 
                                 <InputField
@@ -282,9 +361,9 @@ const ProfileDashboard = () => {
                         <div className="pt-6 border-t border-gray-100 flex justify-end">
                             <Button
                                 type="submit"
-                                loading={saving}
+                                isLoading={saving}
                                 disabled={!isDirty || saving}
-                                className="px-8 !rounded-full"
+                                className="px-8 py-3 "
                             >
                                 Save Profile
                             </Button>

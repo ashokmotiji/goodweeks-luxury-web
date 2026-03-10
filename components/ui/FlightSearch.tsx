@@ -86,11 +86,11 @@ const FlightSearch = ({
           />
         </div>
         <div className="w-full">
-          <p className="text-sm mb-1.5 font-medium">Travel Dates</p>
           <DateRangePicker
             value={datesValue}
             onChange={handleDatesChange}
-            label="Dates"
+            label="Travel Dates"
+            placeholder="Select dates"
             numberOfMonths={2}
           />
         </div>

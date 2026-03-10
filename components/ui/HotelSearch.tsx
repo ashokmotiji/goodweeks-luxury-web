@@ -99,11 +99,11 @@ const HotelSearch = ({
           />
         </div>
         <div className="w-full">
-          <p className="text-sm mb-1.5 font-medium">Dates</p>
           <DateRangePicker
             value={dates}
             onChange={setDates}
             label="Dates"
+            placeholder="Check-in → Check-out"
             numberOfMonths={2}
           />
         </div>

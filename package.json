@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.2",
+    "country-state-city": "^3.2.1",
     "framer-motion": "^12.34.2",
     "libphonenumber-js": "^1.12.38",
     "lucide-react": "^0.574.0",
@@ -20,6 +21,7 @@
     "react-dom": "19.2.3",
     "react-hook-form": "^7.71.2",
     "react-phone-input-2": "^2.15.1",
+    "react-select": "^5.10.2",
     "react-tailwindcss-datepicker": "^2.0.0",
     "react-toastify": "^11.0.5",
     "rsuite": "^6.1.2",

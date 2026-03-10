@@ -5,11 +5,11 @@ import { UseFormRegister, FieldErrors, Control, Controller } from "react-hook-fo
 import { PassengerType } from "@/features/reviewbooking/types/reviewbooking.types";
 import InputField from "@/components/form/InputField";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
-import DropDown from "@/components/form/DropDown";
+import Selection, { SelectionOption } from "@/components/form/Selection";
 
 // ─── Constants ──────────────────────────────────────────────────────────────
 
-const PASSENGER_TYPES: { label: string; value: PassengerType }[] = [
+const PASSENGER_TYPES: SelectionOption[] = [
   { label: "Adult", value: "adult" },
   { label: "Child", value: "child" },
   { label: "Infant", value: "infant" },
@@ -99,14 +99,15 @@ const GuestInformationForm: React.FC<GuestInformationFormProps> = ({
           name={`${base}.passengerType`}
           rules={{ required: "Passenger type is required" }}
           render={({ field }) => (
-            <DropDown
+            <Selection
               label="Passenger type"
               required
               placeholder="Select passenger type"
-              options={PASSENGER_TYPES.map((p) => ({ label: p.label, value: p.value }))}
-              value={field.value}
-              onChange={field.onChange}
+              options={PASSENGER_TYPES}
+              value={PASSENGER_TYPES.find(opt => opt.value === field.value) || null}
+              onChange={(option) => field.onChange(option ? (option as SelectionOption).value : "")}
               error={roomErrors?.passengerType?.message}
+              isSearchable={false}
             />
           )}
         />
