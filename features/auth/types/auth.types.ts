@@ -52,6 +52,7 @@ export interface AuthUser {
     country_code: string;
     role: string;
     profile_image: string | null;
+    profile_image_filename: string | null;
     date_of_birth: string | null;
     gender: string | null;
     address: string | null;
@@ -69,6 +70,7 @@ export interface ProfileResponseData {
     phone: string;
     countryCode: string;
     profileImage: string | null;
+    profileImageFilename: string | null;
     dateOfBirth: string | null;
     gender: string | null;
     address: string | null;
@@ -99,6 +101,7 @@ export function mapProfileToUser(data: ProfileResponseData): AuthUser {
         country_code: data.countryCode,
         role: 'user', // Default role if not provided
         profile_image: data.profileImage,
+        profile_image_filename: data.profileImageFilename,
         date_of_birth: data.dateOfBirth,
         gender: data.gender,
         address: data.address,

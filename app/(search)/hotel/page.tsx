@@ -275,7 +275,7 @@ const HotelPageContent = () => {
     if (!hasValidParams) {
         return (
             <main className="min-h-screen bg-gray-50">
-                <div className="relative z-40 bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
+                <div className="relative bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
                     <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 flex flex-col items-center">
                         <div className="text-center mb-10 sm:mb-12">
                             <div className="inline-flex items-center gap-2 bg-white/10 backdrop-blur-sm border border-white/20 text-white text-xs font-medium px-4 py-1.5 rounded-full mb-6">
@@ -314,7 +314,7 @@ const HotelPageContent = () => {
     return (
         <main className="min-h-screen bg-gray-50">
             {/* ───────── Compact Search Header ───────── */}
-            <div className="relative z-40 bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
+            <div className="relative bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
                 <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col items-center">
 
                     <div className="text-center mb-6">

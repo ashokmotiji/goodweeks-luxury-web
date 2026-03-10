@@ -1,19 +1,20 @@
 "use client";
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { User, Mail, Globe, ChevronDown } from "lucide-react";
+import { User, Mail } from "lucide-react";
+import { Country } from "country-state-city";
 import PopupLayout from "@/components/ui/PopupLayout";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
 import type { PhoneMetadata } from "@/components/form/PhoneNumberField";
 import InputField from "@/components/form/InputField";
+import Selection, { SelectionOption } from "@/components/form/Selection";
 import Button from "@/components/ui/Button";
 import { LegalText } from "./Common";
 import { registerSchema, type RegisterFormValues } from "@/features/auth/validations";
 import OtpVerification from "./OtpVerification";
 import { registerEmail, AuthApiError } from "@/features/auth/services/auth.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
-import { COUNTRIES } from "@/lib/countries";
 
 const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onContinue?: (data: any) => void; onLogin: () => void }) => {
     const [showOtp, setShowOtp] = useState(false);
@@ -23,6 +24,13 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
 
     // Store phone metadata from PhoneNumberField (reliable dial code + national number)
     const phoneMeta = useRef<PhoneMetadata | null>(null);
+
+    const countryOptions: SelectionOption[] = useMemo(() => {
+        return Country.getAllCountries().map((country) => ({
+            label: country.name,
+            value: country.name,
+        }));
+    }, []);
 
     const {
         handleSubmit,
@@ -161,29 +169,24 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
 
                 {/* Row 3: Country */}
                 <div className="mb-4 sm:mb-6">
-                    <label className="block text-sm font-normal mb-1.5">
-                        Country<span className="ml-0.5 text-red-500">*</span>
-                    </label>
-                    <div className="relative">
-                        <Globe className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                        <select
-                            {...register("country")}
-                            className={`w-full pl-10 pr-10 py-3 text-sm rounded-lg border appearance-none bg-white cursor-pointer
-                                focus:outline-none focus:border-gray-900 transition-colors
-                                ${errors.country ? 'border-red-500' : 'border-[#999999]'}`}
-                        >
-                            <option value="">Select Country</option>
-                            {COUNTRIES.map((c) => (
-                                <option key={c.code} value={c.name}>
-                                    {c.name}
-                                </option>
-                            ))}
-                        </select>
-                        <ChevronDown className="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400 pointer-events-none" />
-                    </div>
-                    {errors.country && (
-                        <p className="mt-1 text-xs text-red-500">{errors.country.message}</p>
-                    )}
+                    <Controller
+                        name="country"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <Selection
+                                label="Country"
+                                placeholder="Select Country"
+                                options={countryOptions}
+                                value={countryOptions.find(opt => opt.value === field.value) || null}
+                                onChange={(option) => {
+                                    field.onChange(option ? (option as SelectionOption).value : "");
+                                }}
+                                error={fieldState.error?.message}
+                                required
+                                isSearchable={true}
+                            />
+                        )}
+                    />
                 </div>
 
                 {apiError && (

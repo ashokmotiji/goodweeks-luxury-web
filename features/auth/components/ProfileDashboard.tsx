@@ -22,7 +22,7 @@ const ProfileDashboard = () => {
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [uploading, setUploading] = useState(false);
-    const [profilePreview, setProfilePreview] = useState<string | null>(null);
+    const [profileImageUrl, setProfileImageUrl] = useState<string | null>(null);
     const [showOtp, setShowOtp] = useState(false);
     const [pendingData, setPendingData] = useState<Partial<AuthUser> | null>(null);
 
@@ -92,18 +92,15 @@ const ProfileDashboard = () => {
         const file = e.target.files?.[0];
         if (!file) return;
 
-        // 1. Optimistic Preview
-        const objectUrl = URL.createObjectURL(file);
-        setProfilePreview(objectUrl);
-
         try {
             setUploading(true);
             const { uploadProfileImage } = await import("@/features/auth/services/file.service");
 
-            // 2. Upload Image (POST /api/files/single with FormData payload)
-            const filename = await uploadProfileImage(file);
+            // Upload Image (POST /api/files/single with FormData payload)
+            const { filename, presignedUrl } = await uploadProfileImage(file);
 
-            // 3. Only update the profile_image field in form state, don't trigger full save
+            // Set the displayed image to presignedUrl and store filename for saving
+            setProfileImageUrl(presignedUrl);
             setValue("profile_image", filename, { shouldDirty: true });
 
             toast.success("Profile picture uploaded. Click 'Save Profile' to apply changes.");
@@ -111,8 +108,6 @@ const ProfileDashboard = () => {
             toast.error(error.message || "Failed to upload profile picture");
         } finally {
             setUploading(false);
-            setProfilePreview(null);
-            URL.revokeObjectURL(objectUrl); // Clean up memory
         }
     };
 
@@ -142,6 +137,8 @@ const ProfileDashboard = () => {
             setSaving(true);
             const updated = await updateProfile(data);
             updateUser(updated);
+            // Set image src to profileImage URL from response
+            setProfileImageUrl(updated.profile_image);
             toast.success("Profile updated successfully");
             reset(updated);
         } catch (error: any) {
@@ -160,6 +157,8 @@ const ProfileDashboard = () => {
                 // will be updated by this profile put call
                 const updated = await updateProfile(pendingData);
                 updateUser(updated);
+                // Set image src to profileImage URL from response
+                setProfileImageUrl(updated.profile_image);
                 toast.success("Profile and Phone updated successfully");
                 reset(updated);
                 setPendingData(null);
@@ -195,9 +194,9 @@ const ProfileDashboard = () => {
                     <div className="relative -mt-12 mb-8 flex items-end justify-between">
                         <div className="relative">
                             <div className="w-24 h-24 rounded-full border-4 border-white bg-gray-100 overflow-hidden shadow-lg relative">
-                                {profilePreview || user?.profile_image ? (
+                                {profileImageUrl || user?.profile_image ? (
                                     <img
-                                        src={profilePreview || (user?.profile_image as string)}
+                                        src={profileImageUrl || (user?.profile_image as string)}
                                         alt="Profile"
                                         className="w-full h-full object-cover"
                                     />
