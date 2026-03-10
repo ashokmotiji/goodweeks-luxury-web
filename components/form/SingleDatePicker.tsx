@@ -100,7 +100,7 @@ const SingleDatePicker = ({
         type="button"
         onClick={() => setOpen(!open)}
         className="w-full flex items-center gap-3 
-        px-4 py-2.5 rounded-lg border border-[#999999] bg-white hover:border-gray-700 focus:border-gray-900 transition-all duration-200 text-left shadow-sm"
+        p-[12px] rounded-lg border border-[#999999] bg-white hover:border-gray-700 focus:border-gray-900 transition-all duration-200 text-left shadow-sm"
       >
         <Calendar size={18} className="text-gray-500" />
 
@@ -114,8 +114,8 @@ const SingleDatePicker = ({
         <div
           ref={popupRef}
           className={`absolute bg-white rounded-2xl shadow-2xl p-4 z-50 w-max ${popupPosition === "bottom"
-              ? "top-full left-0 mt-3"
-              : "bottom-full left-0 mb-3"
+            ? "top-full left-0 mt-3"
+            : "bottom-full left-0 mb-3"
             }`}
         >
           <DayPicker

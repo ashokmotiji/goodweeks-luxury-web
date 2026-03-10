@@ -63,7 +63,7 @@ const Selection = forwardRef<HTMLDivElement, SelectionProps>(
         border: error ? "1px solid #ef4444" : "1px solid #999999",
         borderRadius: "8px",
         padding: "2px 8px",
-        minHeight: "48px",
+        minHeight: "45.6px",
         backgroundColor: isDisabled ? "#f3f4f6" : "#ffffff",
         boxShadow: "none",
         "&:hover": {

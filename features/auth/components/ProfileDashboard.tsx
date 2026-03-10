@@ -32,7 +32,6 @@ const ProfileDashboard = () => {
         handleSubmit,
         reset,
         watch,
-        getValues,
         setValue,
         formState: { errors, isDirty },
     } = useForm<AuthUser>({
@@ -41,6 +40,13 @@ const ProfileDashboard = () => {
 
     const currentPhone = watch("phone");
     const currentDob = watch("date_of_birth");
+    const currentGender = watch("gender");
+
+    const GENDER_OPTIONS = [
+        { value: "male", label: "Male" },
+        { value: "female", label: "Female" },
+        { value: "other", label: "Other" },
+    ];
 
     // Convert date string to Date for SingleDatePicker
     const dobDate: Date | undefined = currentDob
@@ -165,6 +171,10 @@ const ProfileDashboard = () => {
         }
     };
 
+    const selectGender = (value: string) => {
+        setValue("gender", value, { shouldDirty: true });
+    };
+
     if (loading) {
         return (
             <div className="flex flex-col items-center justify-center py-20">
@@ -247,36 +257,26 @@ const ProfileDashboard = () => {
                                     icon={User}
                                 />
 
-                                <div className="w-full pb-[30px]">
-                                    <label className="block text-sm font-normal mb-1.5">Gender</label>
-                                    <div className="flex gap-4">
-                                        <label className="flex items-center gap-2 cursor-pointer">
-                                            <input
-                                                type="radio"
-                                                value="male"
-                                                {...register("gender")}
-                                                className="w-4 h-4 accent-black cursor-pointer"
-                                            />
-                                            <span className="text-sm text-gray-700">Male</span>
-                                        </label>
-                                        <label className="flex items-center gap-2 cursor-pointer">
-                                            <input
-                                                type="radio"
-                                                value="female"
-                                                {...register("gender")}
-                                                className="w-4 h-4 accent-black cursor-pointer"
-                                            />
-                                            <span className="text-sm text-gray-700">Female</span>
-                                        </label>
-                                        <label className="flex items-center gap-2 cursor-pointer">
-                                            <input
-                                                type="radio"
-                                                value="other"
-                                                {...register("gender")}
-                                                className="w-4 h-4 accent-black cursor-pointer"
-                                            />
-                                            <span className="text-sm text-gray-700">Other</span>
-                                        </label>
+                                <div className="space-y-1.5">
+                                    <label className="block text-sm font-normal mb-1.5 text-gray-900">Gender</label>
+                                    <div className="flex gap-2 flex-wrap">
+                                        {GENDER_OPTIONS.map((option) => (
+                                            <button
+                                                key={option.value}
+                                                type="button"
+                                                onClick={() => selectGender(option.value)}
+                                                className={`flex items-center gap-1.5 p-[12px] rounded-xl border-[1.5px] text-sm text-[#010101] transition-all ${currentGender === option.value
+                                                    ? "border-black bg-black text-white shadow-[0_0_0_3px_rgba(0,0,0,0.10)]"
+                                                    : "border-gray-100 bg-gray-50/50 text-gray-600 hover:border-gray-300 hover:bg-gray-100/50"
+                                                    }`}
+                                            >
+                                                <span className={`w-1.5 h-1.5 rounded-full border-2 transition-all ${currentGender === option.value
+                                                    ? "bg-white border-white"
+                                                    : "border-current"
+                                                    }`} />
+                                                {option.label}
+                                            </button>
+                                        ))}
                                     </div>
                                 </div>
 
