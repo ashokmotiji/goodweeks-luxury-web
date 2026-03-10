@@ -12,6 +12,7 @@ interface Props {
   onChange: (range: DateRange) => void;
   label?: string;
   numberOfMonths?: number;
+  resetOnSelect?: boolean;
 }
 
 const DateRangePicker = ({
@@ -39,7 +40,7 @@ const DateRangePicker = ({
 
   return (
     <div className="relative w-full" ref={ref}>
-      
+
       {/* Input Field */}
       <button
         type="button"
@@ -51,9 +52,8 @@ const DateRangePicker = ({
 
         <span className="text-sm text-gray-700">
           {value?.from
-            ? `${formatDate(value.from)} → ${
-                value.to ? formatDate(value.to) : ""
-              }`
+            ? `${formatDate(value.from)} → ${value.to ? formatDate(value.to) : ""
+            }`
             : label}
         </span>
       </button>

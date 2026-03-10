@@ -1,21 +1,5 @@
 import { MissionVisionItem } from "../types/missionVision.types";
-
-// ─── Icons (inline SVG so no extra deps needed) ───────────────────────────────
-
-const TargetIcon = (
-  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="12" cy="12" r="10" />
-    <circle cx="12" cy="12" r="6" />
-    <circle cx="12" cy="12" r="2" />
-  </svg>
-);
-
-const EyeIcon = (
-  <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
-    <circle cx="12" cy="12" r="3" />
-  </svg>
-);
+import { Target, Eye } from "lucide-react";
 
 // ─── Data ─────────────────────────────────────────────────────────────────────
 
@@ -33,7 +17,7 @@ export const MISSION_VISION_DATA: MissionVisionItem[] = [
     ],
     imageUrl: "https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=600&q=80",
     imageAlt: "Waterfall with a person standing on a rock",
-    icon: TargetIcon,
+    icon: <Target className="w-8 h-8" />,
     imagePosition: "right",
   },
   {
@@ -49,7 +33,7 @@ export const MISSION_VISION_DATA: MissionVisionItem[] = [
     ],
     imageUrl: "https://images.unsplash.com/photo-1490806843957-31f4c9a91c65?w=600&q=80",
     imageAlt: "Mount Fuji with a lake",
-    icon: EyeIcon,
+    icon: <Eye className="w-8 h-8" />,
     imagePosition: "left",
   },
 ];

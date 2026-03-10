@@ -1,0 +1,186 @@
+"use client";
+
+import { useEffect, useState, useMemo } from "react";
+import { useSearchStore } from "@/features/hotel/store/search.store";
+import { useRouter } from "next/navigation";
+import { useBookingStore } from "@/features/booking/store/booking.store";
+import { searchHotels } from "@/features/hotel/services/search.service";
+import { SearchRequest, HotelRoom, SearchData, HotelDetailItem } from "@/features/hotel/types/search.types";
+import { PreBookRequest } from "@/features/booking/types/prebook.types";
+import RoomCard from "./RoomCard";
+import { BedDouble, AlertCircle, RefreshCw } from "lucide-react";
+
+interface RoomListProps {
+  hotelCode: string;
+  hotelDetails: HotelDetailItem;
+}
+
+const RoomListSkeleton = () => (
+  <div className="space-y-4 animate-pulse mt-8">
+    <div className="h-6 w-48 bg-gray-200 rounded mb-4" />
+    {[1, 2, 3].map((i) => (
+      <div key={i} className="bg-white border border-gray-200 rounded-xl h-48 sm:h-56 w-full flex" />
+    ))}
+  </div>
+);
+
+const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
+  const router = useRouter();
+  const { searchParams } = useSearchStore();
+  const setBookingData = useBookingStore((s) => s.setBookingData);
+  const [rooms, setRooms] = useState<HotelRoom[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const requestPayload: SearchRequest | null = useMemo(() => {
+    if (!searchParams) return null;
+    
+    // Construct the specific payload for this hotel based on persisted search filters
+    return {
+      CheckIn: searchParams.checkIn,
+      CheckOut: searchParams.checkOut,
+      HotelCodes: hotelCode, // Injected from URL [id]
+      NoOfRooms: searchParams.rooms || 1,
+      PaxRooms: [
+        {
+          Adults: searchParams.adults || 2,
+          Children: searchParams.children || 0,
+          ChildrenAges: []
+        }
+      ]
+    };
+  }, [searchParams, hotelCode]);
+
+  const fetchRooms = async () => {
+    if (!requestPayload) {
+        setIsLoading(false);
+        setError("Search parameters missing. Please start a new search.");
+        return;
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      const data: SearchData = await searchHotels(requestPayload);
+      
+      const hotelResults = data.HotelResult;
+      
+      // The API usually returns the requested hotel at index 0
+      if (hotelResults && hotelResults.length > 0 && hotelResults[0].Rooms) {
+          setRooms(hotelResults[0].Rooms);
+      } else {
+          setRooms([]);
+      }
+    } catch (err: any) {
+      console.error("Failed to fetch rooms:", err);
+      setError(err?.message || "Failed to load available rooms. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchRooms();
+  }, [requestPayload]);
+
+  const handleBookRoom = async (room: HotelRoom) => {
+    if (!searchParams) return;
+    
+    // Construct the payload to be passed to Review Booking
+    const payload: PreBookRequest = {
+      BookingCode: room.BookingCode,
+      hotelCode: hotelDetails.HotelCode || hotelCode,
+      hotelName: hotelDetails.HotelName,
+      hotelAddress: hotelDetails.Address,
+      starRating: parseInt(hotelDetails.HotelRating) || 5,
+      imageUrl: hotelDetails.Image || (hotelDetails.Images && hotelDetails.Images[0]) || "",
+      phone: hotelDetails.PhoneNumber || "",
+      email: hotelDetails.Email || "",
+      website: hotelDetails.HotelWebsiteUrl || "",
+      cityName: hotelDetails.CityName || searchParams.city || "",
+      countryName: hotelDetails.CountryName || searchParams.country || "",
+      checkInTime: hotelDetails.CheckInTime || "3:00 PM",
+      checkOutTime: hotelDetails.CheckOutTime || "11:00 AM",
+      checkIn: searchParams.checkIn,
+      checkOut: searchParams.checkOut,
+      noOfRooms: searchParams.rooms || 1,
+      guestNationality: "IN"
+    };
+
+    // Save details to the store WITHOUT calling PreBook API
+    // The PreBook API will be triggered on Review Booking page
+    setBookingData(
+      hotelDetails,
+      room,
+      payload,
+      null // No response yet
+    );
+
+    // Redirect to Review Booking page securely
+    router.push("/reviewbooking");
+  };
+
+  if (isLoading) {
+    return <RoomListSkeleton />;
+  }
+
+  if (error) {
+    return (
+      <div className="mt-8 bg-red-50 border border-red-100 rounded-xl p-6 text-center">
+        <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-3" />
+        <h3 className="text-lg font-medium text-gray-900 mb-1">Room Loading Error</h3>
+        <p className="text-sm text-gray-600 mb-4">{error}</p>
+        <button
+          onClick={fetchRooms}
+          className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
+        >
+          <RefreshCw size={14} /> Retry
+        </button>
+      </div>
+    );
+  }
+
+  if (rooms.length === 0) {
+    return (
+      <div className="mt-8 bg-gray-50 border border-gray-100 rounded-xl p-8 text-center flex flex-col items-center">
+        <div className="w-16 h-16 bg-gray-200 rounded-full flex items-center justify-center mb-4">
+          <BedDouble className="w-8 h-8 text-gray-400" />
+        </div>
+        <h3 className="text-xl font-bold text-gray-900 mb-2">No Rooms Available</h3>
+        <p className="text-gray-500 max-w-md">
+          Unfortunately, there are no rooms available at this property for your selected dates. 
+          Try adjusting your check-in/check-out dates.
+        </p>
+      </div>
+    );
+  }
+
+  return (
+    <section className="mt-12 mb-8" id="rooms">
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
+          <BedDouble className="w-6 h-6 text-gray-400" />
+          Available Rooms
+        </h2>
+        <div className="flex items-center gap-4">
+          <span className="text-sm font-medium text-gray-500">
+            Showing {rooms.length} {rooms.length === 1 ? 'option' : 'options'}
+          </span>
+        </div>
+      </div>
+      
+      <div className="flex flex-col gap-4">
+        {rooms.map((room, idx) => (
+          <RoomCard 
+            key={room.BookingCode || idx} 
+            room={room} 
+            onSelect={handleBookRoom}
+          />
+        ))}
+      </div>
+    </section>
+  );
+};
+
+export default RoomList;

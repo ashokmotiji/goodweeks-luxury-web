@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { BookingSummaryData } from "@/features/reviewbooking/types/reviewbooking.types";
 import { formatPrice } from "@/lib/helpers";
-import { Star } from "lucide-react";
+import { Star, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 
@@ -48,6 +48,7 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
   onChangeGuests,
   onChangeRooms,
   onPayNow,
+  isPrebooking = false,
 }) => {
   const total = priceBreakdown.find((p) => p.isTotal);
   const lineItems = priceBreakdown.filter((p) => !p.isTotal);
@@ -124,13 +125,15 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
           </div>
         </div>
 
-        {/* ── Pay Now Button ── */}
+        {/* ── Book Room Button ── */}
         <Button
           variant="primary"
           onClick={onPayNow}
-          className="w-full"
+          className="w-full flex items-center justify-center gap-2"
+          disabled={isPrebooking}
         >
-          Pay Now
+          {isPrebooking && <Loader2 className="w-4 h-4 animate-spin" />}
+          {isPrebooking ? "Booking Room..." : "Book Room"}
         </Button>
       </div>
     </div>
