@@ -43,7 +43,7 @@ const BookingTabs: React.FC<BookingTabsProps> = ({ tabs, activeTab }) => {
             role="tab"
           >
             {tab.label}
-            {tab.count !== undefined && (
+            {/* {tab.count !== undefined && (
               <span
                 className={`ml-1.5 text-xs px-1.5 py-0.5 rounded-full font-semibold ${
                   isActive ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-400"
@@ -51,7 +51,7 @@ const BookingTabs: React.FC<BookingTabsProps> = ({ tabs, activeTab }) => {
               >
                 {tab.count}
               </span>
-            )}
+            )} */}
           </button>
         );
       })}

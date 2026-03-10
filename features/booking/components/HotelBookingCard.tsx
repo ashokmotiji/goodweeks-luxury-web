@@ -40,14 +40,23 @@ const HotelBookingCard: React.FC<HotelBookingCardProps> = ({
 
       {/* ── Hotel Image ── */}
       <div className="relative w-[170px] h-[120px] flex-shrink-0 rounded-xl overflow-hidden">
-        <Image
-          src={imageUrl}
-          alt={imageAlt ?? hotelName}
-          fill
-          sizes="170px"
-          className="object-cover"
-          priority
-        />
+        {imageUrl ? (
+          <Image
+            src={imageUrl}
+            alt={imageAlt ?? hotelName}
+            fill
+            sizes="170px"
+            className="object-cover"
+            priority
+          />
+        ) : (
+          <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+            <div className="text-gray-400 text-center">
+              <div className="text-2xl mb-1">🏨</div>
+              <div className="text-xs">No Image</div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* ── Card Body ── */}
