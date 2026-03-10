@@ -121,7 +121,6 @@ const HotelBookingCard: React.FC<HotelBookingCardProps> = ({
       {/* ── CTA Button ── */}
       <div className="flex items-center">
         <Button
-          variant="primary"
           onClick={onViewDetails}
           className="bg-black text-white text-sm font-medium px-6 py-3 rounded-xl hover:bg-gray-800"
         >

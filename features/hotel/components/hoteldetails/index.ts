@@ -5,6 +5,8 @@ export { default as MapPlaceholder } from './MapPlaceholder';
 export { default as InfoRow } from './InfoRow';
 export { default as HotelDetails } from './HotelDetails';
 export { default as BookingCard } from './BookingCard';
+export { default as RoomCard } from './RoomCard';
+export { default as RoomList } from './RoomList';
 
 // Re-export types
 export type { default as PhotoGalleryProps } from './PhotoGallery';

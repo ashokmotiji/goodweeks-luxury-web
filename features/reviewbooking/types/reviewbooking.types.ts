@@ -61,4 +61,5 @@ export interface BookingSummaryData {
   onChangeGuests?: () => void;
   onChangeRooms?: () => void;
   onPayNow?: () => void;
+  isPrebooking?: boolean;
 }

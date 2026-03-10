@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo } from "react";
-import { useParams } from "next/navigation";
+import { useParams, useSearchParams } from "next/navigation";
 import { fetchHotelDetails } from "@/features/hotel/services/hotel-details.service";
 import { HotelDetailItem } from "@/features/hotel/types/search.types";
 import { useSearchStore } from "@/features/hotel/store/search.store";
@@ -19,6 +19,8 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { RoomList } from "@/features/hotel/components/hoteldetails";
+import SearchFormWrapper from "@/features/hotel/components/SearchFormWrapper";
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
 
@@ -333,11 +335,33 @@ function HotelDescription({ html }: { html: string }) {
 
 const HotelDetailPage = () => {
     const params = useParams();
+    const searchParamsParams = useSearchParams();
     const hotelId = params.id as string;
 
     const [hotel, setHotel] = useState<HotelDetailItem | null>(null);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState<string | null>(null);
+
+    // Sync URL search params back to the global store so that RoomList correctly fetches updated dates/guests
+    const setStoreSearchParams = useSearchStore((s) => s.setSearchParams);
+    useEffect(() => {
+        const city = searchParamsParams.get('city');
+        const checkIn = searchParamsParams.get('checkIn');
+        const checkOut = searchParamsParams.get('checkOut');
+        
+        if (city && checkIn && checkOut) {
+            setStoreSearchParams({
+                city,
+                country: searchParamsParams.get('country') || '',
+                checkIn,
+                checkOut,
+                adults: parseInt(searchParamsParams.get('adults') || '2', 10),
+                children: parseInt(searchParamsParams.get('children') || '0', 10),
+                rooms: parseInt(searchParamsParams.get('rooms') || '1', 10),
+                hotelCode: searchParamsParams.get('hotelCode') || undefined,
+            });
+        }
+    }, [searchParamsParams, setStoreSearchParams]);
 
     // Build back URL from stored search params
     const searchParams = useSearchStore((s) => s.searchParams);
@@ -473,6 +497,27 @@ const HotelDetailPage = () => {
                             <AttractionsList attractions={hotel.Attractions} />
                         </section>
                     )}
+
+                    {/* Filter / Search section for updating parameters */}
+                    {searchParams && (
+                        <div className="mb-8 p-6 bg-gray-50 border border-gray-100 rounded-2xl">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Update Search</h3>
+                            <SearchFormWrapper
+                                compact={true}
+                                initialCity={searchParams.city}
+                                initialCountry={searchParams.country}
+                                initialHotelCode={hotelId}
+                                initialCheckIn={searchParams.checkIn}
+                                initialCheckOut={searchParams.checkOut}
+                                initialAdults={searchParams.adults}
+                                initialChildren={searchParams.children}
+                                initialRooms={searchParams.rooms}
+                            />
+                        </div>
+                    )}
+
+                    {/* Rooms List Integration */}
+                    {hotel && <RoomList hotelCode={hotelId} hotelDetails={hotel} />}
                 </div>
 
                 {/* Right Column */}

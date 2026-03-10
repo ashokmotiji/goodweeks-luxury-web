@@ -15,6 +15,7 @@ interface Props {
   label?: string;
   placeholder?: string;
   numberOfMonths?: number;
+  resetOnSelect?: boolean;
 }
 
 const DateRangePicker = ({
@@ -116,8 +117,8 @@ const DateRangePicker = ({
         <div
           ref={popupRef}
           className={`absolute bg-white rounded-2xl shadow-2xl p-4 z-50 w-max ${popupPosition === "bottom"
-              ? "top-full left-0 mt-3"
-              : "bottom-full left-0 mb-3"
+            ? "top-full left-0 mt-3"
+            : "bottom-full left-0 mb-3"
             }`}
         >
           <DayPicker

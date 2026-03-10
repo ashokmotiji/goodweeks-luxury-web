@@ -18,11 +18,11 @@ export interface SearchRequest {
     HotelCodes?: string;
     NoOfRooms: number;
     PaxRooms: PaxRoom[];
-    ResponseTime: number;
-    IsDetailedResponse: boolean;
-    city: string;
-    country: string;
-    Filters: SearchFilters;
+    ResponseTime?: number;
+    IsDetailedResponse?: boolean;
+    city?: string;
+    country?: string;
+    Filters?: SearchFilters;
 }
 
 // ─── Search Response Types ────────────────────────────────────────────────────
@@ -59,6 +59,7 @@ export interface HotelRoom {
     WithTransfers: boolean;
     BeddingGroup?: string;
     Supplements?: RoomSupplement[][];
+    images?: string[];
 }
 
 export interface HotelDetails {
