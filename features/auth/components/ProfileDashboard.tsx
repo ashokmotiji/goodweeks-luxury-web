@@ -97,20 +97,12 @@ const ProfileDashboard = () => {
             // 2. Upload Image (POST /api/files/single with FormData payload)
             const filename = await uploadProfileImage(file);
 
-            // 3. Full-state synchronization: update profile with current form values + new image
-            // This ensures all fields (firstName, lastName, phone, etc.) are synced as requested.
-            const currentValues = getValues();
-            const updated = await updateProfile({
-                ...currentValues,
-                profile_image: filename
-            });
+            // 3. Only update the profile_image field in form state, don't trigger full save
+            setValue("profile_image", filename, { shouldDirty: true });
 
-            // 4. Update Global State and Form
-            updateUser(updated);
-            reset(updated);
-            toast.success("Profile picture updated and synced");
+            toast.success("Profile picture uploaded. Click 'Save Profile' to apply changes.");
         } catch (error: any) {
-            toast.error(error.message || "Failed to sync profile picture");
+            toast.error(error.message || "Failed to upload profile picture");
         } finally {
             setUploading(false);
             setProfilePreview(null);
