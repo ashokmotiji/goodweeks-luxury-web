@@ -19,6 +19,7 @@ const HotelCard = ({ hotel }: HotelCardProps) => {
                     fill
                     className="object-cover"
                     sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                    loading="lazy"
                 />
             </div>
 

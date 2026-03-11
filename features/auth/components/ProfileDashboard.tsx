@@ -99,9 +99,10 @@ const ProfileDashboard = () => {
             // Upload Image (POST /api/files/single with FormData payload)
             const { filename, presignedUrl } = await uploadProfileImage(file);
 
-            // Set the displayed image to presignedUrl and store filename for saving
+            // Set the displayed image to presignedUrl and store values
             setProfileImageUrl(presignedUrl);
-            setValue("profile_image", filename, { shouldDirty: true });
+            setValue("profile_image", presignedUrl, { shouldDirty: true });
+            setValue("profile_image_filename", filename, { shouldDirty: true });
 
             toast.success("Profile picture uploaded. Click 'Save Profile' to apply changes.");
         } catch (error: any) {
@@ -114,7 +115,7 @@ const ProfileDashboard = () => {
 
     const onSave = async (data: AuthUser) => {
         const phoneChanged = data.phone !== user?.phone || data.country_code !== user?.country_code;
-
+        console.log("phoneChanged", data);
         if (phoneChanged) {
             setPendingData(data);
             try {
@@ -137,10 +138,11 @@ const ProfileDashboard = () => {
             setSaving(true);
             const updated = await updateProfile(data);
             updateUser(updated);
-            // Set image src to profileImage URL from response
+            // Set image src to profileImage URL from response and update form values
             setProfileImageUrl(updated.profile_image);
+            setValue("profile_image", updated.profile_image, { shouldDirty: false });
+            setValue("profile_image_filename", updated.profile_image_filename || "", { shouldDirty: false });
             toast.success("Profile updated successfully");
-            reset(updated);
         } catch (error: any) {
             toast.error(error.message || "Update failed");
         } finally {
@@ -157,10 +159,11 @@ const ProfileDashboard = () => {
                 // will be updated by this profile put call
                 const updated = await updateProfile(pendingData);
                 updateUser(updated);
-                // Set image src to profileImage URL from response
+                // Set image src to profileImage URL from response and update form values
                 setProfileImageUrl(updated.profile_image);
+                setValue("profile_image", updated.profile_image, { shouldDirty: false });
+                setValue("profile_image_filename", updated.profile_image_filename || "", { shouldDirty: false });
                 toast.success("Profile and Phone updated successfully");
-                reset(updated);
                 setPendingData(null);
             } catch (error: any) {
                 toast.error(error.message || "Failed to finalize profile update");
