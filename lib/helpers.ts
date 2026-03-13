@@ -66,3 +66,22 @@ export function slugify(text: string): string {
         .replace(/[\s_-]+/g, '-')
         .replace(/^-+|-+$/g, '');
 }
+
+/**
+ * Remove keys from an object if their values are empty string (""), null, or undefined.
+ * Returns a new object with only non-empty values.
+ */
+export function removeEmptyValues<T extends Record<string, any>>(obj: T): Partial<T> {
+    const result: Partial<T> = {};
+
+    for (const key in obj) {
+        if (Object.prototype.hasOwnProperty.call(obj, key)) {
+            const value = obj[key];
+            if (value !== "" && value !== null && value !== undefined) {
+                result[key] = value;
+            }
+        }
+    }
+
+    return result;
+}

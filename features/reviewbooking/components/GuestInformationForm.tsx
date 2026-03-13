@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { PreBookValidationInfo } from "@/features/booking/types/prebook.types";
 import { HotelPassenger } from "@/features/booking/types/booking.types";
+import { removeEmptyValues } from "@/lib/helpers";
 import Button from "@/components/ui/Button";
 import InputField from "@/components/form/InputField";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
@@ -89,12 +90,15 @@ export default function GuestInformationForm({
   });
 
   const submitHandler = (data: FormValues) => {
-    const formattedPassengers: HotelPassenger[] = data.passengers.map((p, idx) => ({
-      ...p,
-      Age: Number(p.Age) || 30, // Convert string age to number here
-      PaxType: idx < adultsCount ? 1 : 2, // 1 = Adult, 2 = Child
-      LeadPassenger: idx === 0,
-    }));
+    const formattedPassengers: HotelPassenger[] = data.passengers.map((p, idx) => {
+      const passenger = {
+        ...p,
+        Age: Number(p.Age) || 30, // Convert string age to number here
+        PaxType: idx < adultsCount ? 1 : 2, // 1 = Adult, 2 = Child
+        LeadPassenger: idx === 0,
+      };
+      return removeEmptyValues(passenger) as HotelPassenger;
+    });
     onSubmit(formattedPassengers);
   };
 
@@ -141,13 +145,13 @@ export default function GuestInformationForm({
                 <InputField
                   label="First Name"
                   required
-                  {...register(`passengers.${index}.FirstName` as const)}
+                  {...register(`passengers.${index}.FirstName`)}
                   error={errors.passengers?.[index]?.FirstName?.message}
                 />
                 <InputField
                   label="Last Name"
                   required
-                  {...register(`passengers.${index}.LastName` as const)}
+                  {...register(`passengers.${index}.LastName`)}
                   error={errors.passengers?.[index]?.LastName?.message}
                 />
               </div>
@@ -157,14 +161,14 @@ export default function GuestInformationForm({
                   label="Age"
                   type="number"
                   required
-                  {...register(`passengers.${index}.Age` as const)}
+                  {...register(`passengers.${index}.Age`)}
                   error={errors.passengers?.[index]?.Age?.message}
                 />
                 <InputField
                   label="Email"
                   type="email"
                   required
-                  {...register(`passengers.${index}.Email` as const)}
+                  {...register(`passengers.${index}.Email`)}
                   error={errors.passengers?.[index]?.Email?.message}
                 />
                 <Controller
@@ -191,7 +195,7 @@ export default function GuestInformationForm({
                       label="PAN Number"
                       placeholder="ABCDE1234F"
                       required
-                      {...register(`passengers.${index}.PAN` as const)}
+                      {...register(`passengers.${index}.PAN`)}
                       error={errors.passengers?.[index]?.PAN?.message}
                     />
                   )}
@@ -201,21 +205,21 @@ export default function GuestInformationForm({
                       <InputField
                         label="Passport Number"
                         required
-                        {...register(`passengers.${index}.PassportNo` as const)}
+                        {...register(`passengers.${index}.PassportNo`)}
                         error={errors.passengers?.[index]?.PassportNo?.message}
                       />
                       <InputField
                         label="Passport Issue Date"
                         type="date"
                         required
-                        {...register(`passengers.${index}.PassportIssueDate` as const)}
+                        {...register(`passengers.${index}.PassportIssueDate`)}
                         error={errors.passengers?.[index]?.PassportIssueDate?.message}
                       />
                       <InputField
                         label="Passport Expiry Date"
                         type="date"
                         required
-                        {...register(`passengers.${index}.PassportExpiryDate` as const)}
+                        {...register(`passengers.${index}.PassportExpiryDate`)}
                         error={errors.passengers?.[index]?.PassportExpiryDate?.message}
                       />
                     </>
