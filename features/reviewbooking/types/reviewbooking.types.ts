@@ -45,7 +45,7 @@ export interface PriceBreakdownItem {
 // ─── Booking Summary Data ─────────────────────────────────────────────────────
 
 export interface BookingSummaryData {
-  imageUrl: string;
+  // imageUrl: strin;
   hotelName: string;
   rating: number;
   reviewCount: number;

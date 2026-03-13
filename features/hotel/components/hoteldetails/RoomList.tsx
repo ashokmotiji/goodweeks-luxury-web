@@ -34,7 +34,7 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
 
   const requestPayload: SearchRequest | null = useMemo(() => {
     if (!searchParams) return null;
-    
+
     // Construct the specific payload for this hotel based on persisted search filters
     return {
       CheckIn: searchParams.checkIn,
@@ -53,9 +53,9 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
 
   const fetchRooms = async () => {
     if (!requestPayload) {
-        setIsLoading(false);
-        setError("Search parameters missing. Please start a new search.");
-        return;
+      setIsLoading(false);
+      setError("Search parameters missing. Please start a new search.");
+      return;
     }
 
     setIsLoading(true);
@@ -63,14 +63,14 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
 
     try {
       const data: SearchData = await searchHotels(requestPayload);
-      
+
       const hotelResults = data.HotelResult;
-      
+
       // The API usually returns the requested hotel at index 0
       if (hotelResults && hotelResults.length > 0 && hotelResults[0].Rooms) {
-          setRooms(hotelResults[0].Rooms);
+        setRooms(hotelResults[0].Rooms);
       } else {
-          setRooms([]);
+        setRooms([]);
       }
     } catch (err: any) {
       console.error("Failed to fetch rooms:", err);
@@ -86,26 +86,26 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
 
   const handleBookRoom = async (room: HotelRoom) => {
     if (!searchParams) return;
-    
+
     // Construct the payload to be passed to Review Booking
     const payload: PreBookRequest = {
       BookingCode: room.BookingCode,
       hotelCode: hotelDetails.HotelCode || hotelCode,
-      hotelName: hotelDetails.HotelName,
-      hotelAddress: hotelDetails.Address,
-      starRating: parseInt(hotelDetails.HotelRating) || 5,
-      imageUrl: hotelDetails.Image || (hotelDetails.Images && hotelDetails.Images[0]) || "",
-      phone: hotelDetails.PhoneNumber || "",
-      email: hotelDetails.Email || "",
-      website: hotelDetails.HotelWebsiteUrl || "",
-      cityName: hotelDetails.CityName || searchParams.city || "",
-      countryName: hotelDetails.CountryName || searchParams.country || "",
+      // hotelName: hotelDetails.HotelName,
+      // hotelAddress: hotelDetails.Address,
+      // starRating: parseInt(hotelDetails.HotelRating) || 5,
+      // imageUrl: hotelDetails.Image || (hotelDetails.Images && hotelDetails.Images[0]) || "",
+      // phone: hotelDetails.PhoneNumber || "",
+      // email: hotelDetails.Email || "",
+      // website: hotelDetails.HotelWebsiteUrl || "",
+      // cityName: hotelDetails.CityName || searchParams.city || "",
+      // countryName: hotelDetails.CountryName || searchParams.country || "",
       checkInTime: hotelDetails.CheckInTime || "3:00 PM",
       checkOutTime: hotelDetails.CheckOutTime || "11:00 AM",
       checkIn: searchParams.checkIn,
       checkOut: searchParams.checkOut,
       noOfRooms: searchParams.rooms || 1,
-      guestNationality: "IN"
+      // guestNationality: "IN"
     };
 
     // Save details to the store WITHOUT calling PreBook API
@@ -149,7 +149,7 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
         </div>
         <h3 className="text-xl font-bold text-gray-900 mb-2">No Rooms Available</h3>
         <p className="text-gray-500 max-w-md">
-          Unfortunately, there are no rooms available at this property for your selected dates. 
+          Unfortunately, there are no rooms available at this property for your selected dates.
           Try adjusting your check-in/check-out dates.
         </p>
       </div>
@@ -169,12 +169,12 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
           </span>
         </div>
       </div>
-      
+
       <div className="flex flex-col gap-4">
         {rooms.map((room, idx) => (
-          <RoomCard 
-            key={room.BookingCode || idx} 
-            room={room} 
+          <RoomCard
+            key={room.BookingCode || idx}
+            room={room}
             onSelect={handleBookRoom}
           />
         ))}

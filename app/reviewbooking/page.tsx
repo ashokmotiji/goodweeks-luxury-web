@@ -133,8 +133,8 @@ const ReviewBookingPage = () => {
             // 4. Complete Hotel Booking with TBO
             const bookPayload: TboBookRequest = {
               BookingCode: selectedRoom!.BookingCode,
-              GuestNationality: preBookPayload!.guestNationality || "IN",
-              CountryCode: preBookPayload!.guestNationality || "IN",
+              GuestNationality: "IN",
+              CountryCode: "IN",
               IsVoucherBooking: true,
               NetAmount: amount,
               HotelRoomsDetails: [
@@ -211,7 +211,7 @@ const ReviewBookingPage = () => {
 
   // Construct the dynamic summary card data
   const dynamicSummaryData: BookingSummaryData = {
-    imageUrl: preBookPayload.imageUrl || "/placeholder-hotel.jpg",
+    // imageUrl: "/placeholder-hotel.jpg",
     hotelName: hotelDetails.HotelName,
     rating: parseInt(hotelDetails.HotelRating) || 0,
     reviewCount: 0,

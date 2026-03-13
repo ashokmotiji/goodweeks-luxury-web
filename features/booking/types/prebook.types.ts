@@ -1,21 +1,21 @@
 export interface PreBookRequest {
     BookingCode: string;
     hotelCode: string;
-    hotelName: string;
-    hotelAddress: string;
-    starRating: number;
-    imageUrl: string;
-    phone: string;
-    email: string;
-    website: string;
-    cityName: string;
-    countryName: string;
+    // hotelName: string;
+    // hotelAddress: string;
+    // starRating: number;
+    // imageUrl: string;
+    // phone: string;
+    // email: string;
+    // website: string;
+    // cityName: string;
+    // countryName: string;
     checkInTime: string;
     checkOutTime: string;
     checkIn: string;
     checkOut: string;
     noOfRooms: number;
-    guestNationality: string;
+    // guestNationality: string;
 }
 
 export interface PreBookValidationInfo {
