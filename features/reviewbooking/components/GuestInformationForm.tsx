@@ -1,12 +1,14 @@
 "use client";
 
-import { useForm, useFieldArray } from "react-hook-form";
+import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { PreBookValidationInfo } from "@/features/booking/types/prebook.types";
 import { HotelPassenger } from "@/features/booking/types/booking.types";
-import { useState } from "react";
 import Button from "@/components/ui/Button";
+import InputField from "@/components/form/InputField";
+import PhoneNumberField from "@/components/form/PhoneNumberField";
+import Selection, { SelectionOption } from "@/components/form/Selection";
 
 interface GuestInformationFormProps {
   validationInfo: PreBookValidationInfo;
@@ -118,128 +120,104 @@ export default function GuestInformationForm({
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Title</label>
-                  <select
-                    {...register(`passengers.${index}.Title` as const)}
-                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3"
-                  >
-                    <option value="Mr">Mr</option>
-                    <option value="Mrs">Mrs</option>
-                    <option value="Ms">Ms</option>
-                    <option value="Mstr">Master</option>
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">First Name</label>
-                  <input
-                    type="text"
-                    {...register(`passengers.${index}.FirstName` as const)}
-                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                  />
-                  {errors.passengers?.[index]?.FirstName && (
-                    <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.FirstName?.message}</p>
+                <Controller
+                  name={`passengers.${index}.Title` as const}
+                  control={control}
+                  render={({ field }) => (
+                    <Selection
+                      label="Title"
+                      options={[
+                        { value: "Mr", label: "Mr" },
+                        { value: "Mrs", label: "Mrs" },
+                        { value: "Ms", label: "Ms" },
+                        { value: "Mstr", label: "Master" },
+                      ]}
+                      value={{ value: field.value, label: field.value }}
+                      onChange={(selected) => field.onChange((selected as SelectionOption)?.value || "")}
+                      isClearable={false}
+                    />
                   )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Last Name</label>
-                  <input
-                    type="text"
-                    {...register(`passengers.${index}.LastName` as const)}
-                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                  />
-                  {errors.passengers?.[index]?.LastName && (
-                    <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.LastName?.message}</p>
-                  )}
-                </div>
+                />
+                <InputField
+                  label="First Name"
+                  required
+                  {...register(`passengers.${index}.FirstName` as const)}
+                  error={errors.passengers?.[index]?.FirstName?.message}
+                />
+                <InputField
+                  label="Last Name"
+                  required
+                  {...register(`passengers.${index}.LastName` as const)}
+                  error={errors.passengers?.[index]?.LastName?.message}
+                />
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Age</label>
-                  <input
-                    type="number"
-                    {...register(`passengers.${index}.Age` as const)}
-                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Email *</label>
-                  <input
-                    type="email"
-                    {...register(`passengers.${index}.Email` as const)}
-                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                  />
-                  {errors.passengers?.[index]?.Email && (
-                    <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.Email?.message}</p>
+                <InputField
+                  label="Age"
+                  type="number"
+                  required
+                  {...register(`passengers.${index}.Age` as const)}
+                  error={errors.passengers?.[index]?.Age?.message}
+                />
+                <InputField
+                  label="Email"
+                  type="email"
+                  required
+                  {...register(`passengers.${index}.Email` as const)}
+                  error={errors.passengers?.[index]?.Email?.message}
+                />
+                <Controller
+                  name={`passengers.${index}.Phoneno` as const}
+                  control={control}
+                  render={({ field }) => (
+                    <PhoneNumberField
+                      label="Phone"
+                      required
+                      value={field.value}
+                      onChange={field.onChange}
+                      error={errors.passengers?.[index]?.Phoneno?.message}
+                    />
                   )}
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">Phone *</label>
-                  <input
-                    type="text"
-                    {...register(`passengers.${index}.Phoneno` as const)}
-                    className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                  />
-                  {errors.passengers?.[index]?.Phoneno && (
-                    <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.Phoneno?.message}</p>
-                  )}
-                </div>
+                />
               </div>
 
               {/* Dynamic Validation Fields */}
               {(validationInfo.PanMandatory || validationInfo.PassportMandatory) && (
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4 p-4 bg-yellow-50/50 rounded-lg border border-yellow-100">
                   {validationInfo.PanMandatory && (
-                    <div className="md:col-span-3 lg:col-span-1">
-                      <label className="block text-sm font-medium text-gray-700 mb-1">PAN Number *</label>
-                      <input
-                        type="text"
-                        {...register(`passengers.${index}.PAN` as const)}
-                        className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                        placeholder="ABCDE1234F"
-                      />
-                      {errors.passengers?.[index]?.PAN && (
-                        <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.PAN?.message}</p>
-                      )}
-                    </div>
+                    <InputField
+                      className="md:col-span-3 lg:col-span-1"
+                      label="PAN Number"
+                      placeholder="ABCDE1234F"
+                      required
+                      {...register(`passengers.${index}.PAN` as const)}
+                      error={errors.passengers?.[index]?.PAN?.message}
+                    />
                   )}
 
                   {validationInfo.PassportMandatory && (
                     <>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Passport Number *</label>
-                        <input
-                          type="text"
-                          {...register(`passengers.${index}.PassportNo` as const)}
-                          className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                        />
-                        {errors.passengers?.[index]?.PassportNo && (
-                          <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.PassportNo?.message}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Passport Issue Date *</label>
-                        <input
-                          type="date"
-                          {...register(`passengers.${index}.PassportIssueDate` as const)}
-                          className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                        />
-                        {errors.passengers?.[index]?.PassportIssueDate && (
-                          <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.PassportIssueDate?.message}</p>
-                        )}
-                      </div>
-                      <div>
-                        <label className="block text-sm font-medium text-gray-700 mb-1">Passport Expiry Date *</label>
-                        <input
-                          type="date"
-                          {...register(`passengers.${index}.PassportExpiryDate` as const)}
-                          className="w-full border-gray-300 rounded-lg shadow-sm focus:border-gray-900 focus:ring-gray-900 text-sm py-2 px-3 border"
-                        />
-                        {errors.passengers?.[index]?.PassportExpiryDate && (
-                          <p className="text-red-500 text-xs mt-1">{errors.passengers[index]?.PassportExpiryDate?.message}</p>
-                        )}
-                      </div>
+                      <InputField
+                        label="Passport Number"
+                        required
+                        {...register(`passengers.${index}.PassportNo` as const)}
+                        error={errors.passengers?.[index]?.PassportNo?.message}
+                      />
+                      <InputField
+                        label="Passport Issue Date"
+                        type="date"
+                        required
+                        {...register(`passengers.${index}.PassportIssueDate` as const)}
+                        error={errors.passengers?.[index]?.PassportIssueDate?.message}
+                      />
+                      <InputField
+                        label="Passport Expiry Date"
+                        type="date"
+                        required
+                        {...register(`passengers.${index}.PassportExpiryDate` as const)}
+                        error={errors.passengers?.[index]?.PassportExpiryDate?.message}
+                      />
                     </>
                   )}
                 </div>
@@ -249,7 +227,7 @@ export default function GuestInformationForm({
         })}
 
         <div className="pt-4 border-t border-gray-100 flex justify-end">
-          <Button type="submit" size="lg" disabled={isLoading} className="w-full sm:w-auto px-10">
+          <Button type="submit" size="lg" disabled={isLoading} className="w-full sm:w-auto px-6 py-3">
             {isLoading ? "Processing..." : "Proceed to Payment"}
           </Button>
         </div>

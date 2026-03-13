@@ -128,7 +128,7 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
         {/* ── Book Room Button ── */}
         <Button
           onClick={onPayNow}
-          className="w-full flex items-center justify-center gap-2"
+          className="w-full flex items-center justify-center gap-2 px-6 py-3"
           disabled={isPrebooking}
         >
           {isPrebooking && <Loader2 className="w-4 h-4 animate-spin" />}
