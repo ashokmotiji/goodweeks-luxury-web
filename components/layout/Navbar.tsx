@@ -41,8 +41,10 @@ const Navbar = () => {
 
   // Utility nav items — these are always regular links
   const utilityItems = [
+    { href: '/booking', label: 'Booking' },
     { href: '/contact', label: 'Contact' },
     { href: '/help', label: 'Help' },
+
   ]
 
   const isUtilityActive = (href: string) => pathname.startsWith(href)
