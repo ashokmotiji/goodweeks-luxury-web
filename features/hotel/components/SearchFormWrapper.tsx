@@ -10,7 +10,6 @@ import Button from "@/components/ui/Button";
 import { LocationData } from "@/types/common";
 
 interface SearchFormWrapperProps {
-    compact?: boolean;
     initialCity?: string;
     initialCountry?: string;
     initialHotelCode?: string;
@@ -24,7 +23,6 @@ interface SearchFormWrapperProps {
 }
 
 export default function SearchFormWrapper({
-    compact = false,
     initialCity = "",
     initialCountry = "",
     initialHotelCode,
@@ -69,7 +67,7 @@ export default function SearchFormWrapper({
         if (onSearch) onSearch();
 
         const params = new URLSearchParams(searchParamsParams.toString());
-        
+
         // Update params with new values
         params.set("city", selectedLocation.city || selectedLocation.description.split(",")[0].trim());
         params.set("country", selectedLocation.country || "");
@@ -88,57 +86,36 @@ export default function SearchFormWrapper({
         }
     };
 
-    const showLocation = !initialHotelCode;
 
     return (
-        <>
-            <div className={`grid grid-cols-1 sm:grid-cols-2 ${compact ? (showLocation ? "lg:grid-cols-4" : "lg:grid-cols-3") + " gap-3 items-end" : "lg:grid-cols-3 gap-4 lg:gap-6 mb-6"}`}>
-                {showLocation && (
-                    <div className="w-full">
-                        <SearchBar
-                            onLocationSelect={setSelectedLocation}
-                            value={selectedLocation?.city || ""}
-                        />
-                    </div>
-                )}
-                <div className="w-full">
-                    <p className="text-sm mb-1.5 font-medium">Dates</p>
-                    <DateRangePicker
-                        value={dates}
-                        onChange={setDates}
-                        label="Dates"
-                        numberOfMonths={2}
-                    />
-                </div>
-                <div className={`w-full ${compact ? "" : "sm:col-span-2 lg:col-span-1"}`}>
-                    <GuestSection
-                        label="Guests"
-                        value={guests}
-                        onChange={setGuests}
-                    />
-                </div>
-                {compact && (
-                    <Button
-                        size="md"
-                        className="w-full !rounded-full"
-                        icon={<Search size={16} />}
-                        onClick={handleSearchClick}
-                        disabled={isLoading}
-                    >
-                        {isLoading ? "Searching..." : "Update Search"}
-                    </Button>
-                )}
+        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+            <div className="w-full">
+                <DateRangePicker
+                    value={dates}
+                    onChange={setDates}
+                    label="Dates"
+                    numberOfMonths={2}
+                />
             </div>
-            {!compact && (
+            <div className="w-full">
+                <GuestSection
+                    label="Guests"
+                    value={guests}
+                    onChange={setGuests}
+                />
+            </div>
+
+            <div className="w-full sm:col-span-2">
                 <Button
-                    size="lg"
-                    className="w-full py-4 !rounded-full"
-                    icon={<Search size={20} />}
+                    size="md"
+                    className="w-full !rounded-full px-4 py-2"
+                    icon={<Search size={16} />}
                     onClick={handleSearchClick}
+                    disabled={isLoading}
                 >
-                    Search Hotels
+                    {isLoading ? "Searching..." : "Update Search"}
                 </Button>
-            )}
-        </>
+            </div>
+        </div>
     );
 }

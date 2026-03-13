@@ -80,7 +80,7 @@ function transformHotelResult(hotel: HotelResultItem, city: string, country: str
         pricePerNight: hotel.Rooms?.[0]?.TotalFare || 0,
         currency: hotel.Currency || 'INR',
         imageUrl: hotel.hotel_details?.image_url || '',
-        amenities: hotel.hotel_details?.hotel_facilities?.slice(0, 3) || [],
+        amenities: hotel.hotel_details?.hotel_facilities || [],
         href: `/hotel/${hotel.HotelCode}`,
     };
 }

@@ -348,7 +348,7 @@ const HotelDetailPage = () => {
         const city = searchParamsParams.get('city');
         const checkIn = searchParamsParams.get('checkIn');
         const checkOut = searchParamsParams.get('checkOut');
-        
+
         if (city && checkIn && checkOut) {
             setStoreSearchParams({
                 city,
@@ -503,7 +503,6 @@ const HotelDetailPage = () => {
                         <div className="mb-8 p-6 bg-gray-50 border border-gray-100 rounded-2xl">
                             <h3 className="text-lg font-semibold text-gray-900 mb-4">Update Search</h3>
                             <SearchFormWrapper
-                                compact={true}
                                 initialCity={searchParams.city}
                                 initialCountry={searchParams.country}
                                 initialHotelCode={hotelId}

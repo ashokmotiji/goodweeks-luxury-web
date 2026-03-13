@@ -2,6 +2,21 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import {
+  Wifi,
+  Car,
+  ArrowUpDown,
+  Shirt,
+  Luggage,
+  Users,
+  Dumbbell,
+  Waves,
+  Utensils,
+  Coffee,
+  Wind,
+  Check,
+  type LucideIcon,
+} from "lucide-react";
 import Button from "@/components/ui/Button";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -37,12 +52,31 @@ const StarRating = ({ rating }: { rating: number }) => {
   );
 }
 
+// ─── Amenity Icon Mapper ─────────────────────────────────────────────────────
+
+const getAmenityIcon = (amenity: string): LucideIcon => {
+  const lower = amenity.toLowerCase();
+  if (lower.includes("wifi") || lower.includes("internet")) return Wifi;
+  if (lower.includes("parking") || lower.includes("valet")) return Car;
+  if (lower.includes("elevator") || lower.includes("lift")) return ArrowUpDown;
+  if (lower.includes("laundry") || lower.includes("washing")) return Shirt;
+  if (lower.includes("luggage") || lower.includes("storage")) return Luggage;
+  if (lower.includes("meeting") || lower.includes("conference")) return Users;
+  if (lower.includes("gym") || lower.includes("fitness")) return Dumbbell;
+  if (lower.includes("pool") || lower.includes("swimming")) return Waves;
+  if (lower.includes("restaurant") || lower.includes("dining")) return Utensils;
+  if (lower.includes("cafe") || lower.includes("coffee")) return Coffee;
+  if (lower.includes("ac") || lower.includes("air conditioning") || lower.includes("climate")) return Wind;
+  return Check;
+};
+
 // ─── Amenity Badge ────────────────────────────────────────────────────────────
 
-const AmenityBadge = ({ label }: { label: string }) => {
+const AmenityBadge = ({ label, Icon }: { label: string; Icon: LucideIcon }) => {
   return (
-    <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-gray-100 text-gray-600 text-[11px] font-medium">
-      {label}
+    <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-gray-100 text-gray-600 text-[11px] font-medium">
+      <Icon className="w-3 h-3 flex-shrink-0" />
+      <span className="truncate">{label}</span>
     </span>
   );
 }
@@ -59,16 +93,15 @@ const HotelCard = ({
   currency = "INR",
   imageUrl,
   amenities = ["Concierge", "WiFi", "Bar"],
-  href,
   onBook,
   className = "",
 }: HotelCardProps) => {
   const cardContent = (
     <div
-      className={`bg-white rounded-xl overflow-hidden border border-gray-100 hover:border-gray-300 hover:shadow-md transition-all duration-200 group ${className}`}
+      className={`bg-white rounded-xl overflow-hidden border border-gray-100 hover:border-gray-300 hover:shadow-md transition-all duration-200 group flex flex-col h-full ${className}`}
     >
       {/* Image */}
-      <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100">
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-gray-100 flex-shrink-0">
         <Image
           src={imageUrl}
           alt={name}
@@ -79,7 +112,7 @@ const HotelCard = ({
       </div>
 
       {/* Info */}
-      <div className="p-3">
+      <div className="p-3 flex-1 flex flex-col">
         {/* Name */}
         <h3 className="text-sm font-semibold text-gray-900 truncate leading-snug">
           {name}
@@ -114,17 +147,21 @@ const HotelCard = ({
           </div>
         </div>
 
-        {/* Amenities */}
-        {amenities.length > 0 && (
-          <div className="flex flex-wrap gap-1 mt-2">
-            {amenities.slice(0, 3).map((a) => (
-              <AmenityBadge key={a} label={a} />
-            ))}
-          </div>
-        )}
+        {/* Amenities - Fixed height container */}
+        <div className="flex flex-wrap gap-1.5 mt-2 min-h-[28px]">
+          {amenities.slice(0, 3).map((a, i) => {
+            const Icon = getAmenityIcon(a);
+            return <AmenityBadge key={i} label={a} Icon={Icon} />;
+          })}
+          {amenities.length > 3 && (
+            <span className="inline-flex items-center px-2 py-1 rounded-md bg-gray-100 text-gray-600 text-[11px] font-medium">
+              +{amenities.length}
+            </span>
+          )}
+        </div>
 
-        {/* Price + CTA */}
-        <div className="flex items-center justify-between mt-3">
+        {/* Price + CTA - Pushed to bottom */}
+        <div className="flex items-center justify-between mt-auto pt-3">
           <div>
             <span className="text-base font-bold text-gray-900">
               {currency === 'INR' ? '₹' : currency}{pricePerNight.toLocaleString()}

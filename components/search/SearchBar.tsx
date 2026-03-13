@@ -192,8 +192,8 @@ const SearchBar = ({
 
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${isDestination
-                          ? "bg-blue-50 text-blue-500"
-                          : "bg-amber-50 text-amber-500"
+                        ? "bg-blue-50 text-blue-500"
+                        : "bg-amber-50 text-amber-500"
                         }`}
                     >
                       {isDestination ? (
