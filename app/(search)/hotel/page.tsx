@@ -8,10 +8,8 @@ import FilterSidebar, {
 } from "@/features/hotel/components/FilterSidebar";
 import HotelGrid from "@/features/hotel/components/HotelGrid";
 import { HotelCardProps } from "@/features/hotel/components/HotelCard";
-import { ArrowDownUp, Search, Building2, AlertCircle, RefreshCw } from "lucide-react";
-import SearchBar from "@/components/search/SearchBar";
-import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
-import GuestSection from "@/components/form/GuestSection";
+import { ArrowDownUp, Building2, AlertCircle, RefreshCw } from "lucide-react";
+import { DateRange } from "@/components/form/DateRangePicker";
 import HotelSearch from "@/components/ui/HotelSearch";
 import { LocationData } from "@/types/common";
 import { GuestCounts } from "@/components/form/GuestSection";
@@ -146,13 +144,20 @@ const HotelPageContent = () => {
     }));
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(
         parsedParams ? {
-            city: parsedParams.city,
+            city: parsedParams.hotelCode
+                ? ``
+                : `${parsedParams.city}`
+            ,
             country: parsedParams.country || '',
             state: '',
+            hotel_name: parsedParams.hotelCode
+                ? `${parsedParams.city}`
+                : ''
+            ,
+            hotelCode: parsedParams.hotelCode,
             description: parsedParams.hotelCode
                 ? `${parsedParams.city}` // If it's a specific hotel, just show city or name
                 : `${parsedParams.city}${parsedParams.country ? `, ${parsedParams.country}` : ''}`,
-            hotelCode: parsedParams.hotelCode,
         } : null
     );
 
@@ -179,14 +184,31 @@ const HotelPageContent = () => {
                 }],
                 ResponseTime: 23,
                 IsDetailedResponse: true,
-                city: parsedParams.city,
-                country: parsedParams.country,
                 Filters: {
                     Refundable: false,
                     NoOfRooms: parsedParams.rooms,
                     MealType: "All"
                 }
             };
+
+            // Handle selected location from HotelSearch
+            if (selectedLocation?.hotelCode) {
+                // For hotel type: use hotel_id for HotelCodes, clear city, pass hotel_name to q
+                if (selectedLocation.hotelCode) {
+                    searchRequest.HotelCodes = selectedLocation.hotelCode;
+                }
+                if (selectedLocation.hotel_name) {
+                    searchRequest.q = selectedLocation.hotel_name;
+                }
+            } else if (selectedLocation?.city) {
+                // For destination type, use the destination data
+                if (selectedLocation.city) {
+                    searchRequest.city = selectedLocation.city;
+                }
+                if (selectedLocation.country) {
+                    searchRequest.country = selectedLocation.country;
+                }
+            }
 
             const results = await searchHotels(searchRequest);
 

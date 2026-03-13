@@ -23,6 +23,7 @@ export interface SearchRequest {
     city?: string;
     country?: string;
     Filters?: SearchFilters;
+    q?: string;
 }
 
 // ─── Search Response Types ────────────────────────────────────────────────────

@@ -211,7 +211,7 @@ const ReviewBookingPage = () => {
 
   // Construct the dynamic summary card data
   const dynamicSummaryData: BookingSummaryData = {
-    // imageUrl: "/placeholder-hotel.jpg",
+    imageUrl: hotelDetails.Image || "",
     hotelName: hotelDetails.HotelName,
     rating: parseInt(hotelDetails.HotelRating) || 0,
     reviewCount: 0,

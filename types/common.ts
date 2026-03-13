@@ -29,13 +29,22 @@ export interface PageData {
 }
 
 export interface LocationData {
+    type?: 'hotel' | 'destination';
     country: string;
-    state: string;
-    city: string;
+    state?: string;
+    city: string | null;
     lat?: number;
     lng?: number;
     description: string;
     hotelCode?: string;
+    // Hotel-specific fields
+    hotel_id?: string;
+    hotel_name?: string;
+    address?: string;
+    star_rating?: string;
+    // Destination-specific fields
+    destination_type?: string;
+    name?: string;
 }
 
 export interface SearchBarProps {
