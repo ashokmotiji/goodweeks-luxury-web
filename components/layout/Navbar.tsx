@@ -44,8 +44,10 @@ const Navbar = () => {
     { href: '/booking', label: 'Booking' },
     { href: '/contact', label: 'Contact' },
     { href: '/help', label: 'Help' },
-
-  ]
+  ].filter(item => {
+    if (item.href === '/booking' && !isAuthenticated) return false;
+    return true;
+  });
 
   const isUtilityActive = (href: string) => pathname.startsWith(href)
 
