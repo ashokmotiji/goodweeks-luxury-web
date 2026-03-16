@@ -273,12 +273,21 @@ const HotelPageContent = () => {
     };
 
     // ─── Re-search: navigate with new params ─────────────────────────────────
-    const handleSearch = () => {
-        if (!selectedLocation || !dates?.from || !dates?.to) return;
+    const handleSearch = ({ location, dates, guests }: {
+        location: LocationData | null;
+        dates: DateRange | undefined;
+        guests: GuestCounts;
+    }) => {
+        if (!location || !dates?.from || !dates?.to) {
+            // TODO: Show validation toast
+            return;
+        }
+
+        setIsLoading(true);
 
         const params = new URLSearchParams({
-            city: selectedLocation.city || selectedLocation.description.split(',')[0].trim(),
-            country: selectedLocation.country || '',
+            city: location.city || location.description.split(',')[0].trim(),
+            country: location.country || '',
             checkIn: dates.from.toISOString().split('T')[0],
             checkOut: dates.to.toISOString().split('T')[0],
             adults: String(guests.adults),
@@ -286,12 +295,13 @@ const HotelPageContent = () => {
             rooms: '1',
         });
 
-        if (selectedLocation.hotelCode) {
-            params.set('hotelCode', selectedLocation.hotelCode);
+        if (location.hotelCode) {
+            params.set('hotelCode', location.hotelCode);
         }
 
         router.push(`/hotel?${params.toString()}`);
     };
+
 
     // ─── SEARCH-FIRST VIEW (no valid params) ──────────────────────────────────
     if (!hasValidParams) {
