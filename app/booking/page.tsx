@@ -1,13 +1,16 @@
 "use client";
 
 import { useMemo, Suspense, useState, useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useSearchParams, useRouter } from "next/navigation";
 import HotelBookingCard from "@/features/booking/components/HotelBookingCard";
 import BookingTabs from "@/features/booking/components/BookingTabs";
 import { BOOKING_TABS, CTA_LABEL } from "@/features/booking/constants/booking.constants";
 import { ApiBookingItem, BookingStatus } from "@/features/booking/types/hotelbookingcard.types";
 import EmptyState from "@/features/booking/components/EmptyState";
-import { getBookingsList } from "@/features/booking/services/bookingdetail.service";
+import { getBookingsList, cancelBooking } from "@/features/booking/services/bookingdetail.service";
+import PopupLayout from "@/components/ui/PopupLayout";
+import Button from "@/components/ui/Button";
+import notify from "@/components/toastnotification/Notify";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -18,36 +21,40 @@ const isValidTab = (value: string | null): value is BookingStatus =>
 
 const BookingContent = () => {
   const searchParams = useSearchParams();
+  const router = useRouter();
   const rawTab = searchParams.get("tab");
   const activeTab: BookingStatus = isValidTab(rawTab) ? rawTab : "confirmed";
 
   const [bookings, setBookings] = useState<ApiBookingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [cancelPopupOpen, setCancelPopupOpen] = useState(false);
+  const [bookingToCancel, setBookingToCancel] = useState<string | null>(null);
+  const [isCancelling, setIsCancelling] = useState(false);
 
   // Fetch bookings from API
-  useEffect(() => {
-    const fetchBookings = async () => {
-      const queryParams = {
-        status: activeTab,
-        is_test: true,
-        page: 1,
-        limit: 20,
-      }
-      try {
-        setLoading(true);
-        const response = await getBookingsList(queryParams);
-        setBookings(response.data.bookings);
-        console.log(response);
-        setError(null);
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Failed to fetch bookings');
-        setBookings([]);
-      } finally {
-        setLoading(false);
-      }
-    };
+  const fetchBookings = async () => {
+    const queryParams = {
+      status: activeTab,
+      is_test: false,
+      page: 1,
+      limit: 20,
+    }
+    try {
+      setLoading(true);
+      const response = await getBookingsList(queryParams);
+      setBookings(response.data.bookings);
+      console.log(response);
+      setError(null);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to fetch bookings');
+      setBookings([]);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     fetchBookings();
   }, [activeTab]);
 
@@ -64,6 +71,52 @@ const BookingContent = () => {
     () => bookings.filter((b) => b.booking_status === activeTab),
     [bookings, activeTab]
   );
+
+  const handleViewDetails = (bookingId: string) => {
+    console.log(`Viewing details for booking: ${bookingId}`);
+    // TODO: Navigate to booking details page
+    router.push(`/hotel/${bookingId}`);
+  };
+
+  const handleCancelBooking = (bookingId: string) => {
+    setBookingToCancel(bookingId);
+    setCancelPopupOpen(true);
+  };
+
+  const confirmCancelBooking = async () => {
+    if (bookingToCancel) {
+      try {
+        setIsCancelling(true);
+        const response = await cancelBooking(bookingToCancel);
+
+        if (response.success) {
+          console.log('Booking cancelled successfully:', bookingToCancel);
+          // Optionally show success message
+          notify('Booking cancelled successfully!', 'success');
+
+          // Call fetchBookings again to get updated data
+          await fetchBookings();
+        } else {
+          console.error('Cancellation failed:', response.message);
+          notify(response.message, 'error');
+        }
+      } catch (error) {
+        console.error('Error cancelling booking:', error);
+        notify('Error cancelling booking. Please try again.', 'error');
+      } finally {
+        setIsCancelling(false);
+        setCancelPopupOpen(false);
+        setBookingToCancel(null);
+      }
+    } else {
+      notify('No booking ID to cancel', 'error');
+    }
+  };
+
+  const closeCancelPopup = () => {
+    setCancelPopupOpen(false);
+    setBookingToCancel(null);
+  };
 
   return (
     <>
@@ -92,30 +145,97 @@ const BookingContent = () => {
           <EmptyState status={activeTab} />
         ) : (
           filteredBookings.map((item) => (
-              <HotelBookingCard
-                key={item.id}
-                id={item.id}
-                imageUrl={item.image_url || ''}
-                imageAlt={item.hotel_name || ''}
-                hotelName={item.hotel_name || ''}
-                location={`${item.city_name || ''}, ${item.country_name || ''}`}
-                checkIn={item.check_in || ''}
-                checkOut={item.check_out || ''}
-                guests={item.no_of_rooms || 1}
-                roomType={`${item.no_of_rooms || 1} Room(s)`}
-                rating={parseFloat(item.star_rating || '0')}
-                reviewCount={0}
-                bookingId={item.booking_code}
-                bookedOn={item.created_at}
-                price={parseFloat(item.net_amount)}
-                currency={item.currency}
-                status={item.booking_status as BookingStatus}
-                ctaLabel={CTA_LABEL[item.booking_status as BookingStatus]}
-                onViewDetails={() => console.log(`Action on booking ${item.booking_code}`)}
-              />
+            <HotelBookingCard
+              key={item.id}
+              id={item.id}
+              imageUrl={item.image_url || ''}
+              imageAlt={item.hotel_name || ''}
+              hotelName={item.hotel_name || ''}
+              location={`${item.city_name || ''}, ${item.country_name || ''}`}
+              checkIn={item.check_in || ''}
+              checkOut={item.check_out || ''}
+              guests={item.no_of_rooms || 1}
+              roomType={`${item.no_of_rooms || 1} Room(s)`}
+              rating={parseFloat(item.star_rating || '0')}
+              reviewCount={0}
+              bookingId={item.tbo_booking_id || ''}
+              bookedOn={item.created_at}
+              price={parseFloat(item.net_amount)}
+              currency={item.currency}
+              status={item.booking_status as BookingStatus}
+              ctaLabel={CTA_LABEL[item.booking_status as BookingStatus]}
+              onViewDetails={() => handleViewDetails(item.booking_code)}
+              onCancelBooking={() => handleCancelBooking(item.tbo_booking_id)}
+            />
           ))
         )}
       </div>
+
+      {/* ── Cancel Booking Popup ── */}
+      {cancelPopupOpen && (
+        <PopupLayout
+          title="Cancel Booking"
+          onClose={closeCancelPopup}
+          maxWidth="450px"
+        >
+          <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
+
+            {/* Title & subtitle */}
+            <h3 className="text-[15px] font-medium text-gray-900 mb-1">
+              Cancel this booking?
+            </h3>
+            <p className="text-[13px] text-gray-500 leading-relaxed mb-4">
+              This action is permanent and cannot be undone once confirmed.
+            </p>
+
+            {/* Booking ID pill */}
+            <div className="flex items-center gap-2 bg-red-50 rounded-lg px-3 py-2 mb-4">
+              <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
+              <span className="text-[11px] font-medium uppercase tracking-wide text-red-900">
+                Booking ID
+              </span>
+              <span className="ml-auto text-[13px] font-medium text-red-700">
+                {bookingToCancel}
+              </span>
+            </div>
+
+            {/* Divider */}
+            <div className="border-t border-gray-100 my-4" />
+
+            {/* Disclaimer */}
+            <p className="text-[11px] text-gray-400 leading-relaxed mb-5">
+              Refund eligibility is subject to our cancellation policy and terms & conditions.
+            </p>
+
+            {/* Actions */}
+            <div className="flex gap-2">
+              <Button
+                onClick={closeCancelPopup}
+                className="flex-1 border border-gray-200 bg-transparent text-gray-500 text-[13px] font-medium rounded-xl py-2.5 hover:bg-gray-50"
+              >
+                Keep booking
+              </Button>
+              <Button
+                onClick={confirmCancelBooking}
+                disabled={isCancelling}
+                className={`flex-[1.4] text-[13px] font-medium rounded-xl py-2.5 transition-all ${isCancelling
+                    ? 'bg-red-600 text-red-100 cursor-not-allowed'
+                    : 'bg-red-800 text-red-50 hover:bg-red-900'
+                  }`}
+              >
+                {isCancelling ? (
+                  <div className="flex items-center justify-center gap-2">
+                    <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                    Cancelling...
+                  </div>
+                ) : (
+                  'Yes, cancel'
+                )}
+              </Button>
+            </div>
+          </div>
+        </PopupLayout>
+      )}
     </>
   );
 };

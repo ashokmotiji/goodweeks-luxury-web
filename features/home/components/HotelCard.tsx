@@ -13,14 +13,23 @@ const HotelCard = ({ hotel }: HotelCardProps) => {
 
             {/* Image */}
             <div className="relative w-full h-56 sm:h-60 lg:h-64 overflow-hidden">
-                <Image
-                    src={hotel.imageUrl}
-                    alt={hotel.name}
-                    fill
-                    className="object-cover"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    loading="lazy"
-                />
+                {hotel.imageUrl ? (
+                    <Image
+                        src={hotel.imageUrl}
+                        alt={hotel.name}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        loading="lazy"
+                    />
+                ) : (
+                    <div className="w-full h-full bg-gray-200 flex items-center justify-center">
+                        <div className="text-gray-400 text-center">
+                            <div className="text-3xl mb-2">🏨</div>
+                            <div className="text-sm">No Image</div>
+                        </div>
+                    </div>
+                )}
             </div>
 
             {/* Content */}

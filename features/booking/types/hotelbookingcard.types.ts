@@ -122,6 +122,7 @@ export interface HotelBookingCardProps {
   status: BookingStatus;
   priceNote?: string;
   onViewDetails?: () => void;
-  ctaLabel?: string;
+  onCancelBooking?: () => void;
+    ctaLabel?: string;
   className?: string;
 }
