@@ -228,7 +228,7 @@ const HotelPageContent = () => {
                 const highest = Math.max(...transformed.map(h => h.pricePerNight));
                 const roundedMax = Math.ceil(highest / 5000) * 5000;
                 setMaxPrice(Math.max(roundedMax, 10000));
-                setFilters(prev => ({ ...prev, priceRange: Math.max(roundedMax, 10000) }));
+                setFilters(prev => ({ ...prev, priceRange: [0, Math.max(roundedMax, 10000)] }));
             } else {
                 setHotels([]);
             }
@@ -250,7 +250,7 @@ const HotelPageContent = () => {
     // ─── Client-side filtering + sorting ──────────────────────────────────────
     const filteredHotels = useMemo(() => {
         let results = hotels.filter(
-            (h) => h.pricePerNight <= filters.priceRange
+            (h) => h.pricePerNight >= filters.priceRange[0] && h.pricePerNight <= filters.priceRange[1]
         );
 
         switch (sortBy) {

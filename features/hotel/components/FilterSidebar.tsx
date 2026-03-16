@@ -1,18 +1,15 @@
 "use client";
 
 import { useState, useCallback } from "react";
+import RangeSlider from "@/components/form/RangeSlider";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 export interface FilterState {
-  priceRange: number;
+  priceRange: [number, number];
   propertyRating: number[];
   mealPlan: string[];
-  roomType: string[];
-  bedType: string[];
   refundable: boolean;
-  inclusions: string[];
-  hotelFacilities: string[];
 }
 
 interface FilterSidebarProps {
@@ -32,61 +29,15 @@ const PROPERTY_RATINGS = [
   { label: "5 star", count: 345 },
 ];
 
-const MEAL_PLANS = ["Breakfast Included", "Half Board"];
-
-const ROOM_TYPES = ["Ocean King Room", "Palm King Room", "Ocean Queen Room"];
-
-const BED_TYPES = ["1 King Bed", "2 Queen Beds"];
-
-const INCLUSIONS = [
-  "Free water park passes",
-  "Free breakfast",
-  "Free valet parking",
-  "Free self parking",
-  "Half board",
-];
-
-const HOTEL_FACILITIES = [
-  "Smoke-free property",
-  "Meeting rooms",
-  "Wedding services",
-  "Outdoor seasonal pool",
-  "Billiards or pool table",
-  "Tours/ticket assistance",
-  "Free WiFi",
-  "Free self parking",
-  "Ballroom",
-  "Banquet hall",
-  "Number of bars/lounges - 1",
-  "Number of coffee shops/cafes - 1",
-  "Luggage storage",
-  "Terrace",
-  "Newspapers in lobby (surcharge)",
-  "Babysitting or childcare (surcharge)",
-  "Multilingual staff",
-  "Safe-deposit box at front desk",
-  "24-hour front desk",
-  "Dry cleaning/laundry service",
-  "Fireplace in lobby",
-  "Breakfast available (surcharge)",
-  "Laundry facilities",
-  "Garden",
-  "Concierge services",
-  "Airport transportation (surcharge)",
-  "Elevator",
-];
+const MEAL_PLANS = ["All", "WithMeal", "RoomOnly"];
 
 // ─── Default filter state export ─────────────────────────────────────────────
 
 export const defaultFilters: FilterState = {
-  priceRange: 5000,
+  priceRange: [0, 50000],
   propertyRating: [],
   mealPlan: [],
-  roomType: [],
-  bedType: [],
   refundable: false,
-  inclusions: [],
-  hotelFacilities: [],
 };
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -182,11 +133,7 @@ export const FilterSidebar = ({
   const activeCount =
     filters.propertyRating.length +
     filters.mealPlan.length +
-    filters.roomType.length +
-    filters.bedType.length +
-    (filters.refundable ? 1 : 0) +
-    filters.inclusions.length +
-    filters.hotelFacilities.length;
+    (filters.refundable ? 1 : 0);
 
   const content = (
     <div className="space-y-0">
@@ -206,24 +153,13 @@ export const FilterSidebar = ({
       {/* Price per night */}
       <div>
         <SectionTitle>Price per night</SectionTitle>
-        <input
-          type="range"
+        <RangeSlider
           min={0}
           max={pMax}
-          step={100}
           value={filters.priceRange}
-          onChange={(e) =>
-            onChange({ ...filters, priceRange: Number(e.target.value) })
-          }
-          className="w-full h-1 bg-gray-200 rounded-full appearance-none cursor-pointer accent-gray-900"
+          onChange={(value) => onChange({ ...filters, priceRange: value })}
+          step={100}
         />
-        <div className="flex justify-between text-xs text-gray-500 mt-1">
-          <span>₹0</span>
-          <span className="font-medium text-gray-700">
-            ₹{filters.priceRange.toLocaleString()}
-          </span>
-          <span>₹{pMax.toLocaleString()}</span>
-        </div>
       </div>
 
       <Divider />
@@ -263,40 +199,6 @@ export const FilterSidebar = ({
 
       <Divider />
 
-      {/* Room Type */}
-      <div>
-        <SectionTitle>Room Type</SectionTitle>
-        <div className="space-y-1.5">
-          {ROOM_TYPES.map((item) => (
-            <CheckboxItem
-              key={item}
-              label={item}
-              checked={isChecked("roomType", item)}
-              onChange={() => toggleArrayItem("roomType", item)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <Divider />
-
-      {/* Bed Type */}
-      <div>
-        <SectionTitle>Bed Type</SectionTitle>
-        <div className="space-y-1.5">
-          {BED_TYPES.map((item) => (
-            <CheckboxItem
-              key={item}
-              label={item}
-              checked={isChecked("bedType", item)}
-              onChange={() => toggleArrayItem("bedType", item)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <Divider />
-
       {/* Refundable */}
       <div>
         <SectionTitle>Refundable</SectionTitle>
@@ -305,40 +207,6 @@ export const FilterSidebar = ({
           checked={filters.refundable}
           onChange={(checked) => onChange({ ...filters, refundable: checked })}
         />
-      </div>
-
-      <Divider />
-
-      {/* Inclusions */}
-      <div>
-        <SectionTitle>Inclusions</SectionTitle>
-        <div className="space-y-1.5">
-          {INCLUSIONS.map((item) => (
-            <CheckboxItem
-              key={item}
-              label={item}
-              checked={isChecked("inclusions", item)}
-              onChange={() => toggleArrayItem("inclusions", item)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <Divider />
-
-      {/* Hotel Facilities */}
-      <div>
-        <SectionTitle>Hotel Facilities</SectionTitle>
-        <div className="space-y-1.5">
-          {HOTEL_FACILITIES.map((item) => (
-            <CheckboxItem
-              key={item}
-              label={item}
-              checked={isChecked("hotelFacilities", item)}
-              onChange={() => toggleArrayItem("hotelFacilities", item)}
-            />
-          ))}
-        </div>
       </div>
     </div>
   );
