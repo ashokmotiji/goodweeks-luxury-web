@@ -20,7 +20,7 @@ interface FlightSearchProps {
   className?: string;
 }
 
-const defaultGuests: GuestCounts = { adults: 1, children: 0, infants: 0 };
+const defaultGuests: GuestCounts = { adults: 1, children: 0, infants: 0, childrenAges: [] };
 
 const FlightSearch = ({
   dates,

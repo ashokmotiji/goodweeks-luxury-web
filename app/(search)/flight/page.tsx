@@ -15,7 +15,7 @@ const FlightPageContent = () => {
     const router = useRouter();
 
     const [dates, setDates] = useState<DateRange | undefined>(undefined);
-    const [guests, setGuests] = useState<GuestCounts>({ adults: 1, children: 0, infants: 0 });
+    const [guests, setGuests] = useState<GuestCounts>({ adults: 1, children: 0, infants: 0, childrenAges: [] });
 
     // Flights don't have params yet — always show search-first view
     return (

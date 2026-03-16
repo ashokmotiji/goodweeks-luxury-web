@@ -17,6 +17,7 @@ interface SearchFormWrapperProps {
     initialCheckOut?: string;
     initialAdults?: number;
     initialChildren?: number;
+    initialChildrenAges?: number[];
     initialRooms?: number;
     isLoading?: boolean;
     onSearch?: () => void; // Optional callback for actions before navigate
@@ -30,6 +31,7 @@ export default function SearchFormWrapper({
     initialCheckOut,
     initialAdults = 2,
     initialChildren = 0,
+    initialChildrenAges = [],
     initialRooms = 1,
     isLoading = false,
     onSearch,
@@ -50,7 +52,8 @@ export default function SearchFormWrapper({
     const [guests, setGuests] = useState<GuestCounts>({
         adults: initialAdults,
         children: initialChildren,
-        infants: 0, // Not used by TBO API currently
+        infants: 0,
+        childrenAges: initialChildrenAges,
     });
 
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>({
@@ -75,6 +78,11 @@ export default function SearchFormWrapper({
         params.set("checkOut", dates.to.toISOString().split("T")[0]);
         params.set("adults", String(guests.adults));
         params.set("children", String(guests.children));
+        if (guests.children > 0) {
+            params.set("childrenAges", guests.childrenAges.join(","));
+        } else {
+            params.delete("childrenAges");
+        }
         params.set("rooms", String(initialRooms)); // Keep rooms parameter if applicable
 
         if (selectedLocation.hotelCode) {

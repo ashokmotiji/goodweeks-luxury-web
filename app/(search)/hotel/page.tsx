@@ -38,6 +38,7 @@ interface ParsedSearchParams {
     checkOut: string;
     adults: number;
     children: number;
+    childrenAges: number[];
     rooms: number;
     hotelCode?: string;
 }
@@ -54,13 +55,25 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
         return null;
     }
 
+    const children = parseInt(params.get('children') || '0', 10);
+    const childrenAgesStr = params.get('childrenAges');
+    let childrenAges: number[] = [];
+    
+    if (childrenAgesStr) {
+        childrenAges = childrenAgesStr.split(',').map(age => parseInt(age, 10));
+    } else if (children > 0) {
+        // Fallback for older URLs or manual entry without ages
+        childrenAges = Array(children).fill(5);
+    }
+
     return {
         city: city || '',
         country: country || '',
         checkIn: checkIn || '',
         checkOut: checkOut || '',
         adults: parseInt(adults, 10) || 2,
-        children: parseInt(params.get('children') || '0', 10),
+        children: children,
+        childrenAges: childrenAges,
         rooms: parseInt(params.get('rooms') || '1', 10),
         hotelCode: params.get('hotelCode') || undefined,
     };
@@ -140,6 +153,7 @@ const HotelPageContent = () => {
     const [guests, setGuests] = useState<GuestCounts>(() => ({
         adults: parsedParams?.adults || 2,
         children: parsedParams?.children || 0,
+        childrenAges: parsedParams?.childrenAges || [],
         infants: 0,
     }));
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(
@@ -178,9 +192,7 @@ const HotelPageContent = () => {
                 PaxRooms: [{
                     Adults: parsedParams.adults,
                     Children: parsedParams.children,
-                    ChildrenAges: parsedParams.children > 0
-                        ? Array(parsedParams.children).fill(5)
-                        : []
+                    ChildrenAges: parsedParams.childrenAges
                 }],
                 ResponseTime: 23,
                 IsDetailedResponse: true,
@@ -285,7 +297,7 @@ const HotelPageContent = () => {
 
         setIsLoading(true);
 
-        const params = new URLSearchParams({
+        const paramsArr: Record<string, string> = {
             city: location.city || location.description.split(',')[0].trim(),
             country: location.country || '',
             checkIn: dates.from.toISOString().split('T')[0],
@@ -293,7 +305,13 @@ const HotelPageContent = () => {
             adults: String(guests.adults),
             children: String(guests.children),
             rooms: '1',
-        });
+        };
+
+        if (guests.children > 0 && guests.childrenAges.length > 0) {
+            paramsArr.childrenAges = guests.childrenAges.join(',');
+        }
+
+        const params = new URLSearchParams(paramsArr);
 
         if (location.hotelCode) {
             params.set('hotelCode', location.hotelCode);
@@ -346,7 +364,7 @@ const HotelPageContent = () => {
     return (
         <main className="min-h-screen bg-gray-50">
             {/* ───────── Compact Search Header ───────── */}
-            <div className="relative bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
+            <div className="relative z-30 bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
                 <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col items-center">
 
                     <div className="text-center mb-6">
@@ -366,7 +384,7 @@ const HotelPageContent = () => {
                             <HotelSearch
                                 onSearch={({ location, dates, guests }) => {
                                     if (!location || !dates?.from || !dates?.to) return;
-                                    const params = new URLSearchParams({
+                                    const paramsArr: Record<string, string> = {
                                         city: location.city || location.description.split(',')[0].trim(),
                                         country: location.country || '',
                                         checkIn: dates.from.toISOString().split('T')[0],
@@ -374,7 +392,13 @@ const HotelPageContent = () => {
                                         adults: String(guests.adults),
                                         children: String(guests.children),
                                         rooms: '1',
-                                    });
+                                    };
+
+                                    if (guests.children > 0 && guests.childrenAges.length > 0) {
+                                        paramsArr.childrenAges = guests.childrenAges.join(',');
+                                    }
+
+                                    const params = new URLSearchParams(paramsArr);
                                     router.push(`/hotel?${params.toString()}`);
                                 }}
                                 location={selectedLocation}

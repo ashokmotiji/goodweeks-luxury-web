@@ -45,7 +45,7 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
         {
           Adults: searchParams.adults || 2,
           Children: searchParams.children || 0,
-          ChildrenAges: []
+          ChildrenAges: searchParams.childrenAges || []
         }
       ]
     };

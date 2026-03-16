@@ -33,7 +33,7 @@ const HomePage = () => {
 
   // ─── Flight Search State (for placeholder) ───────────────────────────────────
   const [flightDates, setFlightDates] = useState<DateRange | undefined>(undefined);
-  const [flightGuests, setFlightGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0 });
+  const [flightGuests, setFlightGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0, childrenAges: [] });
 
   // ─── Listen for Navbar module switch events ──────────────────────────────────
   useEffect(() => {
@@ -57,7 +57,7 @@ const HomePage = () => {
 
     setIsLoading(true);
 
-    const params = new URLSearchParams({
+    const paramsArr: Record<string, string> = {
       city: location.city || location.description.split(',')[0].trim(),
       country: location.country || '',
       checkIn: dates.from.toISOString().split('T')[0],
@@ -65,7 +65,13 @@ const HomePage = () => {
       adults: String(guests.adults),
       children: String(guests.children),
       rooms: '1',
-    });
+    };
+
+    if (guests.children > 0 && guests.childrenAges.length > 0) {
+      paramsArr.childrenAges = guests.childrenAges.join(',');
+    }
+
+    const params = new URLSearchParams(paramsArr);
 
     if (location.hotelCode) {
       params.set('hotelCode', location.hotelCode);

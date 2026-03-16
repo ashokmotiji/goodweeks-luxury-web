@@ -27,7 +27,7 @@ interface HotelSearchProps {
   className?: string;
 }
 
-const defaultGuests: GuestCounts = { adults: 2, children: 0, infants: 0 };
+const defaultGuests: GuestCounts = { adults: 2, children: 0, infants: 0, childrenAges: [] };
 
 const HotelSearch = ({
   onSearch,

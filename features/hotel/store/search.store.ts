@@ -10,6 +10,7 @@ interface SearchParams {
     checkOut: string;
     adults: number;
     children: number;
+    childrenAges: number[];
     rooms: number;
     hotelCode?: string;
 }

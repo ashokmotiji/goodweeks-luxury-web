@@ -350,13 +350,24 @@ const HotelDetailPage = () => {
         const checkOut = searchParamsParams.get('checkOut');
 
         if (city && checkIn && checkOut) {
+            const children = parseInt(searchParamsParams.get('children') || '0', 10);
+            const childrenAgesStr = searchParamsParams.get('childrenAges');
+            let childrenAges: number[] = [];
+            
+            if (childrenAgesStr) {
+                childrenAges = childrenAgesStr.split(',').map(age => parseInt(age, 10));
+            } else if (children > 0) {
+                childrenAges = Array(children).fill(5);
+            }
+
             setStoreSearchParams({
                 city,
                 country: searchParamsParams.get('country') || '',
                 checkIn,
                 checkOut,
                 adults: parseInt(searchParamsParams.get('adults') || '2', 10),
-                children: parseInt(searchParamsParams.get('children') || '0', 10),
+                children,
+                childrenAges,
                 rooms: parseInt(searchParamsParams.get('rooms') || '1', 10),
                 hotelCode: searchParamsParams.get('hotelCode') || undefined,
             });
@@ -367,7 +378,8 @@ const HotelDetailPage = () => {
     const searchParams = useSearchStore((s) => s.searchParams);
     const backUrl = useMemo(() => {
         if (!searchParams) return '/hotel';
-        const p = new URLSearchParams({
+        
+        const paramsArr: Record<string, string> = {
             city: searchParams.city,
             country: searchParams.country || '',
             checkIn: searchParams.checkIn,
@@ -375,7 +387,13 @@ const HotelDetailPage = () => {
             adults: String(searchParams.adults),
             children: String(searchParams.children),
             rooms: String(searchParams.rooms),
-        });
+        };
+
+        if (searchParams.children > 0 && searchParams.childrenAges.length > 0) {
+            paramsArr.childrenAges = searchParams.childrenAges.join(',');
+        }
+
+        const p = new URLSearchParams(paramsArr);
         if (searchParams.hotelCode) {
             p.set('hotelCode', searchParams.hotelCode);
         }
@@ -500,7 +518,7 @@ const HotelDetailPage = () => {
 
                     {/* Filter / Search section for updating parameters */}
                     {searchParams && (
-                        <div className="mb-8 p-6 bg-gray-50 border border-gray-100 rounded-2xl">
+                        <div className="mb-8 p-6 bg-gray-50 border border-gray-100 rounded-2xl relative z-20">
                             <h3 className="text-lg font-semibold text-gray-900 mb-4">Update Search</h3>
                             <SearchFormWrapper
                                 initialCity={searchParams.city}
@@ -510,6 +528,7 @@ const HotelDetailPage = () => {
                                 initialCheckOut={searchParams.checkOut}
                                 initialAdults={searchParams.adults}
                                 initialChildren={searchParams.children}
+                                initialChildrenAges={searchParams.childrenAges}
                                 initialRooms={searchParams.rooms}
                             />
                         </div>
