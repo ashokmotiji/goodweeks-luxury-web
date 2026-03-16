@@ -35,7 +35,7 @@ const Navbar = () => {
 
   // Module items: Hotels & Flights — these control module state
   const moduleItems = [
-    { id: 'hotels' as ActiveModule, label: 'Hotels', href: '/hotel' },
+    { id: 'hotels' as ActiveModule, label: 'Hotels', href: '/' },
     { id: 'flights' as ActiveModule, label: 'Flights', href: '/flight' },
   ]
 
@@ -193,7 +193,7 @@ const Navbar = () => {
         isOpen={isMobileOpen}
         navItems={[...moduleItems.map(m => ({ href: m.href, label: m.label })), ...utilityItems]}
         isActive={(href) => {
-          if (href === '/hotel') return activeModule === 'hotels'
+          if (href === '/' || href === '/hotel') return activeModule === 'hotels'
           if (href === '/flight') return activeModule === 'flights'
           return pathname.startsWith(href)
         }}
