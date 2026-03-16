@@ -1,4 +1,4 @@
-import { apiGet } from '@/services/api';
+import { apiGet, apiPost } from '@/services/api';
 import type { 
   BookingsResponse, 
   BookingsQueryParams
@@ -17,5 +17,28 @@ export const getBookingsList = async (params: BookingsQueryParams = {}): Promise
   const endpoint = queryString ? `/tbo/list-bookings?${queryString}` : '/tbo/list-bookings';
   
   const response = await apiGet<BookingsResponse>(endpoint);
+  return response;
+};
+
+export interface CancelBookingRequest {
+  BookingId: string;
+  Remarks: string;
+  RequestType: "FullRefund" | "PartialRefund" | "NoRefund";
+}
+
+export interface CancelBookingResponse {
+  success: boolean;
+  message: string;
+  data?: any;
+}
+
+export const cancelBooking = async (bookingId: string): Promise<CancelBookingResponse> => {
+  const requestBody: CancelBookingRequest = {
+    BookingId: bookingId,
+    Remarks: "Customer requested cancellation",
+    RequestType: "FullRefund"
+  };
+
+  const response = await apiPost<CancelBookingResponse>('/tbo/cancel-booking', requestBody);
   return response;
 };
