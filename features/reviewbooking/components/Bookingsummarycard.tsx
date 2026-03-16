@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { BookingSummaryData } from "@/features/reviewbooking/types/reviewbooking.types";
 import { formatPrice } from "@/lib/helpers";
-import { Star, Loader2 } from "lucide-react";
+import { Star, Loader2, Shirt } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 
@@ -127,6 +127,7 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
 
         {/* ── Book Room Button ── */}
         <Button
+          size="lg"
           onClick={onPayNow}
           className="w-full flex items-center justify-center gap-2 px-6 py-3"
           disabled={isPrebooking}
