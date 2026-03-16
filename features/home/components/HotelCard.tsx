@@ -1,7 +1,9 @@
+
 import Image from "next/image";
 import { Hotel } from "./FeaturedHotels";
 import { MapPin } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Link from "next/link";
 
 interface HotelCardProps {
     hotel: Hotel;
@@ -77,9 +79,11 @@ const HotelCard = ({ hotel }: HotelCardProps) => {
                         <span className="text-sm text-gray-400 ml-1">/ night</span>
                     </div>
 
-                    <Button size="md" className="px-4 py-2 whitespace-nowrap">
-                        Book Now
-                    </Button>
+                    <Link href={`/hotel/${hotel.id}`}>
+                        <Button size="md" className="px-4 py-2 whitespace-nowrap">
+                            Book Now
+                        </Button>
+                    </Link>
 
                 </div>
 

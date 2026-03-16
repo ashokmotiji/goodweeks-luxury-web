@@ -1,11 +1,10 @@
-"use client";
 
 import { useRef, useState, useEffect } from "react";
 import HotelCard from "./HotelCard";
 import { HotelCardSkeleton } from '@/components/skeleton';
 
 export interface Hotel {
-    id: number;
+    id: string;
     name: string;
     location: string;
     country: string;

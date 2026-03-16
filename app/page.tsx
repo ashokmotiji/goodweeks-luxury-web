@@ -88,7 +88,7 @@ const HomePage = () => {
     const lowestPrice = hotel.Rooms?.[0]?.TotalFare || 0;
 
     return {
-      id: index + 1,
+      id: hotel.HotelCode,
       title: hotel.hotel_details.hotel_name,
       address: hotel.hotel_details.address,
       country,
@@ -107,7 +107,7 @@ const HomePage = () => {
     const country = addressParts[addressParts.length - 1]?.trim() || '';
 
     return {
-      id: index + 1,
+      id: hotel.HotelCode,
       name: hotel.hotel_details.hotel_name,
       location: hotel.hotel_details.address,
       country,
