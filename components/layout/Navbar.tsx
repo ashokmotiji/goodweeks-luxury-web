@@ -88,7 +88,7 @@ const Navbar = () => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 ${isUtilityActive(item.href)
+                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 ${item.id === activeModule
                     ? 'text-[#0A0A0A] bg-gray-100'
                     : 'text-gray-500 hover:text-[#0A0A0A] hover:bg-gray-50'
                     }`}
