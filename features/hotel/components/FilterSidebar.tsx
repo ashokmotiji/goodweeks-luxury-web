@@ -7,7 +7,7 @@ import RangeSlider from "@/components/form/RangeSlider";
 
 export interface FilterState {
   priceRange: [number, number];
-  propertyRating: number[];
+  propertyRating: string[];
   mealPlan: string[];
   refundable: boolean;
 }

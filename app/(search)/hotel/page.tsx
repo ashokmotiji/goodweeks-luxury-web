@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Suspense } from "react";
+import { useState, useMemo, useEffect, Suspense, useCallback } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import FilterSidebar, {
     FilterState,
@@ -40,6 +40,11 @@ interface ParsedSearchParams {
     children: number;
     rooms: number;
     hotelCode?: string;
+    priceMin?: number;
+    priceMax?: number;
+    starRating?: string;
+    mealPlan?: string;
+    refundable?: boolean;
 }
 
 function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
@@ -63,6 +68,11 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
         children: parseInt(params.get('children') || '0', 10),
         rooms: parseInt(params.get('rooms') || '1', 10),
         hotelCode: params.get('hotelCode') || undefined,
+        priceMin: parseInt(params.get('priceMin') || '0', 10),
+        priceMax: parseInt(params.get('priceMax') || '50000', 10),
+        starRating: params.get('starRating') || undefined,
+        mealPlan: params.get('mealPlan') || undefined,
+        refundable: params.get('refundable') === 'true',
     };
 }
 
@@ -119,7 +129,12 @@ const HotelPageContent = () => {
     const setStoreSearchParams = useSearchStore((s) => s.setSearchParams);
 
     // ─── State ────────────────────────────────────────────────────────────────
-    const [filters, setFilters] = useState<FilterState>(defaultFilters);
+    const [filters, setFilters] = useState<FilterState>(() => ({
+        priceRange: [parsedParams?.priceMin ?? 0, parsedParams?.priceMax ?? 50000] as [number, number],
+        propertyRating: parsedParams?.starRating ? [parsedParams.starRating] : [],
+        mealPlan: parsedParams?.mealPlan ? [parsedParams.mealPlan] : [],
+        refundable: parsedParams?.refundable ?? false,
+    }));
     const [sortBy, setSortBy] = useState<SortOption>("recommended");
     const [sortOpen, setSortOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
@@ -163,6 +178,39 @@ const HotelPageContent = () => {
 
     // ─── Fetch hotels when valid params exist ─────────────────────────────────
 
+    const updateUrlWithFilters = useCallback((newFilters: FilterState) => {
+        const params = new URLSearchParams(searchParams.toString());
+
+        // Update filter params
+        params.set('priceMin', String(newFilters.priceRange[0]));
+        params.set('priceMax', String(newFilters.priceRange[1]));
+
+        if (newFilters.propertyRating.length > 0) {
+            params.set('starRating', newFilters.propertyRating[0]);
+        } else {
+            params.delete('starRating');
+        }
+
+        if (newFilters.mealPlan.length > 0) {
+            params.set('mealPlan', newFilters.mealPlan[0]);
+        } else {
+            params.delete('mealPlan');
+        }
+
+        if (newFilters.refundable) {
+            params.set('refundable', 'true');
+        } else {
+            params.delete('refundable');
+        }
+
+        router.replace(`/hotel?${params.toString()}`, { scroll: false });
+    }, [searchParams, router]);
+
+    const handleFilterChange = useCallback((newFilters: FilterState) => {
+        setFilters(newFilters);
+        updateUrlWithFilters(newFilters);
+    }, [updateUrlWithFilters]);
+
     const fetchHotels = async () => {
         if (!parsedParams) return;
 
@@ -184,10 +232,15 @@ const HotelPageContent = () => {
                 }],
                 ResponseTime: 23,
                 IsDetailedResponse: true,
+                startPrice: filters.priceRange[0],
+                endPrice: filters.priceRange[1],
+                starRating: filters.propertyRating.length > 0
+                    ? filters.propertyRating[0].split(' ')[0] + '.0'
+                    : undefined,
                 Filters: {
-                    Refundable: false,
+                    Refundable: filters.refundable,
                     NoOfRooms: parsedParams.rooms,
-                    MealType: "All"
+                    MealType: filters.mealPlan.length > 0 ? filters.mealPlan[0] : "All"
                 }
             };
 
@@ -227,8 +280,10 @@ const HotelPageContent = () => {
                 // Dynamic max price for filter slider
                 const highest = Math.max(...transformed.map(h => h.pricePerNight));
                 const roundedMax = Math.ceil(highest / 5000) * 5000;
-                setMaxPrice(Math.max(roundedMax, 10000));
-                setFilters(prev => ({ ...prev, priceRange: [0, Math.max(roundedMax, 10000)] }));
+                if (maxPrice < roundedMax) {
+                    setMaxPrice(Math.max(roundedMax, 10000));
+                    setFilters(prev => ({ ...prev, priceRange: [0, Math.max(roundedMax, 10000)] }));
+                }
             } else {
                 setHotels([]);
             }
@@ -464,7 +519,7 @@ const HotelPageContent = () => {
                     <div className="flex gap-6 items-start">
                         <FilterSidebar
                             filters={filters}
-                            onChange={setFilters}
+                            onChange={handleFilterChange}
                             maxPrice={maxPrice}
                         />
                         <div className="flex-1 min-w-0">

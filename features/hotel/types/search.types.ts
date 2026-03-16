@@ -24,6 +24,9 @@ export interface SearchRequest {
     country?: string;
     Filters?: SearchFilters;
     q?: string;
+    startPrice?: number;
+    endPrice?: number;
+    starRating?: string;
 }
 
 // ─── Search Response Types ────────────────────────────────────────────────────
