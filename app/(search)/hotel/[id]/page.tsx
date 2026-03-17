@@ -46,7 +46,7 @@ const DetailSkeleton = () => (
 
 // ─── Photo Gallery + Lightbox ─────────────────────────────────────────────────
 
-function PhotoGallery({ images }: { images: string[] }) {
+const PhotoGallery = ({ images }: { images: string[] }) => {
     const [lightboxOpen, setLightboxOpen] = useState(false);
     const [activeIndex, setActiveIndex] = useState(0);
 
@@ -209,21 +209,21 @@ function PhotoGallery({ images }: { images: string[] }) {
 
 // ─── Facilities Grid ──────────────────────────────────────────────────────────
 
-function FacilitiesGrid({ facilities }: { facilities: string[] }) {
+const FacilitiesGrid = ({ facilities }: { facilities: string[] }) => {
     const [showAll, setShowAll] = useState(false);
-    const visible = showAll ? facilities : facilities.slice(0, 12);
+    const visible = showAll ? facilities : facilities.slice(0, 6);
 
     return (
         <div>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
                 {visible.map((fac) => (
-                    <div key={fac} className="flex items-center gap-2 text-sm text-gray-700 py-1">
-                        <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0" />
+                    <div key={fac} className="flex items-center gap-2 text-sm p-4 rounded-lg bg-[#F0F0F0] text-[#4A5565]">
+                        {/* <Check className="w-3.5 h-3.5 text-green-500 flex-shrink-0" /> */}
                         <span className="truncate">{fac}</span>
                     </div>
                 ))}
             </div>
-            {facilities.length > 12 && (
+            {facilities.length > 6 && (
                 <button
                     onClick={() => setShowAll(!showAll)}
                     className="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium"
@@ -237,25 +237,38 @@ function FacilitiesGrid({ facilities }: { facilities: string[] }) {
 
 // ─── Attractions List ─────────────────────────────────────────────────────────
 
-function AttractionsList({ attractions }: { attractions: { [key: string]: string } }) {
+const AttractionsList = ({ attractions }: { attractions: { [key: string]: string } }) => {
     const entries = Object.entries(attractions);
     if (entries.length === 0) return null;
+    const [showAll, setShowAll] = useState(false);
+    const visible = showAll ? entries : entries.slice(0, 6);
 
     return (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            {entries.map(([key, value]) => (
-                <div key={key} className="flex items-center gap-2 text-sm text-gray-700 py-1">
-                    <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                    <span>{value}</span>
-                </div>
-            ))}
+        <div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {visible.map(([key, value]) => (
+                    <div key={key} className="flex items-center gap-2 text-sm text-gray-700 py-1 ">
+                        <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
+                        <span>{value}</span>
+                    </div>
+                ))}
+            </div>
+            {entries.length > 6 && (
+                <button
+                    onClick={() => setShowAll(!showAll)}
+                    className="mt-3 text-sm text-blue-600 hover:text-blue-800 font-medium"
+                >
+                    {showAll ? 'Show less' : `Show all ${entries.length} Attractions`}
+                </button>
+            )}
         </div>
+
     );
 }
 
 // ─── Info Card ────────────────────────────────────────────────────────────────
 
-function InfoCard({ hotel }: { hotel: HotelDetailItem }) {
+const InfoCard = ({ hotel }: { hotel: HotelDetailItem }) => {
     return (
         <div className="bg-white border border-gray-100 rounded-xl p-5 sticky top-6">
             <div className="flex items-center gap-2 mb-4">
@@ -312,13 +325,38 @@ function InfoCard({ hotel }: { hotel: HotelDetailItem }) {
 
 // ─── Description Parser ───────────────────────────────────────────────────────
 
-function HotelDescription({ html }: { html: string }) {
-    // Clean HTML for safe rendering
-    const cleanHtml = useMemo(() => {
-        return html
-            .replace(/<br\/>/g, '')
-            .replace(/<b>Disclaimer.*?<\/b>/g, '');
+const HotelDescription = ({ html }: { html: string }) => {
+    // Extract only the Hotel Overview section
+    const overviewHtml = useMemo(() => {
+        // Create a DOM parser to safely parse HTML
+        const parser = new DOMParser();
+        const doc = parser.parseFromString(html, 'text/html');
+
+        // Find all paragraph elements
+        const paragraphs = doc.querySelectorAll('p');
+
+        for (const p of paragraphs) {
+            const text = p.textContent || '';
+            // Check if this paragraph contains "Hotel Overview:"
+            if (text.includes('Hotel Overview:')) {
+                // Get the content after "Hotel Overview:"
+                const strongElement = p.querySelector('strong');
+                if (strongElement && strongElement.textContent?.includes('Hotel Overview')) {
+                    // Extract the text content after the strong element
+                    const overviewText = text.replace(/Hotel Overview:\s*/, '').trim();
+                    // Return just the text wrapped in a paragraph
+                    return `<p>${overviewText}</p>`;
+                }
+            }
+        }
+
+        // Fallback: if no Hotel Overview found, return empty string
+        return '';
     }, [html]);
+
+    if (!overviewHtml) {
+        return null;
+    }
 
     return (
         <div
@@ -326,7 +364,7 @@ function HotelDescription({ html }: { html: string }) {
                         prose-headings:text-gray-900 prose-headings:text-base prose-headings:font-semibold
                         prose-p:mb-3 prose-p:leading-relaxed
                         prose-li:text-gray-600 prose-ul:pl-4"
-            dangerouslySetInnerHTML={{ __html: cleanHtml }}
+            dangerouslySetInnerHTML={{ __html: overviewHtml }}
         />
     );
 }
@@ -457,7 +495,7 @@ const HotelDetailPage = () => {
 
     // ─── Success ──────────────────────────────────────────────────────────────
     return (
-        <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#fafafa]">
             {/* Back */}
             <Link
                 href={backUrl}
@@ -496,6 +534,7 @@ const HotelDetailPage = () => {
                     {/* Description */}
                     {hotel.Description && (
                         <section className="mb-8">
+                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Overview</h3>
                             <HotelDescription html={hotel.Description} />
                         </section>
                     )}
@@ -503,7 +542,7 @@ const HotelDetailPage = () => {
                     {/* Facilities */}
                     {hotel.HotelFacilities && hotel.HotelFacilities.length > 0 && (
                         <section className="mb-8">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Facilities</h3>
+                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Amenities</h3>
                             <FacilitiesGrid facilities={hotel.HotelFacilities} />
                         </section>
                     )}
