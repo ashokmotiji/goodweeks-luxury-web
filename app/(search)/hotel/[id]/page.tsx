@@ -353,7 +353,7 @@ const HotelDetailPage = () => {
             const children = parseInt(searchParamsParams.get('children') || '0', 10);
             const childrenAgesStr = searchParamsParams.get('childrenAges');
             let childrenAges: number[] = [];
-            
+
             if (childrenAgesStr) {
                 childrenAges = childrenAgesStr.split(',').map(age => parseInt(age, 10));
             } else if (children > 0) {
@@ -378,7 +378,7 @@ const HotelDetailPage = () => {
     const searchParams = useSearchStore((s) => s.searchParams);
     const backUrl = useMemo(() => {
         if (!searchParams) return '/hotel';
-        
+
         const paramsArr: Record<string, string> = {
             city: searchParams.city,
             country: searchParams.country || '',
