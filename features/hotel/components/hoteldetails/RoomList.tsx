@@ -8,11 +8,15 @@ import { searchHotels } from "@/features/hotel/services/search.service";
 import { SearchRequest, HotelRoom, SearchData, HotelDetailItem } from "@/features/hotel/types/search.types";
 import { PreBookRequest } from "@/features/booking/types/prebook.types";
 import RoomCard from "./RoomCard";
-import { BedDouble, AlertCircle, RefreshCw } from "lucide-react";
+import { BedDouble, AlertCircle, RefreshCw, Search } from "lucide-react";
 
 interface RoomListProps {
   hotelCode: string;
   hotelDetails: HotelDetailItem;
+  selectedRoom?: HotelRoom | null;
+  onRoomSelect?: (room: HotelRoom) => void;
+  onRoomsLoaded?: (rooms: HotelRoom[]) => void;
+  onShowCancellationPolicy?: (room: HotelRoom) => void;
 }
 
 const RoomListSkeleton = () => (
@@ -24,7 +28,7 @@ const RoomListSkeleton = () => (
   </div>
 );
 
-const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
+const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRoomsLoaded, onShowCancellationPolicy }: RoomListProps) => {
   const router = useRouter();
   const { searchParams } = useSearchStore();
   const setBookingData = useBookingStore((s) => s.setBookingData);
@@ -68,9 +72,13 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
 
       // The API usually returns the requested hotel at index 0
       if (hotelResults && hotelResults.length > 0 && hotelResults[0].Rooms) {
-        setRooms(hotelResults[0].Rooms);
+        const loadedRooms = hotelResults[0].Rooms;
+        setRooms(loadedRooms);
+        // Notify parent that rooms are loaded
+        onRoomsLoaded?.(loadedRooms);
       } else {
         setRooms([]);
+        onRoomsLoaded?.([]);
       }
     } catch (err: any) {
       console.error("Failed to fetch rooms:", err);
@@ -121,6 +129,11 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
     router.push("/reviewbooking");
   };
 
+  const handleSelectRoom = (room: HotelRoom) => {
+    // Update selection in parent
+    onRoomSelect?.(room);
+  };
+
   if (isLoading) {
     return <RoomListSkeleton />;
   }
@@ -157,29 +170,37 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
   }
 
   return (
-    <section className="mt-12 mb-8" id="rooms">
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-2xl font-bold text-gray-900 flex items-center gap-3">
-          <BedDouble className="w-6 h-6 text-gray-400" />
-          Available Rooms
-        </h2>
-        <div className="flex items-center gap-4">
-          <span className="text-sm font-medium text-gray-500">
-            Showing {rooms.length} {rooms.length === 1 ? 'option' : 'options'}
-          </span>
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      {/* Header */}
+      <div className="p-4 border-b border-gray-200">
+        <h2 className="text-lg font-semibold text-gray-900">Room Type</h2>
+      </div>
+
+      {/* Search Bar */}
+      <div className="p-4 border-b border-gray-200">
+        <div className="relative max-w-md">
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+          <input
+            type="text"
+            placeholder="Search Room Type"
+            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-200 focus:border-gray-300"
+          />
         </div>
       </div>
 
-      <div className="flex flex-col gap-4">
+      {/* Room List */}
+      <div className="divide-y divide-gray-100">
         {rooms.map((room, idx) => (
           <RoomCard
             key={room.BookingCode || idx}
             room={room}
-            onSelect={handleBookRoom}
+            isSelected={selectedRoom?.BookingCode === room.BookingCode}
+            onSelect={handleSelectRoom}
+            onShowCancellationPolicy={onShowCancellationPolicy}
           />
         ))}
       </div>
-    </section>
+    </div>
   );
 };
 
