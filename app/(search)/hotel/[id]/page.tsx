@@ -182,103 +182,100 @@ const HotelDetailPage = () => {
 
     // ─── Success ──────────────────────────────────────────────────────────────
     return (
-        <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#fafafa]">
-
-            {/* Title */}
-            <div className="mb-4">
-                <div className="flex items-center gap-3 mb-1">
-                    <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
-                        {hotel.HotelName}
-                    </h1>
-                    {hotel.HotelRating && (
-                        <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full">
-                            <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                            {hotel.HotelRating}
-                        </span>
-                    )}
-                </div>
-                <p className="flex items-start gap-1.5 text-sm text-gray-500">
-                    <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
-                    {hotel.Address}
-                </p>
+        <>
+            <div className="container mx-auto py-7 px-10 sm:px-20 lg:px-40 bg-white  relative z-20">
+                <SearchFormWrapper
+                    initialCity={searchParams?.city || ''}
+                    initialCountry={searchParams?.country || ''}
+                    initialHotelCode={hotelId}
+                    initialCheckIn={searchParams?.checkIn || ''}
+                    initialCheckOut={searchParams?.checkOut || ''}
+                    initialAdults={searchParams?.adults || 2}
+                    initialChildren={searchParams?.children || 0}
+                    initialChildrenAges={searchParams?.childrenAges || []}
+                    initialRooms={searchParams?.rooms || 1}
+                />
             </div>
+            <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#fafafa]">
 
-            {/* Gallery */}
-            <PhotoGallery images={hotel.Images || []} />
+                {/* Title */}
+                <div className="mb-4">
+                    <div className="flex items-center gap-3 mb-1">
+                        <h1 className="text-2xl sm:text-3xl font-bold text-gray-900">
+                            {hotel.HotelName}
+                        </h1>
+                        {hotel.HotelRating && (
+                            <span className="inline-flex items-center gap-1 bg-amber-50 text-amber-700 text-xs font-semibold px-2 py-0.5 rounded-full">
+                                <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
+                                {hotel.HotelRating}
+                            </span>
+                        )}
+                    </div>
+                    <p className="flex items-start gap-1.5 text-sm text-gray-500">
+                        <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
+                        {hotel.Address}
+                    </p>
+                </div>
 
-            {/* Content */}
-            <div className="mt-8 flex flex-col lg:flex-row gap-8">
-                {/* Left Column */}
-                <div className="flex-1 min-w-0">
-                    {/* Description */}
-                    {hotel.Description && (
-                        <section className="mb-8">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Overview</h3>
-                            <HotelDescription html={hotel.Description} />
-                        </section>
-                    )}
+                {/* Gallery */}
+                <PhotoGallery images={hotel.Images || []} />
 
-                    {/* Facilities */}
-                    {hotel.HotelFacilities && hotel.HotelFacilities.length > 0 && (
-                        <section className="mb-8">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Amenities</h3>
-                            <FacilitiesGrid facilities={hotel.HotelFacilities} />
-                        </section>
-                    )}
+                {/* Content */}
+                <div className="mt-8 flex flex-col lg:flex-row gap-8">
+                    {/* Left Column */}
+                    <div className="flex-1 min-w-0">
+                        {/* Description */}
+                        {hotel.Description && (
+                            <section className="mb-8">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Overview</h3>
+                                <HotelDescription html={hotel.Description} />
+                            </section>
+                        )}
 
-                    {/* Attractions */}
-                    {hotel.Attractions && Object.keys(hotel.Attractions).length > 0 && (
-                        <section className="mb-8">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-3">Nearby Attractions</h3>
-                            <AttractionsList attractions={hotel.Attractions} />
-                        </section>
-                    )}
+                        {/* Facilities */}
+                        {hotel.HotelFacilities && hotel.HotelFacilities.length > 0 && (
+                            <section className="mb-8">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Amenities</h3>
+                                <FacilitiesGrid facilities={hotel.HotelFacilities} />
+                            </section>
+                        )}
 
-                    {/* Filter / Search section for updating parameters */}
-                    {searchParams && (
-                        <div className="mb-8 p-6 bg-gray-50 border border-gray-100 rounded-2xl relative z-20">
-                            <h3 className="text-lg font-semibold text-gray-900 mb-4">Update Search</h3>
-                            <SearchFormWrapper
-                                initialCity={searchParams.city}
-                                initialCountry={searchParams.country}
-                                initialHotelCode={hotelId}
-                                initialCheckIn={searchParams.checkIn}
-                                initialCheckOut={searchParams.checkOut}
-                                initialAdults={searchParams.adults}
-                                initialChildren={searchParams.children}
-                                initialChildrenAges={searchParams.childrenAges}
-                                initialRooms={searchParams.rooms}
+                        {/* Attractions */}
+                        {hotel.Attractions && Object.keys(hotel.Attractions).length > 0 && (
+                            <section className="mb-8">
+                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Nearby Attractions</h3>
+                                <AttractionsList attractions={hotel.Attractions} />
+                            </section>
+                        )}
+
+                        {/* Rooms List Integration */}
+                        {hotel && (
+                            <RoomList
+                                hotelCode={hotelId}
+                                hotelDetails={hotel}
+                                selectedRoom={selectedRoom}
+                                onRoomSelect={handleRoomSelect}
+                                onRoomsLoaded={handleRoomsLoaded}
+                                onShowCancellationPolicy={handleShowCancellationPolicy}
                             />
-                        </div>
-                    )}
+                        )}
 
-                    {/* Rooms List Integration */}
-                    {hotel && (
-                        <RoomList
-                            hotelCode={hotelId}
-                            hotelDetails={hotel}
-                            selectedRoom={selectedRoom}
-                            onRoomSelect={handleRoomSelect}
-                            onRoomsLoaded={handleRoomsLoaded}
-                            onShowCancellationPolicy={handleShowCancellationPolicy}
+                        {/* Cancellation Policy Modal */}
+                        <CancellationPolicyModal
+                            isOpen={cancellationModalOpen}
+                            onClose={handleCloseCancellationModal}
+                            roomName={selectedRoomName}
+                            cancelPolicies={selectedCancelPolicies}
                         />
-                    )}
+                    </div>
 
-                    {/* Cancellation Policy Modal */}
-                    <CancellationPolicyModal
-                        isOpen={cancellationModalOpen}
-                        onClose={handleCloseCancellationModal}
-                        roomName={selectedRoomName}
-                        cancelPolicies={selectedCancelPolicies}
-                    />
+                    {/* Right Column */}
+                    <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 lg:sticky lg:top-20 self-start">
+                        <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} />
+                    </div>
                 </div>
-
-                {/* Right Column */}
-                <div className="w-full lg:w-80 xl:w-96 flex-shrink-0">
-                    <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} />
-                </div>
-            </div>
-        </main>
+            </main>
+        </>
     );
 };
 
