@@ -8,9 +8,10 @@ import { HotelRoom } from "@/features/hotel/types/search.types";
 interface RoomCardProps {
   room: HotelRoom;
   onSelect?: (room: HotelRoom) => void;
+  onShowCancellationPolicy?: (room: HotelRoom) => void;
 }
 
-const RoomCard = ({ room, onSelect }: RoomCardProps) => {
+const RoomCard = ({ room, onSelect, onShowCancellationPolicy }: RoomCardProps) => {
   const imageUrl = room.images && room.images.length > 0
     ? room.images[0]
     : "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400&h=250&fit=crop";
@@ -58,7 +59,10 @@ const RoomCard = ({ room, onSelect }: RoomCardProps) => {
         </div>
 
         {/* Cancellation Policy Link */}
-        <button className="text-blue-600 text-xs hover:underline">
+        <button
+          onClick={() => onShowCancellationPolicy?.(room)}
+          className="text-blue-600 text-xs hover:underline"
+        >
           Cancellation Policies
         </button>
       </div>

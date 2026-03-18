@@ -13,6 +13,7 @@ import { BedDouble, AlertCircle, RefreshCw, Search } from "lucide-react";
 interface RoomListProps {
   hotelCode: string;
   hotelDetails: HotelDetailItem;
+  onShowCancellationPolicy?: (room: HotelRoom) => void;
 }
 
 const RoomListSkeleton = () => (
@@ -24,7 +25,7 @@ const RoomListSkeleton = () => (
   </div>
 );
 
-const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
+const RoomList = ({ hotelCode, hotelDetails, onShowCancellationPolicy }: RoomListProps) => {
   const router = useRouter();
   const { searchParams } = useSearchStore();
   const setBookingData = useBookingStore((s) => s.setBookingData);
@@ -182,6 +183,7 @@ const RoomList = ({ hotelCode, hotelDetails }: RoomListProps) => {
             key={room.BookingCode || idx}
             room={room}
             onSelect={handleBookRoom}
+            onShowCancellationPolicy={onShowCancellationPolicy}
           />
         ))}
       </div>
