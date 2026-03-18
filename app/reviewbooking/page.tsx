@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import BookingSummaryCard from "@/features/reviewbooking/components/Bookingsummarycard";
-import GuestInformationForm from "@/features/reviewbooking/components/GuestInformationForm";
+import GuestInformationForm, { GuestInformationFormRef } from "@/features/reviewbooking/components/GuestInformationForm";
 import { BookingSummaryData } from "@/features/reviewbooking/types/reviewbooking.types";
 import { useBookingStore } from "@/features/booking/store/booking.store";
 import { useSearchStore } from "@/features/hotel/store/search.store";
@@ -24,12 +24,13 @@ const loadRazorpayScript = () => {
   });
 };
 
-type BookingStep = "review" | "guest" | "success";
+type BookingStep = "guest" | "success";
 
 const ReviewBookingPage = () => {
   const router = useRouter();
+  const guestFormRef = useRef<GuestInformationFormRef>(null);
   const [isMounted, setIsMounted] = useState(false);
-  const [step, setStep] = useState<BookingStep>("review");
+  const [step, setStep] = useState<BookingStep>("guest");
   const [isProcessing, setIsProcessing] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
 
@@ -37,50 +38,44 @@ const ReviewBookingPage = () => {
   const { hotelDetails, selectedRoom, preBookPayload, preBookResponse, setBookingData } = useBookingStore();
   const { searchParams } = useSearchStore();
 
-  // Ensure hydration matches and redirect if no booking data exists
+  // Auto-trigger prebook on page load
   useEffect(() => {
     setIsMounted(true);
     if (!hotelDetails || !selectedRoom || !preBookPayload) {
-      router.push("/hotel"); // Redirect to search if accessed directly without prebooking
+      router.push("/hotel");
+      return;
     }
-  }, [hotelDetails, selectedRoom, preBookPayload, router]);
 
-  // STEP 1: PRE-BOOK LOGIC
-  const handlePreBook = async () => {
-    setIsProcessing(true);
-    setBookingError(null);
-    try {
-      const response = await prebookRoom(preBookPayload!);
+    // Execute prebook automatically
+    const autoPreBook = async () => {
+      setIsProcessing(true);
+      setBookingError(null);
+      try {
+        const response = await prebookRoom(preBookPayload);
 
-      // Strict Error Handling checks
-      if (!response || !response.Status || response.Status.Code !== 200) {
-        throw new Error(response?.Status?.Description || "Received an invalid response from the booking server.");
+        if (!response || !response.Status || response.Status.Code !== 200) {
+          throw new Error(response?.Status?.Description || "Received an invalid response from the booking server.");
+        }
+        if (!response.bookingRecordId) {
+          throw new Error("No booking record ID returned. Cannot proceed with payment.");
+        }
+        if (!response.HotelResult || response.HotelResult.length === 0 || !response.HotelResult[0].Rooms || response.HotelResult[0].Rooms.length === 0) {
+          throw new Error("Missing room pricing details in the server response.");
+        }
+
+        setBookingData(hotelDetails, selectedRoom, preBookPayload, response);
+      } catch (err: any) {
+        console.error("PreBooking Failed:", err);
+        setBookingError(err.message || 'Unknown error occurred while locking the room.');
+      } finally {
+        setIsProcessing(false);
       }
-      if (!response.bookingRecordId) {
-        throw new Error("No booking record ID returned. Cannot proceed with payment.");
-      }
-      if (!response.HotelResult || response.HotelResult.length === 0 || !response.HotelResult[0].Rooms || response.HotelResult[0].Rooms.length === 0) {
-        throw new Error("Missing room pricing details in the server response.");
-      }
+    };
 
-      // Prebook is strictly successful, update store and move to step 2
-      setBookingData(
-        hotelDetails!,
-        selectedRoom!,
-        preBookPayload!,
-        response
-      );
-      setStep("guest");
+    autoPreBook();
+  }, [hotelDetails, selectedRoom, preBookPayload, router, setBookingData]);
 
-    } catch (err: any) {
-      console.error("❌ PreBooking Failed:", err);
-      setBookingError(err.message || 'Unknown error occurred while locking the room.');
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  // STEP 2 & 3: PAYMENT AND BOOKING LOGIC
+  // STEP 2: PAYMENT AND BOOKING LOGIC
   const handleGuestSubmit = async (passengers: HotelPassenger[]) => {
     if (!preBookResponse) return;
 
@@ -125,7 +120,7 @@ const ReviewBookingPage = () => {
         order_id: orderId,
         handler: async function (response: any) {
           // THIS callback executes ONLY when payment is successfully verified by Razorpay front-end
-          console.log("✅ Razorpay Payment Success:", response);
+          console.log("Razorpay Payment Success:", response);
 
           try {
             setIsProcessing(true);
@@ -153,7 +148,7 @@ const ReviewBookingPage = () => {
             setStep("success");
 
           } catch (finalErr: any) {
-            console.error("❌ Final Booking verification failed:", finalErr);
+            console.error("Final Booking verification failed:", finalErr);
             setBookingError(finalErr.message || "Payment succeeded but final reservation failed. Our support team will resolve this.");
           } finally {
             setIsProcessing(false);
@@ -182,7 +177,7 @@ const ReviewBookingPage = () => {
       // We don't disable processing yet. It waits until the handler callbacks fire.
 
     } catch (err: any) {
-      console.error("❌ Checkout Flow Failed:", err);
+      console.error("Checkout Flow Failed:", err);
       setBookingError(err.message || "An error occurred preparing the payment flow.");
       setIsProcessing(false);
     }
@@ -229,7 +224,7 @@ const ReviewBookingPage = () => {
       { label: "Taxes & Fees", value: tax },
       { label: "Total", value: total, isTotal: true },
     ],
-    isPrebooking: isProcessing && step === "review",
+    isPrebooking: false,
   };
 
   // STEP 3: SUCCESS VIEW
@@ -276,33 +271,30 @@ const ReviewBookingPage = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {/* LEFT COLUMN: Form Area */}
           <div className="lg:col-span-2 order-2 lg:order-1">
-            {step === "review" ? (
+            {isProcessing ? (
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-12 text-center">
+                <Loader2 className="w-8 h-8 animate-spin mx-auto mb-4 text-gray-600" />
+                <h2 className="text-lg font-semibold text-gray-900 mb-2">Preparing your booking...</h2>
+                <p className="text-gray-500">Please wait while we lock in your room.</p>
+              </div>
+            ) : bookingError ? (
               <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
                 <div className="text-center">
-                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Ready to book?</h2>
-                  <p className="text-gray-500 mb-6">
-                    Review your booking details on the right and click "Book Room" to proceed to guest information.
-                  </p>
+                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Booking Unavailable</h2>
+                  <p className="text-gray-500 mb-6">{bookingError}</p>
                   <Button
-                    onClick={handlePreBook}
+                    onClick={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
                     size="lg"
                     className="w-full max-w-md"
-                    disabled={isProcessing}
                   >
-                    {isProcessing ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
-                        Processing...
-                      </>
-                    ) : (
-                      "Continue to Guest Details"
-                    )}
+                    Return to Hotel
                   </Button>
                 </div>
               </div>
             ) : (
               preBookResponse?.ValidationInfo && (
                 <GuestInformationForm
+                  ref={guestFormRef}
                   validationInfo={preBookResponse.ValidationInfo}
                   adultsCount={searchParams.adults || 2}
                   childrenCount={searchParams.children || 0}
@@ -320,8 +312,8 @@ const ReviewBookingPage = () => {
               onChangeDates={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
               onChangeGuests={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
               onChangeRooms={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
-              onPayNow={step === "review" ? handlePreBook : () => { }}
-              isPrebooking={isProcessing && step === "review"}
+              onPayNow={() => guestFormRef.current?.submit()}
+              isPrebooking={isProcessing}
             />
           </div>
         </div>
