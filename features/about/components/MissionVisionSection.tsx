@@ -1,6 +1,7 @@
 import React from "react";
 import Image from "next/image";
 import { MissionVisionItem, MissionVisionSectionProps } from "../types/missionVision.types";
+import { Target, Eye } from "lucide-react";
 
 // ─── Bullet Icon ──────────────────────────────────────────────────────────────
 
@@ -16,8 +17,8 @@ const MissionVisionRow: React.FC<MissionVisionItem> = ({
   highlights,
   imageUrl,
   imageAlt,
-  // icon,
   imagePosition = "right",
+  icon,
 }) => {
   const isImageLeft = imagePosition === "left";
 
@@ -43,7 +44,8 @@ const MissionVisionRow: React.FC<MissionVisionItem> = ({
 
   const ImageBlock = (
     <div className="relative w-full lg:w-1/2 h-72 lg:h-80">
-      {/* Rounded image */}
+
+      {/* Image */}
       <div className="relative w-full h-full rounded-3xl overflow-hidden">
         <Image
           src={imageUrl}
@@ -54,13 +56,16 @@ const MissionVisionRow: React.FC<MissionVisionItem> = ({
         />
       </div>
 
-      {/* Floating icon badge — top-left if image is right, top-right if image is left */}
-      {/* <div
-        className={`absolute -top-4 w-16 h-16 bg-gray-900 rounded-2xl flex items-center justify-center shadow-lg
-          ${isImageLeft ? "-right-4 lg:right-auto lg:-left-4" : "-left-4"}`}
+      {/* 🔥 White curved container (main shape) */}
+      <div
+        className={`absolute top-0 ${isImageLeft ? "right-0 rounded-bl-[15px]" : "left-0 rounded-br-[15px]"
+          } bg-white p-3`}
       >
-        {icon}
-      </div> */}
+        <div className="w-35 h-20 bg-black text-white rounded-2xl flex items-center justify-center shadow-lg">
+          {icon}
+        </div>
+      </div>
+
     </div>
   );
 

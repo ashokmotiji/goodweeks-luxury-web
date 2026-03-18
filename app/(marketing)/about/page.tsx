@@ -19,9 +19,9 @@ const AboutPage = () => {
   }
 
   return (
-    <div className='max-w-7xl py-5 mx-auto sm:px-6 lg:px-8 mb-12'>
+    <div className='container'>
       <HeroBanner {...heroBannerProps} />
-      <MissionVisionSection items={MISSION_VISION_DATA} className="py-16" />
+      <MissionVisionSection items={MISSION_VISION_DATA}  className="py-16" />
       <StatsSection />
       <WhyChooseSection />
     </div>

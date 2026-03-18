@@ -15,9 +15,9 @@ const FAQPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="min-h-screen bg-white mt-10">
             {/* Header Section */}
-            <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-5">
+            <section className="container">
                 <div className="max-w-2xl">
                     <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
                         Frequently Asked Questions(FAQ’S)

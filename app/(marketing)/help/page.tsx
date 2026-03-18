@@ -84,9 +84,9 @@ const HelpCenterPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-white">
+        <div className="container">
             {/* Header Section */}
-            <section className="container pt-6 sm:pt-8 lg:pt-[30px] pb-8 sm:pb-10">
+            <section className="pt-6 sm:pt-8 lg:pt-[30px] pb-8 sm:pb-10">
                 <div className="max-w-2xl">
                     <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
                         Hi, how can we help?
@@ -135,8 +135,8 @@ const HelpCenterPage = () => {
             </section>
 
             {/* Popular Help Topics Section */}
-            <section className="">
-                <div className="container py-4 sm:py-6 lg:py-6">
+            <section className="container">
+                <div className=" py-4 sm:py-6 lg:py-6">
                     <div className="mb-6 sm:mb-8">
                         <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
                             Popular Help Topics
@@ -190,7 +190,8 @@ const HelpCenterPage = () => {
                         </div>
                     </div>
                 </div>
-            </section>
+            </section> 
+
         </div>
     );
 };

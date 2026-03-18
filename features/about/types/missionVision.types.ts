@@ -1,3 +1,5 @@
+import React from "react";
+
 export interface MissionVisionItem {
   title: string;
   description: string;
@@ -5,6 +7,7 @@ export interface MissionVisionItem {
   imageUrl: string;
   imageAlt?: string;
   imagePosition?: "left" | "right";
+  icon?: React.ReactNode;
 }
 
 export interface MissionVisionSectionProps {
