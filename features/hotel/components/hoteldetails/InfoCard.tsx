@@ -2,7 +2,9 @@
 
 import { useForm, Controller } from "react-hook-form";
 import { useMemo } from "react";
+import { useRouter } from "next/navigation";
 import { HotelDetailItem, HotelRoom } from "@/features/hotel/types/search.types";
+import { useBookingStore } from "@/features/booking/store/booking.store";
 import SingleDatePicker from "@/components/form/SingleDatePicker";
 
 export interface InfoCardProps {
@@ -23,6 +25,8 @@ interface FormValues {
 }
 
 const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
+    const router = useRouter();
+    const { setBookingData } = useBookingStore();
     // Get nightly rate from selected room or default
     const nightlyRate = selectedRoom ? Math.round(selectedRoom.TotalFare - selectedRoom.TotalTax) : 6500;
 
@@ -74,6 +78,28 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     // Calculations
     const taxes = Math.round(Number(selectedRoom?.TotalTax)) || 0;
     const total = nightlyRate + taxes;
+
+    // Handle Book Now - Save to store and navigate
+    const handleBookNow = () => {
+        if (!selectedRoom || !checkInDate || !checkOutDate) return;
+
+        // Construct PreBookRequest payload
+        const preBookPayload = {
+            BookingCode: selectedRoom.BookingCode,
+            hotelCode: String(hotel.HotelCode || hotel.Id),
+            checkInTime: "12:00",
+            checkOutTime: "11:00",
+            checkIn: checkInDate.toISOString().split('T')[0],
+            checkOut: checkOutDate.toISOString().split('T')[0],
+            noOfRooms: rooms,
+        };
+
+        // Save to booking store
+        setBookingData(hotel, selectedRoom, preBookPayload, null);
+
+        // Navigate to review booking page
+        router.push("/reviewbooking");
+    };
 
     const dateRange = checkInDate && checkOutDate
         ? `${formatShortDate(checkInDate)} — ${formatShortDate(checkOutDate)}`
@@ -194,7 +220,11 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
             </div>
 
             {/* Book Now Button */}
-            <button className="w-full bg-gray-900 text-white font-medium py-3 rounded-lg hover:bg-gray-800 transition-colors">
+            <button
+                onClick={handleBookNow}
+                disabled={!selectedRoom || !checkInDate || !checkOutDate}
+                className="w-full bg-gray-900 text-white font-medium py-3 rounded-lg hover:bg-gray-800 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+            >
                 Book Now
             </button>
         </div>

@@ -10,7 +10,7 @@ import { useSearchStore } from "@/features/hotel/store/search.store";
 import { prebookRoom } from "@/features/booking/services/prebook.service";
 import { createPaymentOrder, bookHotelRoom } from "@/features/booking/services/booking.service";
 import { HotelPassenger, TboBookRequest } from "@/features/booking/types/booking.types";
-import { CheckCircle2, AlertCircle } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 // Helper function to dynamically load the Razorpay script
@@ -232,7 +232,7 @@ const ReviewBookingPage = () => {
     isPrebooking: isProcessing && step === "review",
   };
 
-  // ─── STEP 3: SUCCESS VIEW ───
+  // STEP 3: SUCCESS VIEW
   if (step === "success") {
     return (
       <div className="min-h-screen flex items-center justify-center py-12 px-4">
@@ -253,65 +253,79 @@ const ReviewBookingPage = () => {
     );
   }
 
-  // ─── MAIN VIEW ───
+  // MAIN VIEW
   return (
-    <div className="container mx-auto max-w-3xl px-4 py-10">
-      {/* ── Page Title ── */}
-      <div className="text-center mb-10">
-        <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          {step === "review" ? "Review your Booking" : "Guest Details & Payment"}
-        </h1>
-        <p className="text-gray-500">
-          {step === "review"
-            ? "Please review your hotel and date selections below to lock in the room."
-            : "Fill out traveler information to complete your booking securely."}
-        </p>
-      </div>
-
-      {bookingError && (
-        <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 flex items-start gap-3 text-red-700">
-          <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
-          <div>
-            <h4 className="font-semibold text-sm">Booking Error</h4>
-            <p className="text-sm mt-0.5">{bookingError}</p>
-          </div>
+    <div className="min-h-screen bg-gray-50">
+      <div className="container mx-auto max-w-7xl px-4 py-8">
+        {/* Page Title */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Review your Booking</h1>
         </div>
-      )}
 
-      {/* ── Centered Booking Summary (Always visible in Step 1 & 2) ── */}
-      <div className="w-full">
-        {step === "review" ? (
-          <BookingSummaryCard
-            {...dynamicSummaryData}
-            onChangeDates={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
-            onChangeGuests={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
-            onChangeRooms={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
-            onPayNow={handlePreBook}
-          />
-        ) : (
-          <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-6 flex flex-col md:flex-row justify-between items-center gap-4">
+        {bookingError && (
+          <div className="mb-6 p-4 rounded-xl bg-red-50 border border-red-100 flex items-start gap-3 text-red-700">
+            <AlertCircle className="w-5 h-5 flex-shrink-0 mt-0.5" />
             <div>
-              <h3 className="font-bold text-gray-900 text-lg">{hotelDetails.HotelName}</h3>
-              <p className="text-sm text-gray-500">{preBookPayload.checkIn} to {preBookPayload.checkOut}</p>
-            </div>
-            <div className="text-right">
-              <p className="text-xs text-gray-500 uppercase tracking-wide font-semibold">Total Amount</p>
-              <p className="text-2xl font-bold text-gray-900">₹{Math.round(total).toLocaleString()}</p>
+              <h4 className="font-semibold text-sm">Booking Error</h4>
+              <p className="text-sm mt-0.5">{bookingError}</p>
             </div>
           </div>
         )}
-      </div>
 
-      {/* ── STEP 2: GUEST FORM ── */}
-      {step === "guest" && preBookResponse?.ValidationInfo && (
-        <GuestInformationForm
-          validationInfo={preBookResponse.ValidationInfo}
-          adultsCount={searchParams.adults || 2}
-          childrenCount={searchParams.children || 0}
-          onSubmit={handleGuestSubmit}
-          isLoading={isProcessing}
-        />
-      )}
+        {/* Two Column Layout */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+          {/* LEFT COLUMN: Form Area */}
+          <div className="lg:col-span-2 order-2 lg:order-1">
+            {step === "review" ? (
+              <div className="bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
+                <div className="text-center">
+                  <h2 className="text-xl font-semibold text-gray-900 mb-4">Ready to book?</h2>
+                  <p className="text-gray-500 mb-6">
+                    Review your booking details on the right and click "Book Room" to proceed to guest information.
+                  </p>
+                  <Button
+                    onClick={handlePreBook}
+                    size="lg"
+                    className="w-full max-w-md"
+                    disabled={isProcessing}
+                  >
+                    {isProcessing ? (
+                      <>
+                        <Loader2 className="w-4 h-4 animate-spin mr-2" />
+                        Processing...
+                      </>
+                    ) : (
+                      "Continue to Guest Details"
+                    )}
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              preBookResponse?.ValidationInfo && (
+                <GuestInformationForm
+                  validationInfo={preBookResponse.ValidationInfo}
+                  adultsCount={searchParams.adults || 2}
+                  childrenCount={searchParams.children || 0}
+                  onSubmit={handleGuestSubmit}
+                  isLoading={isProcessing}
+                />
+              )
+            )}
+          </div>
+
+          {/* RIGHT COLUMN: Booking Summary */}
+          <div className="lg:col-span-1 order-1 lg:order-2">
+            <BookingSummaryCard
+              {...dynamicSummaryData}
+              onChangeDates={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
+              onChangeGuests={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
+              onChangeRooms={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
+              onPayNow={step === "review" ? handlePreBook : () => { }}
+              isPrebooking={isProcessing && step === "review"}
+            />
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
