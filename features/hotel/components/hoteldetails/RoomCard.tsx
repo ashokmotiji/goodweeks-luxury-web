@@ -7,11 +7,12 @@ import { HotelRoom } from "@/features/hotel/types/search.types";
 
 interface RoomCardProps {
   room: HotelRoom;
+  isSelected?: boolean;
   onSelect?: (room: HotelRoom) => void;
   onShowCancellationPolicy?: (room: HotelRoom) => void;
 }
 
-const RoomCard = ({ room, onSelect, onShowCancellationPolicy }: RoomCardProps) => {
+const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy }: RoomCardProps) => {
   const imageUrl = room.images && room.images.length > 0
     ? room.images[0]
     : "https://images.unsplash.com/photo-1590490360182-c33d57733427?w=400&h=250&fit=crop";
@@ -70,10 +71,10 @@ const RoomCard = ({ room, onSelect, onShowCancellationPolicy }: RoomCardProps) =
       {/* Price & CTA */}
       <div className="flex-shrink-0 text-right">
         <div className="text-lg font-bold text-gray-900">
-          ₹{Math.round(room.TotalFare).toLocaleString()}
+          ₹{Math.round(Number(room.TotalFare - room.TotalTax)).toLocaleString()}
         </div>
         <div className="text-xs text-gray-500 mb-3">
-          +₹ {Math.round(room.TotalTax).toLocaleString()} taxes and charges
+          +₹ {Math.round(Number(room.TotalTax)).toLocaleString()} taxes and charges
         </div>
         <Button
           onClick={() => onSelect?.(room)}

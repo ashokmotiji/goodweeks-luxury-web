@@ -13,6 +13,9 @@ import { BedDouble, AlertCircle, RefreshCw, Search } from "lucide-react";
 interface RoomListProps {
   hotelCode: string;
   hotelDetails: HotelDetailItem;
+  selectedRoom?: HotelRoom | null;
+  onRoomSelect?: (room: HotelRoom) => void;
+  onRoomsLoaded?: (rooms: HotelRoom[]) => void;
   onShowCancellationPolicy?: (room: HotelRoom) => void;
 }
 
@@ -25,7 +28,7 @@ const RoomListSkeleton = () => (
   </div>
 );
 
-const RoomList = ({ hotelCode, hotelDetails, onShowCancellationPolicy }: RoomListProps) => {
+const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRoomsLoaded, onShowCancellationPolicy }: RoomListProps) => {
   const router = useRouter();
   const { searchParams } = useSearchStore();
   const setBookingData = useBookingStore((s) => s.setBookingData);
@@ -69,9 +72,13 @@ const RoomList = ({ hotelCode, hotelDetails, onShowCancellationPolicy }: RoomLis
 
       // The API usually returns the requested hotel at index 0
       if (hotelResults && hotelResults.length > 0 && hotelResults[0].Rooms) {
-        setRooms(hotelResults[0].Rooms);
+        const loadedRooms = hotelResults[0].Rooms;
+        setRooms(loadedRooms);
+        // Notify parent that rooms are loaded
+        onRoomsLoaded?.(loadedRooms);
       } else {
         setRooms([]);
+        onRoomsLoaded?.([]);
       }
     } catch (err: any) {
       console.error("Failed to fetch rooms:", err);
@@ -120,6 +127,11 @@ const RoomList = ({ hotelCode, hotelDetails, onShowCancellationPolicy }: RoomLis
 
     // Redirect to Review Booking page securely
     router.push("/reviewbooking");
+  };
+
+  const handleSelectRoom = (room: HotelRoom) => {
+    // Update selection in parent
+    onRoomSelect?.(room);
   };
 
   if (isLoading) {
@@ -182,7 +194,8 @@ const RoomList = ({ hotelCode, hotelDetails, onShowCancellationPolicy }: RoomLis
           <RoomCard
             key={room.BookingCode || idx}
             room={room}
-            onSelect={handleBookRoom}
+            isSelected={selectedRoom?.BookingCode === room.BookingCode}
+            onSelect={handleSelectRoom}
             onShowCancellationPolicy={onShowCancellationPolicy}
           />
         ))}

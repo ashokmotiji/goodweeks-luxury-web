@@ -41,6 +41,21 @@ const HotelDetailPage = () => {
     const [selectedRoomName, setSelectedRoomName] = useState('');
     const [selectedCancelPolicies, setSelectedCancelPolicies] = useState<CancelPolicy[]>([]);
 
+    // Selected Room State for InfoCard pricing
+    const [selectedRoom, setSelectedRoom] = useState<HotelRoom | null>(null);
+
+    // Handle room selection
+    const handleRoomSelect = (room: HotelRoom) => {
+        setSelectedRoom(room);
+    };
+
+    // Handle rooms loaded - set first room as default selected
+    const handleRoomsLoaded = (rooms: HotelRoom[]) => {
+        if (rooms.length > 0 && !selectedRoom) {
+            setSelectedRoom(rooms[0]);
+        }
+    };
+
     // Sync URL search params back to the global store so that RoomList correctly fetches updated dates/guests
     const setStoreSearchParams = useSearchStore((s) => s.setSearchParams);
     useEffect(() => {
@@ -242,6 +257,9 @@ const HotelDetailPage = () => {
                         <RoomList
                             hotelCode={hotelId}
                             hotelDetails={hotel}
+                            selectedRoom={selectedRoom}
+                            onRoomSelect={handleRoomSelect}
+                            onRoomsLoaded={handleRoomsLoaded}
                             onShowCancellationPolicy={handleShowCancellationPolicy}
                         />
                     )}
@@ -257,7 +275,7 @@ const HotelDetailPage = () => {
 
                 {/* Right Column */}
                 <div className="w-full lg:w-80 xl:w-96 flex-shrink-0">
-                    <InfoCard hotel={hotel} searchParams={searchParams} />
+                    <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} />
                 </div>
             </div>
         </main>

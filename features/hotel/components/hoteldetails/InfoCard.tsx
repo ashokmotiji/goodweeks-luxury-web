@@ -1,6 +1,9 @@
 "use client";
 
-import { HotelDetailItem } from "@/features/hotel/types/search.types";
+import { useForm, Controller } from "react-hook-form";
+import { useMemo } from "react";
+import { HotelDetailItem, HotelRoom } from "@/features/hotel/types/search.types";
+import SingleDatePicker from "@/components/form/SingleDatePicker";
 
 export interface InfoCardProps {
     hotel: HotelDetailItem;
@@ -11,31 +14,54 @@ export interface InfoCardProps {
         children: number;
         rooms: number;
     } | null;
-    nightlyRate?: number;
+    selectedRoom?: HotelRoom | null;
 }
 
-const InfoCard = ({ hotel, searchParams, nightlyRate = 6500 }: InfoCardProps) => {
+interface FormValues {
+    checkIn: Date | undefined;
+    checkOut: Date | undefined;
+}
+
+const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
+    // Get nightly rate from selected room or default
+    const nightlyRate = selectedRoom ? Math.round(selectedRoom.TotalFare - selectedRoom.TotalTax) : 6500;
+
+    // Parse initial dates from searchParams
+    const initialDates = useMemo(() => {
+        const checkIn = searchParams?.checkIn ? new Date(searchParams.checkIn) : undefined;
+        const checkOut = searchParams?.checkOut ? new Date(searchParams.checkOut) : undefined;
+        return { checkIn, checkOut };
+    }, [searchParams]);
+
+    const {
+        control,
+        watch,
+        formState: { errors },
+    } = useForm<FormValues>({
+        defaultValues: {
+            checkIn: initialDates.checkIn,
+            checkOut: initialDates.checkOut,
+        },
+        mode: "onChange",
+    });
+
+    // Watch values for dynamic calculations
+    const checkInDate = watch("checkIn");
+    const checkOutDate = watch("checkOut");
+
     // Calculate nights between check-in and check-out
     const calculateNights = () => {
-        if (!searchParams?.checkIn || !searchParams?.checkOut) return 4;
-        const checkIn = new Date(searchParams.checkIn);
-        const checkOut = new Date(searchParams.checkOut);
-        const diffTime = checkOut.getTime() - checkIn.getTime();
+        if (!checkInDate || !checkOutDate) return 4;
+        const diffTime = checkOutDate.getTime() - checkInDate.getTime();
         const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
         return diffDays > 0 ? diffDays : 4;
     };
 
-    // Format date for display (Mar 1, 2026)
-    const formatDate = (dateStr: string) => {
-        if (!dateStr) return '';
-        const date = new Date(dateStr);
-        return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
-    };
+
 
     // Format short date (Mar 1)
-    const formatShortDate = (dateStr: string) => {
-        if (!dateStr) return '';
-        const date = new Date(dateStr);
+    const formatShortDate = (date: Date | undefined) => {
+        if (!date) return '';
         return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
     };
 
@@ -46,16 +72,16 @@ const InfoCard = ({ hotel, searchParams, nightlyRate = 6500 }: InfoCardProps) =>
     const totalGuests = adults + children;
 
     // Calculations
-    const subtotal = nightlyRate * nights * rooms;
-    const serviceFee = Math.round(subtotal * 0.01); // ~1%
-    const taxes = Math.round(subtotal * 0.01); // ~1%
-    const total = subtotal + serviceFee + taxes;
+    const taxes = Math.round(Number(selectedRoom?.TotalTax)) || 0;
+    const total = nightlyRate + taxes;
 
-    const checkInDate = searchParams?.checkIn ? formatDate(searchParams.checkIn) : 'Mar 1, 2026';
-    const checkOutDate = searchParams?.checkOut ? formatDate(searchParams.checkOut) : 'Mar 5, 2026';
-    const dateRange = searchParams?.checkIn && searchParams?.checkOut
-        ? `${formatShortDate(searchParams.checkIn)} — ${formatShortDate(searchParams.checkOut)}`
+    const dateRange = checkInDate && checkOutDate
+        ? `${formatShortDate(checkInDate)} — ${formatShortDate(checkOutDate)}`
         : 'Mar 1 — Mar 5, 2026';
+
+    // Get tomorrow's date for check-in min date (can't select past dates)
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
     return (
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 sticky top-6">
@@ -70,35 +96,61 @@ const InfoCard = ({ hotel, searchParams, nightlyRate = 6500 }: InfoCardProps) =>
                 {nights} nights · {dateRange}
             </div>
 
-            {/* Input Fields */}
-            <div className="space-y-2 mb-4">
+            {/* Date Picker Fields */}
+            <div className="space-y-3 mb-4">
                 {/* Check-in */}
-                <div className="border border-gray-200 rounded-lg p-3">
-                    <label className="block text-xs text-gray-500 mb-1">Check-in</label>
-                    <div className="flex items-center gap-2">
-                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" strokeWidth="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" strokeWidth="2" />
-                            <line x1="8" y1="2" x2="8" y2="6" strokeWidth="2" />
-                            <line x1="3" y1="10" x2="21" y2="10" strokeWidth="2" />
-                        </svg>
-                        <span className="text-sm text-gray-900">{checkInDate}</span>
-                    </div>
-                </div>
+                <Controller
+                    name="checkIn"
+                    control={control}
+                    rules={{
+                        required: "Check-in date is required",
+                    }}
+                    render={({ field }) => (
+                        <div>
+                            <label className="block text-xs text-gray-500 mb-1.5">Check-in</label>
+                            <SingleDatePicker
+                                value={field.value}
+                                onChange={field.onChange}
+                                placeholder="Select check-in date"
+                                disabled={{ before: today }}
+                            />
+                            {errors.checkIn && (
+                                <p className="text-xs text-red-500 mt-1">{errors.checkIn.message}</p>
+                            )}
+                        </div>
+                    )}
+                />
 
                 {/* Check-out */}
-                <div className="border border-gray-200 rounded-lg p-3">
-                    <label className="block text-xs text-gray-500 mb-1">Check-out</label>
-                    <div className="flex items-center gap-2">
-                        <svg className="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2" strokeWidth="2" />
-                            <line x1="16" y1="2" x2="16" y2="6" strokeWidth="2" />
-                            <line x1="8" y1="2" x2="8" y2="6" strokeWidth="2" />
-                            <line x1="3" y1="10" x2="21" y2="10" strokeWidth="2" />
-                        </svg>
-                        <span className="text-sm text-gray-900">{checkOutDate}</span>
-                    </div>
-                </div>
+                <Controller
+                    name="checkOut"
+                    control={control}
+                    rules={{
+                        required: "Check-out date is required",
+                        validate: (value) => {
+                            if (!value || !checkInDate) return true;
+                            return value > checkInDate || "Check-out must be after check-in";
+                        },
+                    }}
+                    render={({ field }) => (
+                        <div>
+                            <label className="block text-xs text-gray-500 mb-1.5">Check-out</label>
+                            <SingleDatePicker
+                                value={field.value}
+                                onChange={field.onChange}
+                                placeholder="Select check-out date"
+                                disabled={{
+                                    before: checkInDate
+                                        ? new Date(checkInDate.getTime() + 24 * 60 * 60 * 1000)
+                                        : today,
+                                }}
+                            />
+                            {errors.checkOut && (
+                                <p className="text-xs text-red-500 mt-1">{errors.checkOut.message}</p>
+                            )}
+                        </div>
+                    )}
+                />
 
                 {/* Guests */}
                 <div className="border border-gray-200 rounded-lg p-3">
@@ -127,11 +179,7 @@ const InfoCard = ({ hotel, searchParams, nightlyRate = 6500 }: InfoCardProps) =>
             <div className="space-y-2 text-sm mb-4">
                 <div className="flex justify-between text-gray-600">
                     <span>₹{nightlyRate.toLocaleString()} × {nights} nights</span>
-                    <span>₹{subtotal.toLocaleString()}</span>
-                </div>
-                <div className="flex justify-between text-gray-600">
-                    <span>Service fee</span>
-                    <span>₹{serviceFee.toLocaleString()}</span>
+                    <span>₹{nightlyRate.toLocaleString()}</span>
                 </div>
                 <div className="flex justify-between text-gray-600">
                     <span>Taxes</span>
