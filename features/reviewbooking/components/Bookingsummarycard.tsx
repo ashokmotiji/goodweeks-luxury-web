@@ -125,7 +125,7 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
           </div>
         </div>
 
-        {/* ── Book Room Button ── */}
+        {/* ── Pay Now Button ── */}
         <Button
           size="lg"
           onClick={onPayNow}
@@ -133,7 +133,7 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
           disabled={isPrebooking}
         >
           {isPrebooking && <Loader2 className="w-4 h-4 animate-spin" />}
-          {isPrebooking ? "Booking Room..." : "Book Room"}
+          {isPrebooking ? "Processing..." : "Pay Now"}
         </Button>
       </div>
     </div>
