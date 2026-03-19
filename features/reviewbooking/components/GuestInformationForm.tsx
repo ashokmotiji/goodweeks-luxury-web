@@ -1,6 +1,6 @@
 "use client";
 
-import { forwardRef, useImperativeHandle } from "react";
+import { forwardRef, useImperativeHandle, useMemo } from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -18,12 +18,46 @@ interface GuestInformationFormProps {
   validationInfo: PreBookValidationInfo;
   adultsCount: number;
   childrenCount: number;
+  roomsCount?: number;
   onSubmit: (passengers: HotelPassenger[]) => void;
   isLoading: boolean;
 }
 
 const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformationFormProps>(
-  ({ validationInfo, adultsCount, childrenCount, onSubmit, isLoading }, ref) => {
+  ({ validationInfo, adultsCount, childrenCount, roomsCount = 1, onSubmit, isLoading }, ref) => {
+    // Calculate guests per room
+    const adultsPerRoom = Math.ceil(adultsCount / roomsCount);
+    const childrenPerRoom = Math.ceil(childrenCount / roomsCount);
+
+    // Build room data structure
+    const roomsData = useMemo(() => {
+      return Array.from({ length: roomsCount }).map((_, roomIndex) => {
+        // Calculate how many adults and children for this room
+        const remainingAdults = adultsCount - (roomIndex * adultsPerRoom);
+        const remainingChildren = childrenCount - (roomIndex * childrenPerRoom);
+
+        const roomAdults = Math.min(adultsPerRoom, Math.max(0, remainingAdults));
+        const roomChildren = Math.min(childrenPerRoom, Math.max(0, remainingChildren));
+
+        return {
+          roomNumber: roomIndex + 1,
+          leadPassenger: { type: 'adult' as const, index: roomIndex },
+          additionalGuests: [
+            // Remaining adults (after lead)
+            ...Array.from({ length: Math.max(0, roomAdults - 1) }).map((_, i) => ({
+              type: 'adult' as const,
+              index: roomsCount + (roomIndex * (adultsPerRoom - 1)) + i
+            })),
+            // All children
+            ...Array.from({ length: roomChildren }).map((_, i) => ({
+              type: 'child' as const,
+              index: adultsCount + (roomIndex * childrenPerRoom) + i
+            })),
+          ],
+        };
+      });
+    }, [roomsCount, adultsCount, childrenCount, adultsPerRoom, childrenPerRoom]);
+
     const totalGuests = adultsCount + childrenCount;
 
     // Build the dynamic schema
@@ -128,35 +162,36 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
         <div className="w-full h-px bg-black/10" />
 
         <form onSubmit={handleSubmit(submitHandler)} className="p-5">
-          <div className="flex flex-col justify-start items-start gap-6">
-            {fields.map((field, index) => {
-              const isLeadPassenger = index === 0;
-              const roomNumber = Math.floor(index / (adultsCount + childrenCount)) + 1;
-              const guestInRoom = index % (adultsCount + childrenCount);
+          <div className="flex flex-col justify-start items-start gap-8">
+            {roomsData.map((room) => {
+              const leadIndex = room.leadPassenger.index;
 
               return (
-                <div key={field.id} className="w-full flex flex-col justify-start items-start gap-6">
-                  {/* Room Header - Show for first guest in each room */}
-                  {guestInRoom === 0 && (
-                    <div className="self-stretch flex flex-col justify-start items-start gap-3.5">
-                      <div className="self-stretch justify-start text-black text-lg font-semibold font-['Inter']">
-                        For Room {roomNumber}
-                      </div>
-                    </div>
-                  )}
-
+                <div key={room.roomNumber} className="w-full flex flex-col justify-start items-start gap-6">
+                  {/* Room Header */}
                   <div className="self-stretch flex flex-col justify-start items-start gap-3.5">
-                    {/* First Name & Middle Name Row */}
+                    <div className="self-stretch justify-start text-black text-lg font-semibold font-['Inter']">
+                      For Room {room.roomNumber}
+                    </div>
+                  </div>
+
+                  {/* Lead Passenger Section */}
+                  <div className="w-full flex flex-col justify-start items-start gap-3.5">
+                    <div className="self-stretch justify-start text-black text-base font-semibold font-['Inter']">
+                      Lead Passenger
+                    </div>
+
+                    {/* First Name & Middle Name */}
                     <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
                       <div className="w-full md:w-auto flex-1">
                         <InputField
                           label="First Name"
                           labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
                           placeholder="Enter your First Name"
-                          error={errors.passengers?.[index]?.FirstName?.message}
+                          error={errors.passengers?.[leadIndex]?.FirstName?.message}
                           errorClassName="text-red-600 text-xs"
                           required
-                          {...register(`passengers.${index}.FirstName`)}
+                          {...register(`passengers.${leadIndex}.FirstName`)}
                         />
                       </div>
                       <div className="w-full md:w-auto flex-1">
@@ -164,22 +199,22 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                           label="Middle Name"
                           labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
                           placeholder="Enter your Middle Name"
-                          {...register(`passengers.${index}.MiddleName`)}
+                          {...register(`passengers.${leadIndex}.MiddleName`)}
                         />
                       </div>
                     </div>
 
-                    {/* Last Name & Passenger Type Row */}
+                    {/* Last Name & Passenger Type */}
                     <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
                       <div className="w-full md:w-auto flex-1">
                         <InputField
                           label="Last Name"
                           labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
                           placeholder="Enter your Last Name"
-                          error={errors.passengers?.[index]?.LastName?.message}
+                          error={errors.passengers?.[leadIndex]?.LastName?.message}
                           errorClassName="text-red-600 text-xs"
                           required
-                          {...register(`passengers.${index}.LastName`)}
+                          {...register(`passengers.${leadIndex}.LastName`)}
                         />
                       </div>
                       <div className="w-full md:w-auto flex-1">
@@ -187,7 +222,7 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                           <RequiredLabel text="Passenger type" />
                         </label>
                         <Controller
-                          name={`passengers.${index}.Title`}
+                          name={`passengers.${leadIndex}.Title`}
                           control={control}
                           render={({ field }) => (
                             <select
@@ -202,13 +237,13 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                             </select>
                           )}
                         />
-                        {errors.passengers?.[index]?.Title && (
-                          <p className="text-red-600 text-xs mt-1">{errors.passengers[index]?.Title?.message}</p>
+                        {errors.passengers?.[leadIndex]?.Title && (
+                          <p className="text-red-600 text-xs mt-1">{errors.passengers[leadIndex]?.Title?.message}</p>
                         )}
                       </div>
                     </div>
 
-                    {/* Age & Lead Passenger Row */}
+                    {/* Age & Lead Passenger Checkbox */}
                     <div className="self-stretch flex flex-col md:flex-row justify-start items-center gap-4 md:gap-16">
                       <div className="w-full md:w-auto flex-1">
                         <InputField
@@ -216,16 +251,16 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                           labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
                           type="number"
                           placeholder="Enter your Age"
-                          error={errors.passengers?.[index]?.Age?.message}
+                          error={errors.passengers?.[leadIndex]?.Age?.message}
                           errorClassName="text-red-600 text-xs"
                           required
-                          {...register(`passengers.${index}.Age`)}
+                          {...register(`passengers.${leadIndex}.Age`)}
                         />
                       </div>
-                      <div className="flex justify-center items-center gap-3.5 mt-6">
+                      <div className="flex  items-center gap-3.5 mt-6 w-full md:w-auto flex-1">
                         <input
                           type="checkbox"
-                          checked={isLeadPassenger}
+                          checked={true}
                           readOnly
                           className="w-5 h-5 border border-gray-400 rounded cursor-pointer"
                         />
@@ -233,7 +268,7 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                       </div>
                     </div>
 
-                    {/* Email & Phone Row */}
+                    {/* Email & Phone */}
                     <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
                       <div className="w-full md:w-auto flex-1">
                         <InputField
@@ -241,10 +276,10 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                           labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
                           type="email"
                           placeholder="Enter your Email Address"
-                          error={errors.passengers?.[index]?.Email?.message}
+                          error={errors.passengers?.[leadIndex]?.Email?.message}
                           errorClassName="text-red-600 text-xs"
                           required
-                          {...register(`passengers.${index}.Email`)}
+                          {...register(`passengers.${leadIndex}.Email`)}
                         />
                       </div>
                       <div className="w-full md:w-auto flex-1">
@@ -252,14 +287,14 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                           <RequiredLabel text="Phone Number" />
                         </label>
                         <Controller
-                          name={`passengers.${index}.Phoneno`}
+                          name={`passengers.${leadIndex}.Phoneno`}
                           control={control}
                           render={({ field }) => (
                             <PhoneNumberField
                               label=""
                               value={field.value}
                               onChange={field.onChange}
-                              error={errors.passengers?.[index]?.Phoneno?.message}
+                              error={errors.passengers?.[leadIndex]?.Phoneno?.message}
                               country="in"
                             />
                           )}
@@ -267,7 +302,7 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                       </div>
                     </div>
 
-                    {/* PAN & Passport Row */}
+                    {/* PAN & Passport */}
                     {(validationInfo.PanMandatory || validationInfo.PassportMandatory) && (
                       <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
                         {validationInfo.PanMandatory && (
@@ -276,10 +311,10 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                               label="Pan Card"
                               labelClassName="mb-2"
                               placeholder="Enter your Pan Card"
-                              error={errors.passengers?.[index]?.PAN?.message}
+                              error={errors.passengers?.[leadIndex]?.PAN?.message}
                               errorClassName="text-red-600 text-xs"
                               required
-                              {...register(`passengers.${index}.PAN`)}
+                              {...register(`passengers.${leadIndex}.PAN`)}
                             />
                           </div>
                         )}
@@ -289,17 +324,17 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                               label="Passport Number"
                               labelClassName="mb-2"
                               placeholder="Enter your Passport Number"
-                              error={errors.passengers?.[index]?.PassportNo?.message}
+                              error={errors.passengers?.[leadIndex]?.PassportNo?.message}
                               errorClassName="text-red-600 text-xs"
                               required
-                              {...register(`passengers.${index}.PassportNo`)}
+                              {...register(`passengers.${leadIndex}.PassportNo`)}
                             />
                           </div>
                         )}
                       </div>
                     )}
 
-                    {/* Passport Dates Row */}
+                    {/* Passport Dates */}
                     {validationInfo.PassportMandatory && (
                       <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
                         <div className="w-full md:w-auto flex-1">
@@ -308,10 +343,10 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                             labelClassName="mb-2"
                             type="date"
                             placeholder="Select issue date"
-                            error={errors.passengers?.[index]?.PassportIssueDate?.message}
+                            error={errors.passengers?.[leadIndex]?.PassportIssueDate?.message}
                             errorClassName="text-red-600 text-xs"
                             required
-                            {...register(`passengers.${index}.PassportIssueDate`)}
+                            {...register(`passengers.${leadIndex}.PassportIssueDate`)}
                           />
                         </div>
                         <div className="w-full md:w-auto flex-1">
@@ -320,47 +355,58 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                             labelClassName="mb-2"
                             type="date"
                             placeholder="Select expiry date"
-                            error={errors.passengers?.[index]?.PassportExpiryDate?.message}
+                            error={errors.passengers?.[leadIndex]?.PassportExpiryDate?.message}
                             errorClassName="text-red-600 text-xs"
                             required
-                            {...register(`passengers.${index}.PassportExpiryDate`)}
+                            {...register(`passengers.${leadIndex}.PassportExpiryDate`)}
                           />
                         </div>
                       </div>
                     )}
-
-                    {/* Additional Guest Details - For non-lead passengers */}
-                    {!isLeadPassenger && (
-                      <div className="self-stretch flex flex-col justify-start items-start gap-3.5 mt-6 pt-6 border-t border-gray-200">
-                        <div className="self-stretch justify-start text-black text-lg font-semibold font-['Inter']">Additional Guest Details</div>
-                        <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
-                          <div className="w-full md:w-auto flex-1">
-                            <InputField
-                              label="Full Name"
-                              labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
-                              placeholder="Enter your Full Name"
-                              error={errors.passengers?.[index]?.FirstName?.message}
-                              errorClassName="text-red-600 text-xs"
-                              required
-                              {...register(`passengers.${index}.FirstName`)}
-                            />
-                          </div>
-                          <div className="w-full md:w-auto flex-1">
-                            <InputField
-                              label="Age"
-                              labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
-                              type="number"
-                              placeholder="Enter your Age"
-                              error={errors.passengers?.[index]?.Age?.message}
-                              errorClassName="text-red-600 text-xs"
-                              required
-                              {...register(`passengers.${index}.Age`)}
-                            />
-                          </div>
-                        </div>
-                      </div>
-                    )}
                   </div>
+
+                  {/* Additional Guests Section */}
+                  {room.additionalGuests.length > 0 && (
+                    <div className="w-full flex flex-col justify-start items-start gap-3.5 mt-4 pt-6 border-t border-gray-200">
+                      <div className="self-stretch justify-start text-black text-lg font-semibold font-['Inter']">
+                        Additional Guest Details
+                      </div>
+
+                      {room.additionalGuests.map((guest, guestIdx) => {
+                        const guestIndex = guest.index;
+
+                        return (
+                          <div key={guestIdx} className="w-full flex flex-col justify-start items-start gap-3.5">
+                            <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
+                              <div className="w-full md:w-auto flex-1">
+                                <InputField
+                                  label="Full Name"
+                                  labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                  placeholder="Enter Full Name"
+                                  error={errors.passengers?.[guestIndex]?.FirstName?.message}
+                                  errorClassName="text-red-600 text-xs"
+                                  required
+                                  {...register(`passengers.${guestIndex}.FirstName`)}
+                                />
+                              </div>
+                              <div className="w-full md:w-auto flex-1">
+                                <InputField
+                                  label="Age"
+                                  labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                  type="number"
+                                  placeholder="Enter Age"
+                                  error={errors.passengers?.[guestIndex]?.Age?.message}
+                                  errorClassName="text-red-600 text-xs"
+                                  required
+                                  {...register(`passengers.${guestIndex}.Age`)}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
                 </div>
               );
             })}

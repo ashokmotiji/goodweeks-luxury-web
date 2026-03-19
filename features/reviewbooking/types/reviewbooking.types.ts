@@ -57,9 +57,6 @@ export interface BookingSummaryData {
   rooms: number;
   currency: string;
   priceBreakdown: PriceBreakdownItem[];
-  onChangeDates?: () => void;
-  onChangeGuests?: () => void;
-  onChangeRooms?: () => void;
   onPayNow?: () => void;
   isPrebooking?: boolean;
 }
