@@ -18,8 +18,8 @@ const AttractionsList = ({ attractions }: AttractionsListProps) => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {visible.map(([key, value]) => (
                     <div key={key} className="flex items-center gap-2 text-sm text-gray-700 py-1">
-                        <MapPin className="w-3.5 h-3.5 text-gray-400 flex-shrink-0" />
-                        <span>{value}</span>
+                        <MapPin className="w-4 h-4 text-gray-400 flex-shrink-0" />
+                        <span className="text-base text-[#4A5565]">{value}</span>
                     </div>
                 ))}
             </div>
