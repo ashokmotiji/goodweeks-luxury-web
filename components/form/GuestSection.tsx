@@ -4,11 +4,15 @@ import { useState, useRef, useEffect } from "react";
 import { ArrowDownUp, Minus, Plus, Users } from "lucide-react";
 import Button from "@/components/ui/Button";
 
-export interface GuestCounts {
+export interface Room {
+  id: string;
   adults: number;
   children: number;
-  infants: number;
   childrenAges: number[];
+}
+
+export interface GuestCounts {
+  rooms: Room[];
 }
 
 export interface GuestSelectorProps {
@@ -20,30 +24,42 @@ export interface GuestSelectorProps {
   className?: string;
 }
 
-const DEFAULT_GUESTS: GuestCounts = { adults: 2, children: 0, infants: 0, childrenAges: [] };
+const DEFAULT_GUESTS: GuestCounts = { 
+  rooms: [
+    { id: '1', adults: 1, children: 0, childrenAges: [] }
+  ] 
+};
 
 const GuestSelector = ({
   value,
   onChange,
   minAdults = 1,
   maxGuests = 16,
-  label = "Guests",
+  label = "Rooms & Guests",
   className = "",
 }: GuestSelectorProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [guests, setGuests] = useState<GuestCounts>(value ?? DEFAULT_GUESTS);
+  const [activeRoomId, setActiveRoomId] = useState<string>(guests.rooms[0]?.id || '1');
   const popupRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   // Sync external value
   useEffect(() => {
     if (value) {
-      // Ensure childrenAges length matches children count
-      const syncAges = [...(value.childrenAges || [])];
-      while (syncAges.length < value.children) syncAges.push(5);
-      if (syncAges.length > value.children) syncAges.length = value.children;
+      // Ensure each room has valid childrenAges
+      const syncedRooms = value.rooms.map(room => {
+        const syncAges = [...(room.childrenAges || [])];
+        while (syncAges.length < room.children) syncAges.push(5);
+        if (syncAges.length > room.children) syncAges.length = room.children;
+        
+        return {
+          ...room,
+          childrenAges: syncAges
+        };
+      });
       
-      setGuests({ ...value, childrenAges: syncAges });
+      setGuests({ rooms: syncedRooms });
     }
   }, [value]);
 
@@ -62,65 +78,93 @@ const GuestSelector = ({
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  const totalGuests = guests.adults + guests.children;
+  const totalGuests = guests.rooms.reduce((total, room) => 
+    total + (room.adults || 0) + (room.children || 0), 0
+  );
 
   const getSummary = () => {
+    const totalRooms = guests.rooms.length;
+    const totalAdults = guests.rooms.reduce((sum, room) => sum + (room.adults || 0), 0);
+    const totalChildren = guests.rooms.reduce((sum, room) => sum + (room.children || 0), 0);
+    
     const parts: string[] = [];
-    const total = guests.adults + guests.children;
-    if (total > 0) parts.push(`${total} guest${total !== 1 ? "s" : ""}`);
-    if (guests.infants > 0)
-      parts.push(`${guests.infants} infant${guests.infants !== 1 ? "s" : ""}`);
+    const totalGuests = totalAdults + totalChildren;
+    if (totalGuests > 0) parts.push(`${totalGuests} guest${totalGuests !== 1 ? "s" : ""}`);
+    if (totalRooms > 1) parts.push(`${totalRooms} rooms`);
+    
     return parts.length ? parts.join(", ") : "Add guests";
   };
 
-  const update = (key: keyof GuestCounts, delta: number) => {
-    if (key === "childrenAges") return;
-
+  const addRoom = () => {
     setGuests((prev) => {
-      const next = { ...prev };
-      const newVal = prev[key] as number + delta;
-
-      if (key === "adults" && newVal < minAdults) return prev;
-      if (key !== "adults" && newVal < 0) return prev;
-      if (key !== "infants" && totalGuests + delta > maxGuests) return prev;
-
-      next[key] = newVal as any;
-
-      // Manage children ages array
-      if (key === "children") {
-        if (delta > 0) {
-          next.childrenAges = [...prev.childrenAges, 5]; // Default age 5
-        } else {
-          next.childrenAges = prev.childrenAges.slice(0, -1);
-        }
-      }
-
-      // Use setTimeout to avoid setState during render
-      setTimeout(() => onChange?.(next), 0);
-      return next;
+      const newRoom: Room = {
+        id: Date.now().toString(),
+        adults: 1,
+        children: 0,
+        childrenAges: []
+      };
+      const updated = {
+        rooms: [...prev.rooms, newRoom]
+      };
+      setTimeout(() => onChange?.(updated), 0);
+      return updated;
     });
   };
 
-  const updateChildAge = (index: number, age: number) => {
+  const removeRoom = (roomId: string) => {
+    if (guests.rooms.length <= 1) return; // Keep at least 1 room
+    
     setGuests((prev) => {
-      const nextAges = [...prev.childrenAges];
-      nextAges[index] = age;
-      const next = { ...prev, childrenAges: nextAges };
-      setTimeout(() => onChange?.(next), 0);
-      return next;
+      const updated = {
+        rooms: prev.rooms.filter(room => room.id !== roomId)
+      };
+      setTimeout(() => onChange?.(updated), 0);
+      return updated;
     });
   };
 
-  const rows: {
-    key: keyof Omit<GuestCounts, "childrenAges">;
-    label: string;
-    sublabel: string;
-    min: number;
-  }[] = [
-      { key: "adults", label: "Adults", sublabel: "Ages 13 or above", min: minAdults },
-      { key: "children", label: "Children", sublabel: "Ages 2–12", min: 0 },
-      { key: "infants", label: "Infants", sublabel: "Under 2", min: 0 },
-    ];
+  const updateRoom = (roomId: string, field: keyof Omit<Room, 'id'>, value: number | number[]) => {
+    setGuests((prev) => {
+      const updated = {
+        rooms: prev.rooms.map(room => {
+          if (room.id === roomId) {
+            const updatedRoom = { ...room, [field]: value };
+            
+            // Ensure childrenAges matches children count
+            if (field === 'children') {
+              const newChildren = value as number;
+              const currentAges = [...updatedRoom.childrenAges];
+              while (currentAges.length < newChildren) currentAges.push(5);
+              if (currentAges.length > newChildren) currentAges.length = newChildren;
+              updatedRoom.childrenAges = currentAges;
+            }
+            
+            return updatedRoom;
+          }
+          return room;
+        })
+      };
+      setTimeout(() => onChange?.(updated), 0);
+      return updated;
+    });
+  };
+
+  const updateChildAge = (roomId: string, childIndex: number, age: number) => {
+    setGuests((prev) => {
+      const updated = {
+        rooms: prev.rooms.map(room => {
+          if (room.id === roomId) {
+            const newAges = [...room.childrenAges];
+            newAges[childIndex] = age;
+            return { ...room, childrenAges: newAges };
+          }
+          return room;
+        })
+      };
+      setTimeout(() => onChange?.(updated), 0);
+      return updated;
+    });
+  };
 
   return (
     <div className={`relative w-full ${className}`}>
@@ -149,7 +193,7 @@ const GuestSelector = ({
           ref={popupRef}
           role="dialog"
           aria-label="Select guests"
-          className="absolute z-[100] top-full mt-2 left-0 w-full bg-white border border-gray-100 rounded-2xl shadow-xl p-5 animate-in overflow-y-auto max-h-[400px]"
+          className="absolute z-[100] top-full mt-2 left-0 w-full bg-white border border-gray-100 rounded-2xl shadow-xl p-5 animate-in overflow-y-auto max-h-[500px]"
           style={{
             animation: "slideDown 0.18s ease-out forwards",
           }}
@@ -159,66 +203,113 @@ const GuestSelector = ({
               from { opacity: 0; transform: translateY(-6px); }
               to   { opacity: 1; transform: translateY(0); }
             }
+            .scrollbar-hide {
+              -ms-overflow-style: none;
+              scrollbar-width: none;
+            }
+            .scrollbar-hide::-webkit-scrollbar {
+              display: none;
+            }
           `}</style>
 
-          <div className="space-y-5">
-            {rows.map((row, i) => (
-              <div key={row.key}>
-                {i > 0 && <div className="border-t border-gray-100 mb-5" />}
-                <div className="flex items-center justify-between">
-                  {/* Labels */}
-                  <div>
-                    <p className="text-sm font-semibold text-gray-800">{row.label}</p>
-                    <p className="text-xs text-gray-400 mt-0.5">{row.sublabel}</p>
-                  </div>
-
-                  {/* Counter */}
-                  <div className="flex items-center gap-3">
-                    <button
-                      onClick={() => update(row.key, -1)}
-                      disabled={guests[row.key] <= row.min}
-                      className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:border-gray-400 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
-                      aria-label={`Decrease ${row.label}`}
-                    >
-                      <Minus size={16} />
-                    </button>
-
-                    <span className="w-5 text-center text-sm font-semibold text-gray-800 tabular-nums">
-                      {guests[row.key]}
-                    </span>
-
-                    <button
-                      onClick={() => update(row.key, 1)}
-                      disabled={row.key !== "infants" && totalGuests >= maxGuests}
-                      className="w-8 h-8 rounded-full border border-gray-200 flex items-center justify-center text-gray-500 hover:border-gray-400 hover:text-gray-700 disabled:opacity-30 disabled:cursor-not-allowed transition-all duration-150"
-                      aria-label={`Increase ${row.label}`}
-                    >
-                      <Plus size={16} />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Children Ages Selection */}
-                {row.key === "children" && guests.children > 0 && (
-                  <div className="mt-4 grid grid-cols-2 gap-3">
-                    {guests.childrenAges.map((age, childIdx) => (
-                      <div key={childIdx} className="flex flex-col gap-1">
-                        <label className="text-[10px] text-gray-400 uppercase font-bold">Child {childIdx + 1} Age</label>
-                        <select
-                          value={age}
-                          onChange={(e) => updateChildAge(childIdx, parseInt(e.target.value))}
-                          className="text-xs border border-gray-200 rounded-lg p-1.5 focus:border-black outline-none"
-                        >
-                          {Array.from({ length: 11 }, (_, i) => i + 2).map((a) => (
-                            <option key={a} value={a}>{a} years</option>
-                          ))}
-                        </select>
-                      </div>
-                    ))}
-                  </div>
+          {/* Room Tabs */}
+          <div className="flex gap-2 overflow-x-auto scrollbar-hide pb-2 mb-6">
+            {guests.rooms.map((room, roomIndex) => (
+              <button
+                key={room.id}
+                onClick={() => setActiveRoomId(room.id)}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
+                  activeRoomId === room.id
+                    ? 'bg-black text-white'
+                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                }`}
+              >
+                Room {roomIndex + 1}
+                {guests.rooms.length > 1 && (
+                  <span
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      removeRoom(room.id);
+                      if (activeRoomId === room.id) {
+                        setActiveRoomId(guests.rooms.find(r => r.id !== room.id)?.id || '');
+                      }
+                    }}
+                    className="ml-2 text-gray-400 hover:text-white cursor-pointer"
+                  >
+                    ×
+                  </span>
                 )}
-              </div>
+              </button>
             ))}
+          </div>
+
+          {/* Active Room Content */}
+          {guests.rooms.filter(room => room.id === activeRoomId).map(room => (
+            <div key={room.id} className="space-y-6">
+              {/* Adults Section */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-gray-900">Adults</p>
+                  <p className="text-sm text-gray-500">Above 12 years</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => updateRoom(room.id, 'adults', Math.max(1, room.adults - 1))}
+                    disabled={room.adults <= 1}
+                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <span className="w-8 text-center font-medium">{room.adults}</span>
+                  <button
+                    onClick={() => updateRoom(room.id, 'adults', room.adults + 1)}
+                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Children Section */}
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="font-medium text-gray-900">Children</p>
+                  <p className="text-sm text-gray-500">Below 2 years</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={() => updateRoom(room.id, 'children', Math.max(0, room.children - 1))}
+                    disabled={room.children <= 0}
+                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400 disabled:opacity-30 disabled:cursor-not-allowed"
+                  >
+                    <Minus size={16} />
+                  </button>
+                  <span className="w-8 text-center font-medium">{room.children}</span>
+                  <button
+                    onClick={() => updateRoom(room.id, 'children', room.children + 1)}
+                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400"
+                  >
+                    <Plus size={16} />
+                  </button>
+                </div>
+              </div>
+            </div>
+          ))}
+
+          {/* Add Room Button */}
+          <div className="flex justify-end">
+            <button
+              onClick={() => {
+                addRoom();
+                setActiveRoomId(Date.now().toString());
+              }}
+              className="py-2 mt-3 px-4 text-sm font-medium text-gray-800 hover:text-black transition-all duration-200 hover:scale-[1.02] hover:shadow-md hover:bg-gray-100 relative group"
+            >
+              <span className="relative">
+                + Add Room
+                <span className="absolute bottom-0 left-0 w-full h-0.5 bg-black scale-x-0 group-hover:scale-x-100 transition-transform duration-200 origin-left"></span>
+              </span>
+            </button>
           </div>
 
           {/* Done button */}

@@ -9,9 +9,8 @@ import ExploreFlightSection from "@/features/home/components/ExploreFlightSectio
 import WhychooseSection from "@/features/home/components/WhyChooseSection";
 import HotelSearch from "@/components/ui/HotelSearch";
 import FlightSearch from "@/components/ui/FlightSearch";
-import GuestSection from "@/components/form/GuestSection";
-import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
-import { Search, Building2, Plane } from "lucide-react";
+import { DateRange } from "@/components/form/DateRangePicker";
+import { Building2, Plane } from "lucide-react";
 import { getDashboardData } from "@/services/dashboard/dashboard.service";
 import { ApiResponse } from "@/types/dashboard/dashboard.types";
 import { LocationData } from "@/types/common";
@@ -33,7 +32,11 @@ const HomePage = () => {
 
   // ─── Flight Search State (for placeholder) ───────────────────────────────────
   const [flightDates, setFlightDates] = useState<DateRange | undefined>(undefined);
-  const [flightGuests, setFlightGuests] = useState<GuestCounts>({ adults: 2, children: 0, infants: 0, childrenAges: [] });
+  const [flightGuests, setFlightGuests] = useState<GuestCounts>({ 
+  rooms: [
+    { id: '1', adults: 1, children: 0, childrenAges: [] }
+  ] 
+});
 
   // ─── Listen for Navbar module switch events ──────────────────────────────────
   useEffect(() => {
@@ -57,18 +60,28 @@ const HomePage = () => {
 
     setIsLoading(true);
 
+    // Convert room-based structure to URL parameters
+    const roomsParam = JSON.stringify(guests.rooms);
+    
     const paramsArr: Record<string, string> = {
       city: location.city || location.description.split(',')[0].trim(),
       country: location.country || '',
       checkIn: dates.from.toISOString().split('T')[0],
       checkOut: dates.to.toISOString().split('T')[0],
-      adults: String(guests.adults),
-      children: String(guests.children),
-      rooms: '1',
+      adults: String(guests.rooms.reduce((sum, room) => sum + room.adults, 0)),
+      children: String(guests.rooms.reduce((sum, room) => sum + room.children, 0)),
+      rooms: String(guests.rooms.length),
+      roomsData: roomsParam,
     };
 
-    if (guests.children > 0 && guests.childrenAges.length > 0) {
-      paramsArr.childrenAges = guests.childrenAges.join(',');
+    // Calculate total children and their ages
+    const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
+    if (totalChildren > 0) {
+      const allChildrenAges: number[] = [];
+      guests.rooms.forEach(room => {
+        allChildrenAges.push(...room.childrenAges);
+      });
+      paramsArr.childrenAges = allChildrenAges.join(',');
     }
 
     const params = new URLSearchParams(paramsArr);

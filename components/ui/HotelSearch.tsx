@@ -27,7 +27,11 @@ interface HotelSearchProps {
   className?: string;
 }
 
-const defaultGuests: GuestCounts = { adults: 2, children: 0, infants: 0, childrenAges: [] };
+const defaultGuests: GuestCounts = { 
+  rooms: [
+    { id: '1', adults: 1, children: 0, childrenAges: [] }
+  ] 
+};
 
 const HotelSearch = ({
   onSearch,
@@ -109,7 +113,7 @@ const HotelSearch = ({
         </div>
         <div className="w-full">
           <GuestSection
-            label="Guests"
+            label="Rooms & Guests"
             value={guests}
             onChange={setGuests}
           />

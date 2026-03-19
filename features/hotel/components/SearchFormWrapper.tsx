@@ -49,12 +49,14 @@ export default function SearchFormWrapper({
         return undefined;
     });
 
-    const [guests, setGuests] = useState<GuestCounts>({
-        adults: initialAdults,
-        children: initialChildren,
-        infants: 0,
-        childrenAges: initialChildrenAges,
-    });
+    const [guests, setGuests] = useState<GuestCounts>(() => ({
+        rooms: Array.from({ length: initialRooms }, (_, index) => ({
+            id: (index + 1).toString(),
+            adults: index === 0 ? initialAdults : 1,
+            children: index === 0 ? initialChildren : 0,
+            childrenAges: index === 0 ? initialChildrenAges : [],
+        })),
+    }));
 
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>({
         city: initialCity,
@@ -76,14 +78,26 @@ export default function SearchFormWrapper({
         params.set("country", selectedLocation.country || "");
         params.set("checkIn", dates.from.toISOString().split("T")[0]);
         params.set("checkOut", dates.to.toISOString().split("T")[0]);
-        params.set("adults", String(guests.adults));
-        params.set("children", String(guests.children));
-        if (guests.children > 0) {
-            params.set("childrenAges", guests.childrenAges.join(","));
+        
+        // Convert room-based structure to URL parameters
+        const totalAdults = guests.rooms.reduce((sum, room) => sum + room.adults, 0);
+        const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
+        const roomsParam = JSON.stringify(guests.rooms);
+        
+        params.set("adults", String(totalAdults));
+        params.set("children", String(totalChildren));
+        params.set("rooms", String(guests.rooms.length));
+        params.set("roomsData", roomsParam);
+        
+        if (totalChildren > 0) {
+            const allChildrenAges: number[] = [];
+            guests.rooms.forEach(room => {
+                allChildrenAges.push(...room.childrenAges);
+            });
+            params.set("childrenAges", allChildrenAges.join(","));
         } else {
             params.delete("childrenAges");
         }
-        params.set("rooms", String(initialRooms)); // Keep rooms parameter if applicable
 
         if (selectedLocation.hotelCode) {
             params.set("hotelCode", selectedLocation.hotelCode);

@@ -12,7 +12,7 @@ import { ArrowDownUp, Building2, AlertCircle, RefreshCw } from "lucide-react";
 import { DateRange } from "@/components/form/DateRangePicker";
 import HotelSearch from "@/components/ui/HotelSearch";
 import { LocationData } from "@/types/common";
-import { GuestCounts } from "@/components/form/GuestSection";
+import { GuestCounts, Room } from "@/components/form/GuestSection";
 import { searchHotels } from "@/features/hotel/services/search.service";
 import { SearchRequest, HotelResultItem } from "@/features/hotel/types/search.types";
 import { useSearchStore } from "@/features/hotel/store/search.store";
@@ -31,6 +31,24 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 
 // ─── Param validation ─────────────────────────────────────────────────────────
 
+// interface SearchParams {
+//     city?: string;
+//     country?: string;
+//     checkIn?: string;
+//     checkOut?: string;
+//     adults?: string;
+//     children?: string;
+//     childrenAges?: string;
+//     rooms?: string;
+//     roomsData?: string;
+//     hotelCode?: string;
+//     priceMin?: string;
+//     priceMax?: string;
+//     starRating?: string;
+//     mealPlan?: string;
+//     refundable?: string;
+// }
+
 interface ParsedSearchParams {
     city: string;
     country: string;
@@ -39,7 +57,7 @@ interface ParsedSearchParams {
     adults: number;
     children: number;
     childrenAges: number[];
-    rooms: number;
+    rooms: Room[];
     hotelCode?: string;
     priceMin?: number;
     priceMax?: number;
@@ -71,6 +89,33 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
         childrenAges = Array(children).fill(5);
     }
 
+    // Parse room-based structure
+    const roomsDataStr = params.get('roomsData');
+    let rooms: Room[] = [];
+    
+    if (roomsDataStr) {
+        try {
+            rooms = JSON.parse(roomsDataStr);
+        } catch (e) {
+            console.error('Error parsing rooms data:', e);
+            // Fallback to single room
+            rooms = [{
+                id: '1',
+                adults: parseInt(adults, 10) || 1,
+                children: children,
+                childrenAges: childrenAges
+            }];
+        }
+    } else {
+        // Fallback for older URLs - create single room
+        rooms = [{
+            id: '1',
+            adults: parseInt(adults, 10) || 1,
+            children: children,
+            childrenAges: childrenAges
+        }];
+    }
+
     return {
         city: city || '',
         country: country || '',
@@ -79,7 +124,7 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
         adults: parseInt(adults, 10) || 2,
         children: children,
         childrenAges: childrenAges,
-        rooms: parseInt(params.get('rooms') || '1', 10),
+        rooms: rooms,
         hotelCode: params.get('hotelCode') || undefined,
         priceMin: parseInt(params.get('priceMin') || '0', 10),
         priceMax: parseInt(params.get('priceMax') || '50000', 10),
@@ -166,10 +211,7 @@ const HotelPageContent = () => {
         return undefined;
     });
     const [guests, setGuests] = useState<GuestCounts>(() => ({
-        adults: parsedParams?.adults || 2,
-        children: parsedParams?.children || 0,
-        childrenAges: parsedParams?.childrenAges || [],
-        infants: 0,
+        rooms: parsedParams?.rooms || [{ id: '1', adults: 1, children: 0, childrenAges: [] }],
     }));
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>(
         parsedParams ? {
@@ -232,16 +274,23 @@ const HotelPageContent = () => {
         setSearchError(null);
 
         try {
+            // Create PaxRooms array from room-based structure
+            const createPaxRooms = () => {
+                return parsedParams.rooms.map(room => ({
+                    Adults: room.adults || 1,
+                    Children: room.children || 0,
+                    ChildrenAges: room.childrenAges || []
+                }));
+            };
+
+            const paxRooms = createPaxRooms();
+
             const searchRequest: SearchRequest = {
                 CheckIn: parsedParams.checkIn,
                 CheckOut: parsedParams.checkOut,
                 HotelCodes: parsedParams.hotelCode || '',
-                NoOfRooms: parsedParams.rooms,
-                PaxRooms: [{
-                    Adults: parsedParams.adults,
-                    Children: parsedParams.children,
-                    ChildrenAges: parsedParams.childrenAges
-                }],
+                NoOfRooms: parsedParams.rooms.length,
+                PaxRooms: paxRooms,
                 ResponseTime: 23,
                 IsDetailedResponse: true,
                 startPrice: filters.priceRange[0],
@@ -251,7 +300,7 @@ const HotelPageContent = () => {
                     : undefined,
                 Filters: {
                     Refundable: filters.refundable,
-                    NoOfRooms: parsedParams.rooms,
+                    NoOfRooms: parsedParams.rooms.length,
                     MealType: filters.mealPlan.length > 0 ? filters.mealPlan[0] : "All"
                 }
             };
@@ -280,7 +329,10 @@ const HotelPageContent = () => {
             // Store searchId in Zustand
             if (results?.searchId) {
                 setSearchId(results.searchId);
-                setStoreSearchParams(parsedParams);
+                setStoreSearchParams({
+                    ...parsedParams,
+                    rooms: parsedParams.rooms.length
+                });
             }
 
             if (results?.HotelResult && results.HotelResult.length > 0) {
@@ -352,18 +404,28 @@ const HotelPageContent = () => {
 
         setIsLoading(true);
 
+        // Convert room-based structure to URL parameters
+        const totalAdults = guests.rooms.reduce((sum, room) => sum + room.adults, 0);
+        const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
+        const roomsParam = JSON.stringify(guests.rooms);
+        
         const paramsArr: Record<string, string> = {
             city: location.city || location.description.split(',')[0].trim(),
             country: location.country || '',
             checkIn: dates.from.toISOString().split('T')[0],
             checkOut: dates.to.toISOString().split('T')[0],
-            adults: String(guests.adults),
-            children: String(guests.children),
-            rooms: '1',
+            adults: String(totalAdults),
+            children: String(totalChildren),
+            rooms: String(guests.rooms.length),
+            roomsData: roomsParam,
         };
 
-        if (guests.children > 0 && guests.childrenAges.length > 0) {
-            paramsArr.childrenAges = guests.childrenAges.join(',');
+        if (totalChildren > 0) {
+            const allChildrenAges: number[] = [];
+            guests.rooms.forEach(room => {
+                allChildrenAges.push(...room.childrenAges);
+            });
+            paramsArr.childrenAges = allChildrenAges.join(',');
         }
 
         const params = new URLSearchParams(paramsArr);
@@ -439,18 +501,28 @@ const HotelPageContent = () => {
                             <HotelSearch
                                 onSearch={({ location, dates, guests }) => {
                                     if (!location || !dates?.from || !dates?.to) return;
+                                    // Convert room-based structure to URL parameters
+                                    const totalAdults = guests.rooms.reduce((sum, room) => sum + room.adults, 0);
+                                    const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
+                                    const roomsParam = JSON.stringify(guests.rooms);
+                                    
                                     const paramsArr: Record<string, string> = {
                                         city: location.city || location.description.split(',')[0].trim(),
                                         country: location.country || '',
                                         checkIn: dates.from.toISOString().split('T')[0],
                                         checkOut: dates.to.toISOString().split('T')[0],
-                                        adults: String(guests.adults),
-                                        children: String(guests.children),
-                                        rooms: '1',
+                                        adults: String(totalAdults),
+                                        children: String(totalChildren),
+                                        rooms: String(guests.rooms.length),
+                                        roomsData: roomsParam,
                                     };
 
-                                    if (guests.children > 0 && guests.childrenAges.length > 0) {
-                                        paramsArr.childrenAges = guests.childrenAges.join(',');
+                                    if (totalChildren > 0) {
+                                        const allChildrenAges: number[] = [];
+                                        guests.rooms.forEach(room => {
+                                            allChildrenAges.push(...room.childrenAges);
+                                        });
+                                        paramsArr.childrenAges = allChildrenAges.join(',');
                                     }
 
                                     const params = new URLSearchParams(paramsArr);
