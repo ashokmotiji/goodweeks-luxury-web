@@ -49,14 +49,49 @@ export default function SearchFormWrapper({
         return undefined;
     });
 
-    const [guests, setGuests] = useState<GuestCounts>(() => ({
-        rooms: Array.from({ length: initialRooms }, (_, index) => ({
-            id: (index + 1).toString(),
-            adults: index === 0 ? initialAdults : 1,
-            children: index === 0 ? initialChildren : 0,
-            childrenAges: index === 0 ? initialChildrenAges : [],
-        })),
-    }));
+    const [guests, setGuests] = useState<GuestCounts>(() => {
+        // Try to get detailed room data from URL parameters first
+        const roomsDataStr = searchParamsParams.get('roomsData');
+        
+        if (roomsDataStr) {
+            try {
+                const roomsData = JSON.parse(roomsDataStr);
+                return { rooms: roomsData };
+            } catch (e) {
+                console.error('Failed to parse roomsData:', e);
+            }
+        }
+        
+        // Fallback to aggregated data (backward compatibility)
+        // Distribute guests evenly across rooms
+        const rooms: any[] = [];
+        let remainingAdults = initialAdults;
+        let remainingChildren = initialChildren;
+        let childrenAgeIndex = 0;
+
+        for (let i = 0; i < initialRooms; i++) {
+            const adultsInRoom = i === initialRooms - 1 ? remainingAdults : Math.ceil(remainingAdults / (initialRooms - i));
+            remainingAdults -= adultsInRoom;
+            
+            const childrenInRoom = i === initialRooms - 1 ? remainingChildren : Math.ceil(remainingChildren / (initialRooms - i));
+            remainingChildren -= childrenInRoom;
+            
+            const childrenAges: number[] = [];
+            for (let j = 0; j < childrenInRoom; j++) {
+                childrenAges.push(initialChildrenAges[childrenAgeIndex] || 5);
+                childrenAgeIndex++;
+            }
+
+            rooms.push({
+                id: (i + 1).toString(),
+                adults: Math.max(1, adultsInRoom), // Ensure at least 1 adult per room
+                children: childrenInRoom,
+                childrenAges: childrenAges
+            });
+        }
+
+        return { rooms };
+    });
 
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>({
         city: initialCity,
@@ -127,7 +162,7 @@ export default function SearchFormWrapper({
             </div>
             <div className="w-full">
                 <GuestSection
-                    label="Guests"
+                    label="Rooms & Guests"
                     value={guests}
                     onChange={setGuests}
                 />

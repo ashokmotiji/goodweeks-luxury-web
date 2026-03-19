@@ -183,7 +183,7 @@ const HotelDetailPage = () => {
     // ─── Success ──────────────────────────────────────────────────────────────
     return (
         <>
-            <div className="container mx-auto py-7 px-10 sm:px-20 lg:px-40 bg-white  relative z-20">
+            <div className="container mt-10 mb-5">
                 <SearchFormWrapper
                     initialCity={searchParams?.city || ''}
                     initialCountry={searchParams?.country || ''}
