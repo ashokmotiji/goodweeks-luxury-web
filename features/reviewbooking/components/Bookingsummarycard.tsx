@@ -2,7 +2,7 @@ import React from "react";
 import Image from "next/image";
 import { BookingSummaryData } from "@/features/reviewbooking/types/reviewbooking.types";
 import { formatPrice } from "@/lib/helpers";
-import { Star, Loader2, Shirt } from "lucide-react";
+import { Star, Loader2 } from "lucide-react";
 import Button from "@/components/ui/Button";
 
 
@@ -13,17 +13,19 @@ interface SummaryRowProps {
 }
 
 const SummaryRow: React.FC<SummaryRowProps> = ({ label, value, onChangeAction }) => (
-  <div className="flex items-start justify-between py-3 border-b border-gray-100 last:border-0">
-    <div>
-      <p className="text-xs text-gray-500 font-medium uppercase tracking-wide">{label}</p>
-      <p className="text-sm text-gray-800 font-semibold mt-0.5">{value}</p>
+  <div className="w-full flex justify-between items-center">
+    <div className="inline-flex flex-col justify-start items-start gap-2.5">
+      <div className="justify-start text-black text-lg font-semibold font-['Inter']">{label}</div>
+      <div className="justify-start text-neutral-950 text-base font-normal font-['Inter']">{value}</div>
     </div>
     {onChangeAction && (
       <button
         onClick={onChangeAction}
-        className="text-xs font-semibold text-gray-700 border border-gray-300 rounded-lg px-3 py-1.5 hover:bg-gray-50 transition flex-shrink-0 ml-4"
+        className="px-5 py-0.5 bg-gray-100 rounded-lg outline outline-1 outline-offset-[-1px] outline-gray-200 flex justify-start items-center hover:bg-gray-200 transition"
       >
-        Change
+        <div className="px-3.5 py-2.5 border-b-2 flex justify-center items-center gap-2.5">
+          <div className="justify-start text-neutral-950 text-base font-medium font-['Inter'] leading-5">Change</div>
+        </div>
       </button>
     )}
   </div>
@@ -44,9 +46,6 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
   rooms,
   currency,
   priceBreakdown,
-  onChangeDates,
-  onChangeGuests,
-  onChangeRooms,
   onPayNow,
   isPrebooking = false,
 }) => {
@@ -54,88 +53,122 @@ const BookingSummaryCard: React.FC<BookingSummaryData> = ({
   const lineItems = priceBreakdown.filter((p) => !p.isTotal);
 
   return (
-    <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden sticky top-6">
-      {/* ── Hotel Image ── */}
-      <div className="relative w-full h-44">
-        <Image
-          src={imageUrl}
-          alt={hotelName}
-          fill
-          sizes="400px"
-          className="object-cover"
-          priority
-        />
-      </div>
+    <div className="w-96 inline-flex flex-col justify-start items-start gap-5 sticky top-6">
+      {/* ── Main Card ── */}
+      <div className="self-stretch relative bg-white rounded-2xl shadow-[0px_4px_6px_-4px_rgba(0,0,0,0.10)] shadow-lg outline outline-1 outline-offset-[-1px] outline-neutral-200">
+        {/* ── Hotel Image ── */}
+        <div className="px-4 pt-4">
+          <div className="w-full h-44 rounded-lg overflow-hidden relative">
+            <Image
+              src={imageUrl}
+              alt={hotelName}
+              fill
+              sizes="384px"
+              className="object-cover"
+              priority
+            />
+          </div>
+        </div>
 
-      <div className="p-5 space-y-4">
         {/* ── Hotel Name + Rating ── */}
-        <div className="flex items-start justify-between gap-2">
-          <h3 className="text-base font-bold text-gray-900 leading-tight">{hotelName}</h3>
-          <span className="flex items-center gap-1 flex-shrink-0 text-sm text-gray-700 font-medium">
-            <Star size={13} fill="currentColor" className="text-amber-400" />
-            {rating.toFixed(1)}
-            <span className="text-gray-400 font-normal">({reviewCount})</span>
-          </span>
+        <div className="px-4 pt-4 pb-3.5">
+          <div className="flex justify-between items-end">
+            <div className="justify-start text-black text-lg font-bold font-['Montserrat']">{hotelName}</div>
+            <div className="h-5 flex justify-start items-center gap-1">
+              <div className="w-11 h-5 flex justify-start items-center gap-1">
+                <div className="w-4 h-4 relative overflow-hidden">
+                  <Star size={14} fill="currentColor" className="text-neutral-950" />
+                </div>
+                <div className="flex-1 h-5 relative">
+                  <div className="left-0 top-[0.50px] absolute justify-start text-neutral-400 text-sm font-normal font-['Inter'] leading-5">{rating.toFixed(1)}</div>
+                </div>
+              </div>
+              <div className="justify-start text-neutral-400 text-sm font-normal font-['Inter'] leading-5">({reviewCount})</div>
+            </div>
+          </div>
         </div>
 
         {/* ── Cancellation Note ── */}
-        <div className="bg-green-50 border border-green-100 rounded-xl px-4 py-2.5 text-xs text-gray-600 leading-relaxed">
-          <span className="font-semibold text-green-700">Free cancellation: </span>
-          {cancellationNote}{" "}
-          <button className="underline font-semibold text-gray-700 hover:text-gray-900">
-            {cancellationPolicy}
-          </button>
+        <div className="px-4 pb-4">
+          <div className="flex justify-between items-start">
+            <div className="justify-start text-black text-sm font-medium font-['Inter']">Free cancellation:</div>
+            <div className="w-64 justify-start">
+              <span className="text-neutral-400 text-sm font-normal font-['Inter']">{cancellationNote} </span>
+              <button className="text-neutral-950 text-sm font-semibold font-['Inter'] underline hover:text-gray-700">
+                {cancellationPolicy}
+              </button>
+            </div>
+          </div>
         </div>
 
-        {/* ── Booking Summary Rows ── */}
-        <div className="divide-y divide-gray-100">
-          <SummaryRow
-            label="Dates"
-            value={`${checkIn} – ${checkOut}`}
-            onChangeAction={onChangeDates}
-          />
-          <SummaryRow
-            label="Guests"
-            value={`${guests} guest${guests !== 1 ? "s" : ""}`}
-            onChangeAction={onChangeGuests}
-          />
-          <SummaryRow
-            label="Rooms"
-            value={`${rooms} Room${rooms !== 1 ? "s" : ""}`}
-            onChangeAction={onChangeRooms}
-          />
-        </div>
+        {/* ── Divider ── */}
+        <hr className="w-full border-neutral-200" />
 
-        {/* ── Price Breakdown ── */}
-        <div>
-          <p className="text-sm font-bold text-gray-800 mb-2">Price Details</p>
-          <div className="space-y-1.5">
-            {lineItems.map((item, i) => (
-              <div key={i} className="flex justify-between text-sm text-gray-600">
-                <span>{item.label}</span>
-                <span>{formatPrice(item.value, currency)}</span>
+        {/* ── Booking Details (Dates, Guests, Rooms) ── */}
+        <div className="px-4 py-5 flex flex-col justify-start items-center gap-5">
+          <div className="self-stretch flex flex-col justify-start items-center gap-5">
+            {/* Dates */}
+            <div className="self-stretch flex flex-col justify-start items-center gap-5">
+              <SummaryRow
+                label="Dates"
+                value={`${checkIn} to ${checkOut}`}
+              // onChangeAction={onChangeDates}
+              />
+              <hr className="w-full border-neutral-200" />
+            </div>
+
+            {/* Guests */}
+            <div className="self-stretch flex flex-col justify-start items-center gap-5">
+              <SummaryRow
+                label="Guests"
+                value={`${guests} guest${guests !== 1 ? "s" : ""}`}
+              // onChangeAction={onChangeGuests}
+              />
+              <hr className="w-full border-neutral-200" />
+            </div>
+
+            {/* Rooms */}
+            <div className="self-stretch flex flex-col justify-start items-center gap-5">
+              <SummaryRow
+                label="Rooms"
+                value={`${rooms} Room${rooms !== 1 ? "s" : ""}`}
+              // onChangeAction={onChangeRooms}
+              />
+              <hr className="w-full border-neutral-200" />
+            </div>
+          </div>
+
+          {/* ── Price Details ── */}
+          <div className="w-full flex flex-col justify-start items-start gap-2.5">
+            <div className="justify-start text-black text-lg font-semibold font-['Inter']">Price Details</div>
+            <div className="w-full flex flex-col justify-start items-start gap-3.5">
+              <div className="self-stretch border-b border-neutral-200 flex flex-col justify-start items-start gap-3 pb-3">
+                {lineItems.map((item, i) => (
+                  <div key={i} className="w-full h-6 inline-flex justify-between items-start">
+                    <div className="justify-start text-neutral-950 text-base font-normal font-['Inter'] leading-6">{item.label}</div>
+                    <div className="justify-start text-neutral-950 text-base font-normal font-['Inter'] leading-6">{formatPrice(item.value, currency)}</div>
+                  </div>
+                ))}
               </div>
-            ))}
-          </div>
-
-          {/* Divider */}
-          <div className="border-t border-gray-200 mt-3 pt-3 flex justify-between text-sm font-bold text-gray-900">
-            <span>Total</span>
-            <span>{total ? formatPrice(total.value, currency) : "—"}</span>
+              <div className="self-stretch inline-flex justify-between items-center">
+                <div className="justify-start text-neutral-950 text-base font-semibold font-['Inter']">Total</div>
+                <div className="justify-start text-neutral-950 text-base font-semibold font-['Inter']">{total ? formatPrice(total.value, currency) : "—"}</div>
+              </div>
+            </div>
           </div>
         </div>
-
-        {/* ── Pay Now Button ── */}
-        <Button
-          size="lg"
-          onClick={onPayNow}
-          className="w-full flex items-center justify-center gap-2 px-6 py-3"
-          disabled={isPrebooking}
-        >
-          {isPrebooking && <Loader2 className="w-4 h-4 animate-spin" />}
-          {isPrebooking ? "Processing..." : "Pay Now"}
-        </Button>
       </div>
+
+      {/* ── Pay Now Button ── */}
+      <Button
+        size="lg"
+        onClick={onPayNow}
+        className="self-stretch h-14 bg-neutral-950 hover:bg-neutral-800 rounded-[10px] text-white text-lg font-semibold font-['Inter'] flex items-center justify-center"
+        disabled={isPrebooking}
+      >
+        {isPrebooking && <Loader2 className="w-5 h-5 animate-spin mr-2" />}
+        {isPrebooking ? "Processing..." : "Pay Now"}
+      </Button>
     </div>
   );
 };

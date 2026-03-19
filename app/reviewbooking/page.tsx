@@ -220,7 +220,7 @@ const ReviewBookingPage = () => {
     rooms: preBookPayload.noOfRooms,
     currency: displayCurrency,
     priceBreakdown: [
-      { label: `Base Fare × ${nights} night${nights > 1 ? 's' : ''}`, value: basePrice },
+      { label: `${Math.round(basePrice)} × ${nights} night${nights > 1 ? 's' : ''}`, value: basePrice },
       { label: "Taxes & Fees", value: tax },
       { label: "Total", value: total, isTotal: true },
     ],
@@ -298,6 +298,7 @@ const ReviewBookingPage = () => {
                   validationInfo={preBookResponse.ValidationInfo}
                   adultsCount={searchParams.adults || 2}
                   childrenCount={searchParams.children || 0}
+                  roomsCount={preBookPayload.noOfRooms || 1}
                   onSubmit={handleGuestSubmit}
                   isLoading={isProcessing}
                 />
@@ -309,9 +310,6 @@ const ReviewBookingPage = () => {
           <div className="lg:col-span-1 order-1 lg:order-2">
             <BookingSummaryCard
               {...dynamicSummaryData}
-              onChangeDates={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
-              onChangeGuests={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
-              onChangeRooms={() => router.push(`/hotel/${hotelDetails.HotelCode || hotelDetails.Id}`)}
               onPayNow={() => guestFormRef.current?.submit()}
               isPrebooking={isProcessing}
             />

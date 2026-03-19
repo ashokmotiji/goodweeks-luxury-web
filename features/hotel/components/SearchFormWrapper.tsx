@@ -110,7 +110,13 @@ export default function SearchFormWrapper({
 
 
     return (
-        <div className='grid grid-cols-1 sm:grid-cols-2 gap-3'>
+        <div className='grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end'>
+            <div className="w-full">
+                <SearchBar
+                    onLocationSelect={setSelectedLocation}
+                    value={selectedLocation?.description || initialCity}
+                />
+            </div>
             <div className="w-full">
                 <DateRangePicker
                     value={dates}
@@ -126,8 +132,7 @@ export default function SearchFormWrapper({
                     onChange={setGuests}
                 />
             </div>
-
-            <div className="w-full sm:col-span-2">
+            <div className="w-full">
                 <Button
                     size="md"
                     className="w-full !rounded-full px-4 py-2"
