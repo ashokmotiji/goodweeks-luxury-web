@@ -2,66 +2,77 @@
 
 import { useState, useEffect } from "react";
 import Image from "next/image";
+import ImageGallery from "react-image-gallery";
+import "react-image-gallery/styles/image-gallery.css";
 
 export interface PhotoGalleryProps {
   images: string[];
 }
 
+// Map string[] to react-image-gallery format
+interface GalleryImage {
+  original: string;
+  thumbnail: string;
+  originalAlt: string;
+  thumbnailAlt: string;
+}
+
 const PhotoGallery = ({ images }: PhotoGalleryProps) => {
-  const [lightboxOpen, setLightboxOpen] = useState(false);
+  const [galleryOpen, setGalleryOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(0);
 
   if (!images || images.length === 0) return null;
 
+  // Map all images to gallery format
+  const galleryImages: GalleryImage[] = images.map((src, index) => ({
+    original: src,
+    thumbnail: src,
+    originalAlt: `Hotel photo ${index + 1}`,
+    thumbnailAlt: `Thumbnail ${index + 1}`,
+  }));
+
+  // Show first 5 images in grid
   const visibleImages = images.slice(0, 5);
   const remaining = images.length - 5;
 
-  const openLightbox = (index: number) => {
+  const openGallery = (index: number) => {
     setActiveIndex(index);
-    setLightboxOpen(true);
+    setGalleryOpen(true);
   };
 
-  const closeLightbox = () => setLightboxOpen(false);
+  const closeGallery = () => {
+    setGalleryOpen(false);
+  };
 
-  const goPrev = () => setActiveIndex((prev) => (prev === 0 ? images.length - 1 : prev - 1));
-  const goNext = () => setActiveIndex((prev) => (prev === images.length - 1 ? 0 : prev + 1));
-
-  // Keyboard navigation
+  // Prevent body scroll when gallery is open
   useEffect(() => {
-    if (!lightboxOpen) return;
-    const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') goPrev();
-      if (e.key === 'ArrowRight') goNext();
-    };
-    window.addEventListener('keydown', handleKey);
-    return () => window.removeEventListener('keydown', handleKey);
-  }, [lightboxOpen, images.length]);
-
-  // Prevent body scroll when lightbox is open
-  useEffect(() => {
-    if (lightboxOpen) {
+    if (galleryOpen) {
+      document.documentElement.style.overflow = 'hidden';
       document.body.style.overflow = 'hidden';
     } else {
+      document.documentElement.style.overflow = '';
       document.body.style.overflow = '';
     }
-    return () => { document.body.style.overflow = ''; };
-  }, [lightboxOpen]);
+    return () => {
+      document.documentElement.style.overflow = '';
+      document.body.style.overflow = '';
+    };
+  }, [galleryOpen]);
 
   return (
     <>
-      {/* Grid */}
+      {/* Grid - First 5 Images */}
       <div className="grid grid-cols-4 gap-2 rounded-2xl overflow-hidden">
-        {/* Main image */}
+        {/* Main image - takes 2x2 space */}
         <div
-          className="col-span-2 row-span-2 relative aspect-[4/3] cursor-pointer"
-          onClick={() => openLightbox(0)}
+          className="col-span-2 row-span-2 relative aspect-[4/3] cursor-pointer group"
+          onClick={() => openGallery(0)}
         >
           <Image
             src={visibleImages[0]}
             alt="Hotel main"
             fill
-            className="object-cover hover:brightness-90 transition-all"
+            className="object-cover group-hover:brightness-90 transition-all"
             sizes="50vw"
             priority
           />
@@ -70,20 +81,27 @@ const PhotoGallery = ({ images }: PhotoGalleryProps) => {
         {visibleImages.slice(1).map((src, i) => (
           <div
             key={i}
-            className="relative aspect-[4/3] cursor-pointer"
-            onClick={() => openLightbox(i + 1)}
+            className="relative aspect-[4/3] cursor-pointer group"
+            onClick={() => openGallery(i + 1)}
           >
             <Image
               src={src}
               alt={`Hotel ${i + 2}`}
               fill
-              className="object-cover hover:brightness-90 transition-all"
+              className="object-cover group-hover:brightness-90 transition-all"
               sizes="25vw"
             />
+            {/* Show +N overlay on the 4th thumbnail (5th image overall) */}
             {i === 3 && remaining > 0 && (
-              <div className="absolute inset-0 bg-black/50 hover:bg-black/40 transition-colors flex items-center justify-center">
+              <div
+                className="absolute inset-0 bg-black/50 hover:bg-black/40 transition-colors flex items-center justify-center cursor-pointer"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  openGallery(4);
+                }}
+              >
                 <span className="text-white font-semibold text-lg">
-                  +{remaining} photos
+                  +{remaining} Photos
                 </span>
               </div>
             )}
@@ -91,79 +109,98 @@ const PhotoGallery = ({ images }: PhotoGalleryProps) => {
         ))}
       </div>
 
-      {/* Lightbox Modal */}
-      {lightboxOpen && (
-        <div className="fixed inset-0 z-[100] bg-black/95 flex items-center justify-center">
-          {/* Close button */}
-          <button
-            onClick={closeLightbox}
-            className="absolute top-4 right-4 z-10 text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors"
-          >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-            </svg>
-          </button>
-
-          {/* Counter */}
-          <div className="absolute top-4 left-4 text-white/70 text-sm font-medium">
-            {activeIndex + 1} / {images.length}
+      {/* Full Screen Gallery Modal */}
+      {galleryOpen && (
+        <div className="fixed inset-0 z-[100] bg-black flex flex-col">
+          {/* Header */}
+          <div className="flex items-center justify-between px-4 py-3 bg-black/80 flex-shrink-0">
+            <div className="text-white/90 text-sm font-medium">
+              {activeIndex + 1} / {images.length}
+            </div>
+            <button
+              onClick={closeGallery}
+              className="text-white/70 hover:text-white p-2 rounded-full hover:bg-white/10 transition-colors"
+            >
+              <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
           </div>
 
-          {/* Prev button */}
-          <button
-            onClick={goPrev}
-            className="absolute left-4 top-1/2 -translate-y-1/2 z-10 text-white/70 hover:text-white p-3 rounded-full hover:bg-white/10 transition-colors"
-          >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-
-          {/* Image */}
-          <div className="relative w-full h-full max-w-5xl max-h-[80vh] mx-16">
-            <Image
-              src={images[activeIndex]}
-              alt={`Photo ${activeIndex + 1}`}
-              fill
-              className="object-contain"
-              sizes="90vw"
-              priority
+          {/* react-image-gallery */}
+          <div className="flex-1 min-h-0 gallery-container">
+            <ImageGallery
+              items={galleryImages}
+              startIndex={activeIndex}
+              onSlide={(index: number) => setActiveIndex(index)}
+              showThumbnails={true}
+              showNav={true}
+              showIndex={false}
+              showFullscreenButton={false}
+              showPlayButton={false}
+              showBullets={false}
+              infinite={true}
+              lazyLoad={false}
             />
-          </div>
-
-          {/* Next button */}
-          <button
-            onClick={goNext}
-            className="absolute right-4 top-1/2 -translate-y-1/2 z-10 text-white/70 hover:text-white p-3 rounded-full hover:bg-white/10 transition-colors"
-          >
-            <svg className="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-              <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          {/* Thumbnail strip */}
-          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-1.5 max-w-[90vw] overflow-x-auto px-4 py-2">
-            {images.map((src, i) => (
-              <button
-                key={i}
-                onClick={() => setActiveIndex(i)}
-                className={`relative w-14 h-10 flex-shrink-0 rounded-md overflow-hidden transition-all ${i === activeIndex
-                  ? 'ring-2 ring-white opacity-100'
-                  : 'opacity-50 hover:opacity-80'
-                  }`}
-              >
-                <Image
-                  src={src}
-                  alt={`Thumb ${i + 1}`}
-                  fill
-                  className="object-cover"
-                  sizes="56px"
-                />
-              </button>
-            ))}
           </div>
         </div>
       )}
+
+      {/* Custom CSS for react-image-gallery in modal */}
+      <style jsx global>{`
+        .gallery-container .image-gallery {
+          height: 100%;
+          display: flex;
+          flex-direction: column;
+        }
+        .gallery-container .image-gallery-content {
+          flex: 1;
+          min-height: 0;
+        }
+        .gallery-container .image-gallery-slide-wrapper {
+          height: calc(100% - 100px);
+        }
+        .gallery-container .image-gallery-swipe {
+          height: 100%;
+        }
+        .gallery-container .image-gallery-slide {
+          height: 100%;
+        }
+        .gallery-container .image-gallery-image {
+          max-height: calc(100vh - 200px) !important;
+          object-fit: contain !important;
+        }
+        .gallery-container .image-gallery-thumbnails-wrapper {
+          height: 100px;
+          flex-shrink: 0;
+        }
+        .gallery-container .image-gallery-thumbnails {
+          padding: 10px 0;
+        }
+        .gallery-container .image-gallery-thumbnail {
+          width: 80px;
+          height: 60px;
+          border: 2px solid transparent;
+          transition: all 0.2s;
+        }
+        .gallery-container .image-gallery-thumbnail.active,
+        .gallery-container .image-gallery-thumbnail:hover {
+          border-color: white;
+        }
+        .gallery-container .image-gallery-thumbnail-image {
+          object-fit: cover;
+          width: 100%;
+          height: 100%;
+        }
+        .gallery-container .image-gallery-icon {
+          color: white;
+          filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+        }
+        .gallery-container .image-gallery-left-nav,
+        .gallery-container .image-gallery-right-nav {
+          padding: 20px;
+        }
+      `}</style>
     </>
   );
 };
