@@ -211,7 +211,7 @@ const HotelDetailPage = () => {
                             </span>
                         )}
                     </div>
-                    <p className="flex items-start gap-1.5 text-sm text-gray-500">
+                    <p className="flex items-start gap-1.5  text-[#999999] text-[18px]">
                         <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
                         {hotel.Address}
                     </p>
@@ -222,12 +222,26 @@ const HotelDetailPage = () => {
 
                 {/* Content */}
                 <div className="mt-8 flex flex-col lg:flex-row gap-8">
+
                     {/* Left Column */}
                     <div className="flex-1 min-w-0">
                         {/* Description */}
+                        <div className="w-96 inline-flex flex-col justify-start items-start gap-2.5 mb-5">
+                            <h2 className="text-neutral-950 text-[26px] font-bold ">About Property</h2>
+                            <div className="self-stretch inline-flex justify-start items-center gap-9">
+                                <div className="flex justify-start items-center gap-2">
+                                    <MapPin className="w-5 h-5 text-[#99A1AF]" />
+                                    <p className="text-gray-600 text-base font-normal ">{hotel.CityName}</p>
+                                </div>
+                                <div className="w-40 h-6 flex justify-start items-center gap-2">
+                                    <Star className="w-5 h-5 text-yellow-400" />
+                                    <p className="text-neutral-950 text-base font-semibold">{hotel.HotelRating}</p>
+                                </div>
+                            </div>
+                        </div>
                         {hotel.Description && (
                             <section className="mb-8">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Overview</h3>
+                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Overview</h3>
                                 <HotelDescription html={hotel.Description} />
                             </section>
                         )}
@@ -235,7 +249,7 @@ const HotelDetailPage = () => {
                         {/* Facilities */}
                         {hotel.HotelFacilities && hotel.HotelFacilities.length > 0 && (
                             <section className="mb-8">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Amenities</h3>
+                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Amenities</h3>
                                 <FacilitiesGrid facilities={hotel.HotelFacilities} />
                             </section>
                         )}
@@ -243,21 +257,24 @@ const HotelDetailPage = () => {
                         {/* Attractions */}
                         {hotel.Attractions && Object.keys(hotel.Attractions).length > 0 && (
                             <section className="mb-8">
-                                <h3 className="text-lg font-semibold text-gray-900 mb-3">Nearby Attractions</h3>
+                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Nearby Attractions</h3>
                                 <AttractionsList attractions={hotel.Attractions} />
                             </section>
                         )}
 
                         {/* Rooms List Integration */}
                         {hotel && (
-                            <RoomList
-                                hotelCode={hotelId}
-                                hotelDetails={hotel}
-                                selectedRoom={selectedRoom}
-                                onRoomSelect={handleRoomSelect}
-                                onRoomsLoaded={handleRoomsLoaded}
-                                onShowCancellationPolicy={handleShowCancellationPolicy}
-                            />
+                            <section className="mb-8">
+                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Room Types</h3>
+                                <RoomList
+                                    hotelCode={hotelId}
+                                    hotelDetails={hotel}
+                                    selectedRoom={selectedRoom}
+                                    onRoomSelect={handleRoomSelect}
+                                    onRoomsLoaded={handleRoomsLoaded}
+                                    onShowCancellationPolicy={handleShowCancellationPolicy}
+                                />
+                            </section>
                         )}
 
                         {/* Cancellation Policy Modal */}

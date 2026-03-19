@@ -21,9 +21,9 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
   const roomName = room.Name[0] || "Deluxe Room";
 
   return (
-    <div className="bg-white rounded-lg p-4 flex gap-4 items-start">
+    <div className="bg-white rounded-lg p-5 flex gap-4 items-start">
       {/* Image */}
-      <div className="relative w-28 h-20 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
+      <div className="relative w-45 h-33 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
         <Image
           src={imageUrl}
           alt={roomName}
@@ -35,34 +35,34 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
 
       {/* Content */}
       <div className="flex-1 min-w-0">
-        <h3 className="font-semibold text-gray-900 text-sm mb-2">
+        <p className="font-semibold text-gray-900 text-xl mb-2.5">
           {roomName}
-        </h3>
+        </p>
 
         {/* Info Grid */}
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1 text-xs text-gray-600 mb-2">
-          <div className="flex items-center gap-1.5">
-            <BedDouble size={12} className="text-gray-400" />
-            <span>1 Double Bed (3 Twin Beds)</span>
+        <div className="grid grid-cols-2 gap-x-4 gap-y-2.5 text-xs text-gray-600 mb-3.5">
+          <div className="flex items-center gap-2.5">
+            <BedDouble className="text-gray-400 w-5 h-5" />
+            <span className="text-sm">1 Double Bed (3 Twin Beds)</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Wind size={12} className="text-gray-400" />
-            <span>Non AC</span>
+          <div className="flex items-center gap-2.5">
+            <Wind className="text-gray-400 w-5 h-5" />
+            <span className="text-sm">Non AC</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <Cigarette size={12} className="text-gray-400" />
-            <span>Nonsmoking</span>
+          <div className="flex items-center gap-2.5">
+            <Cigarette className="text-gray-400 w-5 h-5" />
+            <span className="text-sm">Nonsmoking</span>
           </div>
-          <div className="flex items-center gap-1.5">
-            <ParkingCircle size={12} className="text-gray-400" />
-            <span>Free self parking</span>
+          <div className="flex items-center gap-2.5">
+            <ParkingCircle className="text-gray-400 w-5 h-5" />
+            <span className="text-sm">Free self parking</span>
           </div>
         </div>
 
         {/* Cancellation Policy Link */}
         <button
           onClick={() => onShowCancellationPolicy?.(room)}
-          className="text-blue-600 text-xs hover:underline"
+          className="text-blue-600 text-base hover:underline"
         >
           Cancellation Policies
         </button>
@@ -70,16 +70,16 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
 
       {/* Price & CTA */}
       <div className="flex-shrink-0 text-right">
-        <div className="text-lg font-bold text-gray-900">
+        <div className="text-2xl font-bold text-gray-900">
           ₹{Math.round(Number(room.TotalFare - room.TotalTax)).toLocaleString()}
         </div>
-        <div className="text-xs text-gray-500 mb-3">
+        <div className="text-base text-[#999999] mb-3.5">
           +₹ {Math.round(Number(room.TotalTax)).toLocaleString()} taxes and charges
         </div>
         <Button
           onClick={() => onSelect?.(room)}
           size="sm"
-          className="!bg-gray-900 !text-white !px-4 !py-1.5 !text-sm !font-medium !rounded-md"
+          className="!bg-gray-900 !text-white !px-10 !py-4 !text-lg !font-medium !rounded-[10px]"
         >
           Select Room
         </Button>

@@ -243,13 +243,9 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
 
   return (
     <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
-      {/* Header */}
-      <div className="p-4 border-b border-gray-200">
-        <h2 className="text-lg font-semibold text-gray-900">Room Type</h2>
-      </div>
 
       {/* Search Bar */}
-      <div className="p-4 border-b border-gray-200">
+      <div className="p-5 border-b border-gray-200">
         <div className="relative max-w-md">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
           <input
