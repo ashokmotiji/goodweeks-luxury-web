@@ -7,6 +7,7 @@ export interface SelectionOption {
   label: string;
   value: string | number;
   disabled?: boolean;
+  isoCode?: string;
 }
 
 export interface SelectionProps {

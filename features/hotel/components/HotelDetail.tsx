@@ -144,7 +144,7 @@ const HotelDetail = () => {
       </div>
 
       {/* Gallery */}
-      <PhotoGallery images={IMAGES} />
+      {/* <PhotoGallery images={IMAGES} /> */}
 
       {/* Main Content + Booking Card */}
       <div className="mt-8 flex flex-col lg:flex-row gap-8">
@@ -214,6 +214,6 @@ const HotelDetail = () => {
       </div>
     </main>
   );
-} 
+}
 
 export default HotelDetail;
