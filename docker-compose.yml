@@ -5,10 +5,16 @@ services:
       dockerfile: Dockerfile
     container_name: nextjs_app
     ports:
-      - "3000:3000"
+      - "${PORT}:${PORT}"        # expose container port to host if needed
     env_file:
       - .env
     volumes:
       - ./:/usr/src/app
     command: npm run start
     restart: unless-stopped
+    networks:
+      - nginx-network           # attach to network
+
+networks:
+  nginx-network:
+    external: true             # uses the network we created
