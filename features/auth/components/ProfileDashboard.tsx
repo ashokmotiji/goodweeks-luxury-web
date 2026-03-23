@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
-import { useForm } from "react-hook-form";
+import { useEffect, useState, useMemo, useRef } from "react";
+import { useForm, Controller } from "react-hook-form";
 import { User, MapPin, Camera, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
 import { Country, City } from "country-state-city";
@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import InputField from "@/components/form/InputField";
 import Selection, { SelectionOption } from "@/components/form/Selection";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
+import type { PhoneMetadata } from "@/components/form/PhoneNumberField";
 import SingleDatePicker from "@/components/form/SingleDatePicker";
 import { useAuth, useAuthActions } from "@/features/auth/store/auth.store";
 import { getProfile, updateProfile } from "@/features/auth/services/profile.service";
@@ -26,6 +27,9 @@ const ProfileDashboard = () => {
     const [showOtp, setShowOtp] = useState(false);
     const [pendingData, setPendingData] = useState<Partial<AuthUser> | null>(null);
 
+    // Store phone metadata from PhoneNumberField (reliable dial code + national number)
+    const phoneMeta = useRef<PhoneMetadata | null>(null);
+
     // Country and City options
     const {
         register,
@@ -33,14 +37,13 @@ const ProfileDashboard = () => {
         reset,
         watch,
         setValue,
+        control,
         formState: { errors, isDirty },
     } = useForm<AuthUser>({
         defaultValues: user || {} as AuthUser,
     });
 
-    const currentPhone = watch("phone");
-    const currentDob = watch("date_of_birth");
-    const currentGender = watch("gender");
+    const currentCountry = watch("country");
 
     const GENDER_OPTIONS = [
         { value: "male", label: "Male" },
@@ -48,24 +51,17 @@ const ProfileDashboard = () => {
         { value: "other", label: "Other" },
     ];
 
-    // Convert date string to Date for SingleDatePicker
-    const dobDate: Date | undefined = currentDob
-        ? new Date(currentDob)
-        : undefined;
-
-    // Country and City options
     const countryOptions: SelectionOption[] = useMemo(() => {
         return Country.getAllCountries().map((country) => ({
             label: country.name,
-            value: country.isoCode,
+            value: country.name,
+            isoCode: country.isoCode,
         }));
     }, []);
 
-    const currentCountry = watch("country");
-
     const cityOptions: SelectionOption[] = useMemo(() => {
         if (!currentCountry) return [];
-        const cities = City.getCitiesOfCountry(currentCountry);
+        const cities = City.getCitiesOfCountry(String(countryOptions.find(opt => opt.label === currentCountry)?.isoCode || ''));
         return cities ? cities.map((city) => ({
             label: city.name,
             value: city.name,
@@ -76,7 +72,7 @@ const ProfileDashboard = () => {
         const fetchProfile = async () => {
             try {
                 const profile = await getProfile();
-                reset(profile);
+                reset({ ...profile, phone: profile.country_code.concat(profile.phone) });
                 updateUser(profile);
             } catch (error: any) {
                 toast.error(error.message || "Failed to load profile");
@@ -112,17 +108,21 @@ const ProfileDashboard = () => {
         }
     };
 
-
     const onSave = async (data: AuthUser) => {
-        const phoneChanged = data.phone !== user?.phone || data.country_code !== user?.country_code;
-        console.log("phoneChanged", data);
+        // Use phone metadata from the field (accurate dial code + national number)
+        const dialCode = phoneMeta.current?.dialCode || data.country_code || '+91';
+        const nationalNumber = phoneMeta.current?.nationalNumber || data.phone;
+
+        const cleanedData = { ...data, phone: nationalNumber, country_code: dialCode };
+
+        const phoneChanged = cleanedData.phone !== user?.phone || cleanedData.country_code !== user?.country_code;
         if (phoneChanged) {
-            setPendingData(data);
+            setPendingData(cleanedData);
             try {
                 setSaving(true);
                 await sendPhoneOtp({
-                    phone: data.phone,
-                    countryCode: data.country_code,
+                    phone: cleanedData.phone,
+                    countryCode: cleanedData.country_code,
                 });
                 setShowOtp(true);
             } catch (error: any) {
@@ -136,7 +136,7 @@ const ProfileDashboard = () => {
         // Regular update
         try {
             setSaving(true);
-            const updated = await updateProfile(data);
+            const updated = await updateProfile(cleanedData);
             updateUser(updated);
             // Set image src to profileImage URL from response and update form values
             setProfileImageUrl(updated.profile_image);
@@ -171,10 +171,6 @@ const ProfileDashboard = () => {
                 setSaving(false);
             }
         }
-    };
-
-    const selectGender = (value: string) => {
-        setValue("gender", value, { shouldDirty: true });
     };
 
     if (loading) {
@@ -259,45 +255,56 @@ const ProfileDashboard = () => {
                                     icon={User}
                                 />
 
-                                <div className="space-y-1.5">
-                                    <label className="block text-sm font-normal mb-1.5 text-gray-900">Gender</label>
-                                    <div className="flex gap-2 flex-wrap">
-                                        {GENDER_OPTIONS.map((option) => (
-                                            <button
-                                                key={option.value}
-                                                type="button"
-                                                onClick={() => selectGender(option.value)}
-                                                className={`flex items-center gap-1.5 p-[12px] rounded-xl border-[1.5px] text-sm text-[#010101] transition-all ${currentGender === option.value
-                                                    ? "border-black bg-black text-white shadow-[0_0_0_3px_rgba(0,0,0,0.10)]"
-                                                    : "border-gray-100 bg-gray-50/50 text-gray-600 hover:border-gray-300 hover:bg-gray-100/50"
-                                                    }`}
-                                            >
-                                                <span className={`w-1.5 h-1.5 rounded-full border-2 transition-all ${currentGender === option.value
-                                                    ? "bg-white border-white"
-                                                    : "border-current"
-                                                    }`} />
-                                                {option.label}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
+                                <Controller
+                                    name="gender"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <div className="space-y-1.5">
+                                            <label className="block text-sm font-normal mb-1.5 text-gray-900">Gender</label>
+                                            <div className="flex gap-2 flex-wrap">
+                                                {GENDER_OPTIONS.map((option) => (
+                                                    <button
+                                                        key={option.value}
+                                                        type="button"
+                                                        onClick={() => field.onChange(option.value)}
+                                                        className={`flex items-center gap-1.5 p-[12px] rounded-xl border-[1.5px] text-sm text-[#010101] transition-all ${field.value === option.value
+                                                            ? "border-black bg-black text-white shadow-[0_0_0_3px_rgba(0,0,0,0.10)]"
+                                                            : "border-gray-100 bg-gray-50/50 text-gray-600 hover:border-gray-300 hover:bg-gray-100/50"
+                                                            }`}
+                                                    >
+                                                        <span className={`w-1.5 h-1.5 rounded-full border-2 transition-all ${field.value === option.value
+                                                            ? "bg-white border-white"
+                                                            : "border-current"
+                                                            }`} />
+                                                        {option.label}
+                                                    </button>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    )}
+                                />
 
                                 <div className="w-full">
-                                    <SingleDatePicker
-                                        value={dobDate}
-                                        onChange={(date) => {
-                                            if (date) {
-                                                // Use local date to avoid timezone issues
-                                                const year = date.getFullYear();
-                                                const month = String(date.getMonth() + 1).padStart(2, '0');
-                                                const day = String(date.getDate()).padStart(2, '0');
-                                                setValue("date_of_birth", `${year}-${month}-${day}`, { shouldDirty: true });
-                                            }
-                                        }}
-                                        label="Date of Birth"
-                                        placeholder="Select Date"
-                                        numberOfMonths={1}
-                                        disabled={{ after: new Date() }}
+                                    <Controller
+                                        name="date_of_birth"
+                                        control={control}
+                                        render={({ field }) => (
+                                            <SingleDatePicker
+                                                value={field.value ? new Date(field.value) : undefined}
+                                                onChange={(date) => {
+                                                    if (date) {
+                                                        const year = date.getFullYear();
+                                                        const month = String(date.getMonth() + 1).padStart(2, '0');
+                                                        const day = String(date.getDate()).padStart(2, '0');
+                                                        field.onChange(`${year}-${month}-${day}`);
+                                                    }
+                                                }}
+                                                label="Date of Birth"
+                                                placeholder="Select Date"
+                                                numberOfMonths={1}
+                                                disabled={{ after: new Date() }}
+                                            />
+                                        )}
                                     />
                                 </div>
                             </div>
@@ -306,42 +313,56 @@ const ProfileDashboard = () => {
                             <div className="space-y-4">
                                 <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Contact & Location</h3>
 
-                                <PhoneNumberField
-                                    label="Phone Number"
-                                    value={currentPhone || ''}
-                                    onChange={(value) => {
-                                        setValue("phone", value as string, { shouldDirty: true });
-                                    }}
-                                    onPhoneMetadata={(meta) => {
-                                        setValue("country_code", meta.dialCode, { shouldDirty: true });
-                                    }}
-                                    required
+                                <Controller
+                                    name="phone"
+                                    control={control}
+                                    render={({ field, fieldState }) => (
+                                        <PhoneNumberField
+                                            label="Phone Number"
+                                            value={field.value || ''}
+                                            onChange={field.onChange}
+                                            onPhoneMetadata={(meta) => {
+                                                phoneMeta.current = meta;
+                                            }}
+                                            error={fieldState.error?.message}
+                                            required
+                                        />
+                                    )}
                                 />
 
-                                <Selection
-                                    label="Country"
-                                    placeholder="Select Country"
-                                    options={countryOptions}
-                                    value={countryOptions.find(opt => opt.value === currentCountry) || null}
-                                    onChange={(option) => {
-                                        const value = option ? (option as SelectionOption).value : "";
-                                        setValue("country", value as string, { shouldDirty: true });
-                                        setValue("city", "", { shouldDirty: true });
-                                    }}
-                                    isSearchable={true}
+                                <Controller
+                                    name="country"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Selection
+                                            label="Country"
+                                            placeholder="Select Country"
+                                            options={countryOptions}
+                                            value={countryOptions.find(opt => opt.value === field.value) || null}
+                                            onChange={(option) => {
+                                                field.onChange(option ? (option as SelectionOption).value : "");
+                                            }}
+                                            isSearchable={true}
+                                        />
+                                    )}
                                 />
 
-                                <Selection
-                                    label="City"
-                                    placeholder={currentCountry ? "Select or type City" : "Select Country first"}
-                                    options={cityOptions}
-                                    value={cityOptions.find(opt => opt.value === watch("city")) || (watch("city") ? { label: watch("city") as string, value: watch("city") as string } : null)}
-                                    onChange={(option) => {
-                                        const value = option ? (option as SelectionOption).value : "";
-                                        setValue("city", value as string, { shouldDirty: true });
-                                    }}
-                                    isSearchable={true}
-                                    isDisabled={!currentCountry}
+                                <Controller
+                                    name="city"
+                                    control={control}
+                                    render={({ field }) => (
+                                        <Selection
+                                            label="City"
+                                            placeholder={currentCountry ? "Select or type City" : "Select Country first"}
+                                            options={cityOptions}
+                                            value={cityOptions.find(opt => opt.value === field.value) || null}
+                                            onChange={(option) => {
+                                                field.onChange(option ? (option as SelectionOption).value : "");
+                                            }}
+                                            isSearchable={true}
+                                            isDisabled={!currentCountry}
+                                        />
+                                    )}
                                 />
 
                                 <InputField

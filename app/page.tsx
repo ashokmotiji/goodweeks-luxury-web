@@ -32,11 +32,11 @@ const HomePage = () => {
 
   // ─── Flight Search State (for placeholder) ───────────────────────────────────
   const [flightDates, setFlightDates] = useState<DateRange | undefined>(undefined);
-  const [flightGuests, setFlightGuests] = useState<GuestCounts>({ 
-  rooms: [
-    { id: '1', adults: 1, children: 0, childrenAges: [] }
-  ] 
-});
+  const [flightGuests, setFlightGuests] = useState<GuestCounts>({
+    rooms: [
+      { id: '1', adults: 1, children: 0, childrenAges: [] }
+    ]
+  });
 
   // ─── Listen for Navbar module switch events ──────────────────────────────────
   useEffect(() => {
@@ -62,8 +62,9 @@ const HomePage = () => {
 
     // Convert room-based structure to URL parameters
     const roomsParam = JSON.stringify(guests.rooms);
-    
+
     const paramsArr: Record<string, string> = {
+      name: location.name || '',
       city: location.city || location.description.split(',')[0].trim(),
       country: location.country || '',
       checkIn: dates.from.toISOString().split('T')[0],
