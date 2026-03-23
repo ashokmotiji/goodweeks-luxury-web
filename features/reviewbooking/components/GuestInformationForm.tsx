@@ -9,6 +9,7 @@ import { HotelPassenger } from "@/features/booking/types/booking.types";
 import { removeEmptyValues } from "@/lib/helpers";
 import InputField from "@/components/form/InputField";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
+import Selection, { SelectionOption } from "@/components/form/Selection";
 
 export interface GuestInformationFormRef {
   submit: () => void;
@@ -218,28 +219,31 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                         />
                       </div>
                       <div className="w-full md:w-auto flex-1">
-                        <label className="block text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2">
-                          <RequiredLabel text="Passenger type" />
-                        </label>
                         <Controller
                           name={`passengers.${leadIndex}.Title`}
                           control={control}
-                          render={({ field }) => (
-                            <select
-                              {...field}
-                              className="w-full p-3 bg-white rounded-lg border border-gray-400 text-gray-900 text-sm font-normal font-['Inter'] focus:outline-none focus:ring-2 focus:ring-gray-900 focus:border-gray-900 appearance-none cursor-pointer"
-                            >
-                              <option value="">Select passenger type</option>
-                              <option value="Mr">Mr</option>
-                              <option value="Mrs">Mrs</option>
-                              <option value="Ms">Ms</option>
-                              <option value="Master">Master</option>
-                            </select>
-                          )}
+                          render={({ field, fieldState }) => {
+                            const titleOptions: SelectionOption[] = [
+                              { label: "Mr", value: "Mr" },
+                              { label: "Mrs", value: "Mrs" },
+                              { label: "Miss", value: "Miss" },
+                              { label: "Ms", value: "Ms" },
+                            ];
+                            return (
+                              <Selection
+                                label="Passenger type"
+                                labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5"
+                                placeholder="Select passenger type"
+                                options={titleOptions}
+                                value={titleOptions.find(opt => opt.value === field.value) || null}
+                                onChange={(option) => field.onChange(option ? (option as SelectionOption).value : "")}
+                                error={fieldState.error?.message}
+                                required
+                                isClearable={false}
+                              />
+                            );
+                          }}
                         />
-                        {errors.passengers?.[leadIndex]?.Title && (
-                          <p className="text-red-600 text-xs mt-1">{errors.passengers[leadIndex]?.Title?.message}</p>
-                        )}
                       </div>
                     </div>
 

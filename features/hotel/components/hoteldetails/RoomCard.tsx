@@ -71,10 +71,10 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
       {/* Price & CTA */}
       <div className="flex-shrink-0 text-right">
         <div className="text-2xl font-bold text-gray-900">
-          ₹{Math.round(Number(room.TotalFare - room.TotalTax)).toLocaleString()}
+          ₹{Math.ceil(Number(room.TotalFare - room.TotalTax)).toLocaleString()}
         </div>
         <div className="text-base text-[#999999] mb-3.5">
-          +₹ {Math.round(Number(room.TotalTax)).toLocaleString()} taxes and charges
+          +₹ {Math.ceil(Number(room.TotalTax)).toLocaleString()} taxes and charges
         </div>
         <Button
           onClick={() => onSelect?.(room)}

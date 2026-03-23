@@ -24,7 +24,7 @@ interface SearchFormWrapperProps {
     onSearch?: () => void; // Optional callback for actions before navigate
 }
 
-export default function SearchFormWrapper({
+const SearchFormWrapper = ({
     initialDescription = '',
     initialCity = "",
     initialCountry = "",
@@ -37,7 +37,7 @@ export default function SearchFormWrapper({
     initialRooms = 1,
     isLoading = false,
     onSearch,
-}: SearchFormWrapperProps) {
+}: SearchFormWrapperProps) => {
     const router = useRouter();
     const searchParamsParams = useSearchParams();
 
@@ -184,3 +184,6 @@ export default function SearchFormWrapper({
         </div>
     );
 }
+
+
+export default SearchFormWrapper;

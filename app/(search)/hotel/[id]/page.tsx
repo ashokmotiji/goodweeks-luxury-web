@@ -185,7 +185,7 @@ const HotelDetailPage = () => {
     // ─── Success ──────────────────────────────────────────────────────────────
     return (
         <>
-            <div className="container mt-10 mb-5">
+            <div className="container pt-10 pb-5 bg-white sticky top-[60px] z-10">
                 <SearchFormWrapper
                     initialDescription={searchParams?.name || ''}
                     initialCity={searchParams?.city || ''}
@@ -199,7 +199,7 @@ const HotelDetailPage = () => {
                     initialRooms={searchParams?.rooms || 1}
                 />
             </div>
-            <main className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#fafafa]">
+            <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#fafafa]">
 
                 {/* Title */}
                 <div className="mb-4">
@@ -290,11 +290,11 @@ const HotelDetailPage = () => {
                     </div>
 
                     {/* Right Column */}
-                    <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 lg:sticky lg:top-20 self-start">
+                    <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 lg:sticky lg:top-50 self-start">
                         <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} />
                     </div>
                 </div>
-            </main>
+            </div>
         </>
     );
 };
