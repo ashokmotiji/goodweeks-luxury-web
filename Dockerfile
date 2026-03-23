@@ -1,35 +1,39 @@
-# Stage 1: Install dependencies
-FROM node:18-alpine AS deps
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --only=production
+# Stage 1: Build
+FROM node:20-alpine AS builder
 
-# Stage 2: Build the application
-FROM node:18-alpine AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
+# Set working directory
+WORKDIR /usr/src/app
+
+# Copy package.json and lock file
+COPY package.json package-lock.json ./
+
+# Install dependencies
+RUN npm ci
+
+# Copy all source files
 COPY . .
-ENV NEXT_TELEMETRY_DISABLED=1
+
+# Build Next.js app
 RUN npm run build
 
-# Stage 3: Production runner
-FROM node:18-alpine AS runner
-WORKDIR /app
+# Stage 2: Production image
+FROM node:20-alpine
+
+WORKDIR /usr/src/app
+
+# Copy only the build artifacts and package files
+COPY --from=builder /usr/src/app/package.json ./ 
+COPY --from=builder /usr/src/app/package-lock.json ./ 
+COPY --from=builder /usr/src/app/.next ./.next
+COPY --from=builder /usr/src/app/public ./public
+COPY --from=builder /usr/src/app/node_modules ./node_modules
+COPY --from=builder /usr/src/app/.env ./
+
+# Set environment
 ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
-COPY --from=builder /app/public ./public
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-USER nextjs
-
+# Expose port
 EXPOSE 3000
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
 
-CMD ["node", "server.js"]
+# Start the app
+CMD ["npm", "run", "start"]
