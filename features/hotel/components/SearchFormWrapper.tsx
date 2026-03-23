@@ -10,6 +10,7 @@ import Button from "@/components/ui/Button";
 import { LocationData } from "@/types/common";
 
 interface SearchFormWrapperProps {
+    initialDescription?: string;
     initialCity?: string;
     initialCountry?: string;
     initialHotelCode?: string;
@@ -24,6 +25,7 @@ interface SearchFormWrapperProps {
 }
 
 export default function SearchFormWrapper({
+    initialDescription = '',
     initialCity = "",
     initialCountry = "",
     initialHotelCode,
@@ -52,7 +54,7 @@ export default function SearchFormWrapper({
     const [guests, setGuests] = useState<GuestCounts>(() => {
         // Try to get detailed room data from URL parameters first
         const roomsDataStr = searchParamsParams.get('roomsData');
-        
+
         if (roomsDataStr) {
             try {
                 const roomsData = JSON.parse(roomsDataStr);
@@ -61,7 +63,7 @@ export default function SearchFormWrapper({
                 console.error('Failed to parse roomsData:', e);
             }
         }
-        
+
         // Fallback to aggregated data (backward compatibility)
         // Distribute guests evenly across rooms
         const rooms: any[] = [];
@@ -72,10 +74,10 @@ export default function SearchFormWrapper({
         for (let i = 0; i < initialRooms; i++) {
             const adultsInRoom = i === initialRooms - 1 ? remainingAdults : Math.ceil(remainingAdults / (initialRooms - i));
             remainingAdults -= adultsInRoom;
-            
+
             const childrenInRoom = i === initialRooms - 1 ? remainingChildren : Math.ceil(remainingChildren / (initialRooms - i));
             remainingChildren -= childrenInRoom;
-            
+
             const childrenAges: number[] = [];
             for (let j = 0; j < childrenInRoom; j++) {
                 childrenAges.push(initialChildrenAges[childrenAgeIndex] || 5);
@@ -94,10 +96,11 @@ export default function SearchFormWrapper({
     });
 
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>({
+        name: "",
         city: initialCity,
         country: initialCountry,
         state: "",
-        description: initialHotelCode && initialCity ? initialCity : `${initialCity}${initialCountry ? `, ${initialCountry}` : ""}`,
+        description: initialDescription,
         hotelCode: initialHotelCode || undefined,
     });
 
@@ -107,23 +110,23 @@ export default function SearchFormWrapper({
         if (onSearch) onSearch();
 
         const params = new URLSearchParams(searchParamsParams.toString());
-
         // Update params with new values
+        params.set("name", selectedLocation.name || "");
         params.set("city", selectedLocation.city || selectedLocation.description.split(",")[0].trim());
         params.set("country", selectedLocation.country || "");
         params.set("checkIn", dates.from.toISOString().split("T")[0]);
         params.set("checkOut", dates.to.toISOString().split("T")[0]);
-        
+
         // Convert room-based structure to URL parameters
         const totalAdults = guests.rooms.reduce((sum, room) => sum + room.adults, 0);
         const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
         const roomsParam = JSON.stringify(guests.rooms);
-        
+
         params.set("adults", String(totalAdults));
         params.set("children", String(totalChildren));
         params.set("rooms", String(guests.rooms.length));
         params.set("roomsData", roomsParam);
-        
+
         if (totalChildren > 0) {
             const allChildrenAges: number[] = [];
             guests.rooms.forEach(room => {

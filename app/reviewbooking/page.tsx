@@ -198,9 +198,8 @@ const ReviewBookingPage = () => {
   const checkInDate = new Date(preBookPayload.checkIn);
   const checkOutDate = new Date(preBookPayload.checkOut);
   const nights = Math.max(1, Math.ceil((checkOutDate.getTime() - checkInDate.getTime()) / (1000 * 3600 * 24)));
-
-  const basePrice = selectedRoom.TotalFare;
-  const tax = selectedRoom.TotalTax;
+  const basePrice = Math.ceil(selectedRoom.TotalFare) - Math.ceil(selectedRoom.TotalTax);
+  const tax = Math.ceil(selectedRoom.TotalTax);
   const total = basePrice + tax;
   const displayCurrency = "INR";
 
@@ -220,7 +219,7 @@ const ReviewBookingPage = () => {
     rooms: preBookPayload.noOfRooms,
     currency: displayCurrency,
     priceBreakdown: [
-      { label: `${Math.round(basePrice)} × ${nights} night${nights > 1 ? 's' : ''}`, value: basePrice },
+      { label: `${basePrice} × ${nights} night${nights > 1 ? 's' : ''}`, value: basePrice },
       { label: "Taxes & Fees", value: tax },
       { label: "Total", value: total, isTotal: true },
     ],

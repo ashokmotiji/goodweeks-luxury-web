@@ -50,6 +50,7 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
 // }
 
 interface ParsedSearchParams {
+    name: string;
     city: string;
     country: string;
     checkIn: string;
@@ -67,6 +68,7 @@ interface ParsedSearchParams {
 }
 
 function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
+    const name = params.get('name') || '';
     const city = params.get('city');
     const country = params.get('country');
     const checkIn = params.get('checkIn');
@@ -81,7 +83,7 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
     const children = parseInt(params.get('children') || '0', 10);
     const childrenAgesStr = params.get('childrenAges');
     let childrenAges: number[] = [];
-    
+
     if (childrenAgesStr) {
         childrenAges = childrenAgesStr.split(',').map(age => parseInt(age, 10));
     } else if (children > 0) {
@@ -92,7 +94,7 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
     // Parse room-based structure
     const roomsDataStr = params.get('roomsData');
     let rooms: Room[] = [];
-    
+
     if (roomsDataStr) {
         try {
             rooms = JSON.parse(roomsDataStr);
@@ -117,6 +119,7 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
     }
 
     return {
+        name: name,
         city: city || '',
         country: country || '',
         checkIn: checkIn || '',
@@ -226,9 +229,7 @@ const HotelPageContent = () => {
                 : ''
             ,
             hotelCode: parsedParams.hotelCode,
-            description: parsedParams.hotelCode
-                ? `${parsedParams.city}` // If it's a specific hotel, just show city or name
-                : `${parsedParams.city}${parsedParams.country ? `, ${parsedParams.country}` : ''}`,
+            description: parsedParams.name,
         } : null
     );
 
@@ -408,8 +409,9 @@ const HotelPageContent = () => {
         const totalAdults = guests.rooms.reduce((sum, room) => sum + room.adults, 0);
         const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
         const roomsParam = JSON.stringify(guests.rooms);
-        
+
         const paramsArr: Record<string, string> = {
+            name: location.name || '',
             city: location.city || location.description.split(',')[0].trim(),
             country: location.country || '',
             checkIn: dates.from.toISOString().split('T')[0],
@@ -505,8 +507,9 @@ const HotelPageContent = () => {
                                     const totalAdults = guests.rooms.reduce((sum, room) => sum + room.adults, 0);
                                     const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
                                     const roomsParam = JSON.stringify(guests.rooms);
-                                    
+
                                     const paramsArr: Record<string, string> = {
+                                        name: location.name || '',
                                         city: location.city || location.description.split(',')[0].trim(),
                                         country: location.country || '',
                                         checkIn: dates.from.toISOString().split('T')[0],

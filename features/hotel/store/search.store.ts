@@ -4,6 +4,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 interface SearchParams {
+    name: string;
     city: string;
     country: string;
     checkIn: string;

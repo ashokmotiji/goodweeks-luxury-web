@@ -75,6 +75,7 @@ const HotelDetailPage = () => {
             }
 
             setStoreSearchParams({
+                name: searchParamsParams.get('name') || '',
                 city,
                 country: searchParamsParams.get('country') || '',
                 checkIn,
@@ -94,6 +95,7 @@ const HotelDetailPage = () => {
         if (!searchParams) return '/hotel';
 
         const paramsArr: Record<string, string> = {
+            name: searchParams.name,
             city: searchParams.city,
             country: searchParams.country || '',
             checkIn: searchParams.checkIn,
@@ -185,6 +187,7 @@ const HotelDetailPage = () => {
         <>
             <div className="container mt-10 mb-5">
                 <SearchFormWrapper
+                    initialDescription={searchParams?.name || ''}
                     initialCity={searchParams?.city || ''}
                     initialCountry={searchParams?.country || ''}
                     initialHotelCode={hotelId}

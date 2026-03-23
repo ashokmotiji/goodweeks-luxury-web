@@ -97,6 +97,7 @@ const SearchBar = ({
       setInput(dest.name);
 
       onLocationSelect?.({
+        name: dest.name,
         city: dest.city,
         country: dest.country,
         state: dest.state,
@@ -110,6 +111,7 @@ const SearchBar = ({
       setInput(hotel.hotel_name);
 
       onLocationSelect?.({
+        name: hotel.hotel_name,
         city: hotel.city || "",
         country: hotel.country || "",
         state: "",

@@ -21,7 +21,7 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const { setBookingData } = useBookingStore();
 
     // Get nightly rate from selected room or default
-    const nightlyRate = selectedRoom ? Math.round(selectedRoom.TotalFare - selectedRoom.TotalTax) : 6500;
+    const nightlyRate = selectedRoom ? Math.ceil(selectedRoom.TotalFare - selectedRoom.TotalTax) : 0;
 
     // Get dates from searchParams
     const checkInDate = searchParams?.checkIn ? new Date(searchParams.checkIn) : null;
@@ -45,7 +45,7 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const rooms = searchParams?.rooms || 1;
 
     // Calculations
-    const taxes = Math.round(Number(selectedRoom?.TotalTax)) || 0;
+    const taxes = Math.ceil(Number(selectedRoom?.TotalTax)) || 0;
     const total = nightlyRate + taxes;
 
     const handleBookNow = () => {
