@@ -5,11 +5,17 @@ import Image from "next/image";
 import ImageGallery from "react-image-gallery";
 import "react-image-gallery/styles/image-gallery.css";
 
-export interface PhotoGalleryProps {
-  images: string[];
+export interface PhotoImage {
+  src: string;
+  alt: string;
+  large?: boolean;
 }
 
-// Map string[] to react-image-gallery format
+export interface PhotoGalleryProps {
+  images: (string | PhotoImage)[];
+}
+
+// Map string[] or PhotoImage[] to react-image-gallery format
 interface GalleryImage {
   original: string;
   thumbnail: string;
@@ -23,17 +29,22 @@ const PhotoGallery = ({ images }: PhotoGalleryProps) => {
 
   if (!images || images.length === 0) return null;
 
+  // Normalize images to always be PhotoImage objects
+  const normalizedImages: PhotoImage[] = images.map((img, index) => 
+    typeof img === 'string' ? { src: img, alt: `Hotel photo ${index + 1}` } : img
+  );
+
   // Map all images to gallery format
-  const galleryImages: GalleryImage[] = images.map((src, index) => ({
-    original: src,
-    thumbnail: src,
-    originalAlt: `Hotel photo ${index + 1}`,
+  const galleryImages: GalleryImage[] = normalizedImages.map((img, index) => ({
+    original: img.src,
+    thumbnail: img.src,
+    originalAlt: img.alt || `Hotel photo ${index + 1}`,
     thumbnailAlt: `Thumbnail ${index + 1}`,
   }));
 
   // Show first 5 images in grid
-  const visibleImages = images.slice(0, 5);
-  const remaining = images.length - 5;
+  const visibleImages = normalizedImages.slice(0, 5);
+  const remaining = normalizedImages.length - 5;
 
   const openGallery = (index: number) => {
     setActiveIndex(index);
@@ -69,8 +80,8 @@ const PhotoGallery = ({ images }: PhotoGalleryProps) => {
           onClick={() => openGallery(0)}
         >
           <Image
-            src={visibleImages[0]}
-            alt="Hotel main"
+            src={visibleImages[0].src}
+            alt={visibleImages[0].alt || "Hotel main"}
             fill
             className="object-cover group-hover:brightness-90 transition-all"
             sizes="50vw"
@@ -78,15 +89,15 @@ const PhotoGallery = ({ images }: PhotoGalleryProps) => {
           />
         </div>
         {/* Other images */}
-        {visibleImages.slice(1).map((src, i) => (
+        {visibleImages.slice(1).map((img, i) => (
           <div
             key={i}
             className="relative aspect-[4/3] cursor-pointer group"
             onClick={() => openGallery(i + 1)}
           >
             <Image
-              src={src}
-              alt={`Hotel ${i + 2}`}
+              src={img.src}
+              alt={img.alt || `Hotel ${i + 2}`}
               fill
               className="object-cover group-hover:brightness-90 transition-all"
               sizes="25vw"
@@ -115,7 +126,7 @@ const PhotoGallery = ({ images }: PhotoGalleryProps) => {
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-black/80 flex-shrink-0">
             <div className="text-white/90 text-sm font-medium">
-              {activeIndex + 1} / {images.length}
+              {activeIndex + 1} / {normalizedImages.length}
             </div>
             <button
               onClick={closeGallery}
