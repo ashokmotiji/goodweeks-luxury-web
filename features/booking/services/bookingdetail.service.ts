@@ -3,6 +3,10 @@ import type {
   BookingsResponse, 
   BookingsQueryParams
 } from '@/features/booking/types/hotelbookingcard.types';
+import type {
+  BookingDetailRequest,
+  BookingDetailResponse
+} from '@/features/booking/types/bookingdetail.types';
 
 export const getBookingsList = async (params: BookingsQueryParams = {}): Promise<BookingsResponse> => {
   const queryParams = new URLSearchParams();
@@ -17,6 +21,11 @@ export const getBookingsList = async (params: BookingsQueryParams = {}): Promise
   const endpoint = queryString ? `/tbo/list-bookings?${queryString}` : '/tbo/list-bookings';
   
   const response = await apiGet<BookingsResponse>(endpoint);
+  return response;
+};
+
+export const getBookingDetails = async (bookingId: string): Promise<BookingDetailResponse> => {
+  const response = await apiPost<BookingDetailResponse>('/tbo/booking-details', { BookingId: bookingId });
   return response;
 };
 
@@ -42,3 +51,5 @@ export const cancelBooking = async (bookingId: string): Promise<CancelBookingRes
   const response = await apiPost<CancelBookingResponse>('/tbo/cancel-booking', requestBody);
   return response;
 };
+
+

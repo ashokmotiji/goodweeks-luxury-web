@@ -1,10 +1,10 @@
 export interface PreBookRequest {
     BookingCode: string;
     hotelCode: string;
-    // hotelName: string;
-    // hotelAddress: string;
-    // starRating: number;
-    // imageUrl: string;
+    hotelName: string;
+    hotelAddress: string;
+    starRating: number;
+    imageUrl: string;
     // phone: string;
     // email: string;
     // website: string;

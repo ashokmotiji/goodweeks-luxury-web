@@ -121,14 +121,14 @@ const HotelBookingCard: React.FC<HotelBookingCardProps> = ({
 
       {/* ── CTA Button ── */}
       <div className="flex items-center gap-2">
-        {status === "confirmed" && onCancelBooking && (
+        {/* {status === "confirmed" && onCancelBooking && (
           <Button
             onClick={onCancelBooking}
             className="bg-red-800 text-red-50 text-sm font-medium px-4 py-3 rounded-xl hover:bg-red-900"
           >
             Cancel Booking
           </Button>
-        )}
+        )} */}
         <Button
           onClick={onViewDetails}
           className="bg-black text-white text-sm font-medium px-6 py-3 rounded-xl hover:bg-gray-800"

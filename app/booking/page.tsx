@@ -75,7 +75,7 @@ const BookingContent = () => {
   const handleViewDetails = (bookingId: string) => {
     console.log(`Viewing details for booking: ${bookingId}`);
     // TODO: Navigate to booking details page
-    router.push(`/hotel/${bookingId}`);
+    router.push(`/bookingdetails/${bookingId}`);
   };
 
   const handleCancelBooking = (bookingId: string) => {
@@ -164,7 +164,7 @@ const BookingContent = () => {
               currency={item.currency}
               status={item.booking_status as BookingStatus}
               ctaLabel={CTA_LABEL[item.booking_status as BookingStatus]}
-              onViewDetails={() => handleViewDetails(item.booking_code)}
+              onViewDetails={() => handleViewDetails(item.tbo_booking_id)}
               onCancelBooking={() => handleCancelBooking(item.tbo_booking_id)}
             />
           ))
