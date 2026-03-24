@@ -24,6 +24,7 @@ import {
     DetailSkeleton
 } from "@/features/hotel/components/hoteldetails";
 import SearchFormWrapper from "@/features/hotel/components/SearchFormWrapper";
+import GoogleMap from "@/components/ui/GoogleMap";
 
 // ─── Main Page Component ──────────────────────────────────────────────────────
 
@@ -276,6 +277,18 @@ const HotelDetailPage = () => {
                                     onRoomSelect={handleRoomSelect}
                                     onRoomsLoaded={handleRoomsLoaded}
                                     onShowCancellationPolicy={handleShowCancellationPolicy}
+                                />
+                            </section>
+                        )}
+
+                        {/* Hotel Location Map */}
+                        {hotel.Latitude && hotel.Longitude && (
+                            <section className="mb-8">
+                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Location</h3>
+                                <GoogleMap
+                                    latitude={Number(hotel.Latitude)}
+                                    longitude={Number(hotel.Longitude)}
+                                    zoom={15}
                                 />
                             </section>
                         )}
