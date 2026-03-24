@@ -136,9 +136,9 @@ export const FilterSidebar = ({
     (filters.refundable ? 1 : 0);
 
   const content = (
-    <div className="space-y-0">
+    <>
       {/* Header */}
-      <div className="flex items-center justify-between mb-4">
+      <div className="flex items-center justify-between p-4">
         <h2 className="text-base font-semibold text-gray-900">Filters</h2>
         {activeCount > 0 && (
           <button
@@ -150,65 +150,68 @@ export const FilterSidebar = ({
         )}
       </div>
 
-      {/* Price per night */}
-      <div>
-        <SectionTitle>Price per night</SectionTitle>
-        <RangeSlider
-          min={0}
-          max={pMax}
-          value={filters.priceRange}
-          onChange={(value) => onChange({ ...filters, priceRange: value })}
-          step={100}
-        />
-      </div>
+      {/* Scrollable filter sections */}
+      <div className="overflow-y-auto overflow-x-hidden flex-1 p-4">
+        {/* Price per night */}
+        <div>
+          <SectionTitle>Price per night</SectionTitle>
+          <RangeSlider
+            min={0}
+            max={pMax}
+            value={filters.priceRange}
+            onChange={(value) => onChange({ ...filters, priceRange: value })}
+            step={100}
+          />
+        </div>
 
-      <Divider />
+        <Divider />
 
-      {/* Property Rating */}
-      <div>
-        <SectionTitle>Property rating</SectionTitle>
-        <div className="space-y-1.5">
-          {PROPERTY_RATINGS.map(({ label, count }) => (
-            <CheckboxItem
-              key={label}
-              label={label}
-              checked={isChecked("propertyRating", label)}
-              onChange={() => toggleArrayItem("propertyRating", label)}
-              count={count}
-            />
-          ))}
+        {/* Property Rating */}
+        <div>
+          <SectionTitle>Property rating</SectionTitle>
+          <div className="space-y-1.5">
+            {PROPERTY_RATINGS.map(({ label, count }) => (
+              <CheckboxItem
+                key={label}
+                label={label}
+                checked={isChecked("propertyRating", label)}
+                onChange={() => toggleArrayItem("propertyRating", label)}
+                count={count}
+              />
+            ))}
+          </div>
+        </div>
+
+        <Divider />
+
+        {/* Meal Plan */}
+        <div>
+          <SectionTitle>Meal Plan</SectionTitle>
+          <div className="space-y-1.5">
+            {MEAL_PLANS.map((item) => (
+              <CheckboxItem
+                key={item}
+                label={item}
+                checked={isChecked("mealPlan", item)}
+                onChange={() => toggleArrayItem("mealPlan", item)}
+              />
+            ))}
+          </div>
+        </div>
+
+        <Divider />
+
+        {/* Refundable */}
+        <div>
+          <SectionTitle>Refundable</SectionTitle>
+          <CheckboxItem
+            label="Fully Refundable"
+            checked={filters.refundable}
+            onChange={(checked) => onChange({ ...filters, refundable: checked })}
+          />
         </div>
       </div>
-
-      <Divider />
-
-      {/* Meal Plan */}
-      <div>
-        <SectionTitle>Meal Plan</SectionTitle>
-        <div className="space-y-1.5">
-          {MEAL_PLANS.map((item) => (
-            <CheckboxItem
-              key={item}
-              label={item}
-              checked={isChecked("mealPlan", item)}
-              onChange={() => toggleArrayItem("mealPlan", item)}
-            />
-          ))}
-        </div>
-      </div>
-
-      <Divider />
-
-      {/* Refundable */}
-      <div>
-        <SectionTitle>Refundable</SectionTitle>
-        <CheckboxItem
-          label="Fully Refundable"
-          checked={filters.refundable}
-          onChange={(checked) => onChange({ ...filters, refundable: checked })}
-        />
-      </div>
-    </div>
+    </>
   );
 
   return (
@@ -278,7 +281,7 @@ export const FilterSidebar = ({
 
       {/* Desktop sidebar */}
       <aside
-        className={`hidden lg:block w-52 flex-shrink-0 bg-white rounded-xl border border-gray-100 p-4 overflow-y-auto max-h-[calc(100vh-120px)] sticky top-6 ${className}`}
+        className={`hidden lg:flex flex-col w-80 flex-shrink-0 bg-white rounded-xl border border-gray-100 max-h-[calc(100vh-400px)] sticky top-6 ${className}`}
       >
         {content}
       </aside>

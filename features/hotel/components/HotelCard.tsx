@@ -34,6 +34,8 @@ export interface HotelCardProps {
   href?: string;
   onBook?: (id: string | number) => void;
   className?: string;
+  latitude?: number;
+  longitude?: number;
 }
 
 // ─── Star Rating ──────────────────────────────────────────────────────────────
@@ -98,6 +100,7 @@ const HotelCard = ({
 }: HotelCardProps) => {
   const cardContent = (
     <div
+      data-hotel-id={id}
       className={`bg-white rounded-xl overflow-hidden border border-gray-100 hover:border-gray-300 hover:shadow-md transition-all duration-200 group flex flex-col h-full ${className}`}
     >
       {/* Image */}

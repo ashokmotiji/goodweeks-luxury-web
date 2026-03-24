@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, Suspense, useCallback } from "react";
+import { useState, useMemo, useEffect, Suspense, useCallback, useRef } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import FilterSidebar, {
     FilterState,
@@ -8,7 +8,7 @@ import FilterSidebar, {
 } from "@/features/hotel/components/FilterSidebar";
 import HotelGrid from "@/features/hotel/components/HotelGrid";
 import { HotelCardProps } from "@/features/hotel/components/HotelCard";
-import { ArrowDownUp, Building2, AlertCircle, RefreshCw } from "lucide-react";
+import { AlertCircle, RefreshCw, Building2 } from "lucide-react";
 import { DateRange } from "@/components/form/DateRangePicker";
 import HotelSearch from "@/components/ui/HotelSearch";
 import { LocationData } from "@/types/common";
@@ -17,10 +17,10 @@ import { searchHotels } from "@/features/hotel/services/search.service";
 import { SearchRequest, HotelResultItem } from "@/features/hotel/types/search.types";
 import { useSearchStore } from "@/features/hotel/store/search.store";
 import Button from "@/components/ui/Button";
+import GoogleMap from "@/components/ui/GoogleMap";
+import type { SortOption } from "@/features/hotel/components/HotelGrid";
 
 // ─── Sort options ─────────────────────────────────────────────────────────────
-
-type SortOption = "recommended" | "price_asc" | "price_desc" | "rating";
 
 const SORT_OPTIONS: { value: SortOption; label: string }[] = [
     { value: "recommended", label: "Recommended" },
@@ -28,7 +28,6 @@ const SORT_OPTIONS: { value: SortOption; label: string }[] = [
     { value: "price_desc", label: "Price: High to Low" },
     { value: "rating", label: "Top Rated" },
 ];
-
 // ─── Param validation ─────────────────────────────────────────────────────────
 
 // interface SearchParams {
@@ -139,7 +138,7 @@ function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
 
 // ─── Transform API result to card props ───────────────────────────────────────
 
-function transformHotelResult(hotel: HotelResultItem, city: string, country: string): HotelCardProps {
+const transformHotelResult = (hotel: HotelResultItem, city: string, country: string): HotelCardProps => {
     return {
         id: hotel.HotelCode,
         name: hotel.hotel_details?.hotel_name || 'Hotel',
@@ -151,6 +150,8 @@ function transformHotelResult(hotel: HotelResultItem, city: string, country: str
         imageUrl: hotel.hotel_details?.image_url || '',
         amenities: hotel.hotel_details?.hotel_facilities || [],
         href: `/hotel/${hotel.HotelCode}`,
+        latitude: hotel.hotel_details?.latitude ? parseFloat(hotel.hotel_details.latitude) : undefined,
+        longitude: hotel.hotel_details?.longitude ? parseFloat(hotel.hotel_details.longitude) : undefined,
     };
 }
 
@@ -197,11 +198,12 @@ const HotelPageContent = () => {
         refundable: parsedParams?.refundable ?? false,
     }));
     const [sortBy, setSortBy] = useState<SortOption>("recommended");
-    const [sortOpen, setSortOpen] = useState(false);
     const [isLoading, setIsLoading] = useState(false);
     const [hotels, setHotels] = useState<HotelCardProps[]>([]);
     const [searchError, setSearchError] = useState<string | null>(null);
     const [maxPrice, setMaxPrice] = useState(50000);
+    const hotelGridRef = useRef<HTMLDivElement>(null);
+    const [visibleHotelIds, setVisibleHotelIds] = useState<Set<string | number>>(new Set());
 
     // Search bar state — prefilled from URL params
     const [dates, setDates] = useState<DateRange | undefined>(() => {
@@ -388,6 +390,53 @@ const HotelPageContent = () => {
         return results;
     }, [hotels, filters, sortBy]);
 
+    // ─── Intersection Observer for visible hotels ─────────────────────────────
+    useEffect(() => {
+        if (!hotelGridRef.current || filteredHotels.length === 0) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                setVisibleHotelIds((prev) => {
+                    const newSet = new Set(prev);
+                    entries.forEach((entry) => {
+                        const hotelId = entry.target.getAttribute("data-hotel-id");
+                        if (hotelId) {
+                            if (entry.isIntersecting) {
+                                newSet.add(hotelId);
+                            } else {
+                                newSet.delete(hotelId);
+                            }
+                        }
+                    });
+                    return newSet;
+                });
+            },
+            {
+                root: null,
+                rootMargin: "0px",
+                threshold: 0.5, // Trigger when 50% of the element is visible
+            }
+        );
+
+        // Observe all hotel card elements
+        const hotelCards = hotelGridRef.current.querySelectorAll("[data-hotel-id]");
+        hotelCards.forEach((card) => observer.observe(card));
+
+        return () => observer.disconnect();
+    }, [filteredHotels]);
+
+    // Compute visible hotel locations for the map
+    const visibleHotelLocations = useMemo(() => {
+        return filteredHotels
+            .filter((hotel) => visibleHotelIds.has(hotel.id))
+            .filter((hotel) => hotel.latitude !== undefined && hotel.longitude !== undefined)
+            .map((hotel) => ({
+                lat: hotel.latitude!,
+                lng: hotel.longitude!,
+                title: hotel.name,
+            }));
+    }, [filteredHotels, visibleHotelIds]);
+
     const handleBook = (id: string | number) => {
         router.push(`/hotel/${id}`);
     };
@@ -486,16 +535,6 @@ const HotelPageContent = () => {
             <div className="relative z-30 bg-gradient-to-br from-[#0A0A0A] via-[#1A1A1A] to-[#2A2A2A]">
                 <div className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 flex flex-col items-center">
 
-                    <div className="text-center mb-6">
-                        <h1 className="text-white font-bold text-xl sm:text-2xl md:text-3xl">
-                            Hotels in {parsedParams.city}
-                        </h1>
-                        <p className="mt-1 text-white/60 text-sm">
-                            {parsedParams.checkIn} → {parsedParams.checkOut} · {parsedParams.adults} adult{parsedParams.adults !== 1 ? 's' : ''}
-                            {parsedParams.children > 0 ? `, ${parsedParams.children} children` : ''}
-                        </p>
-                    </div>
-
                     <div className="w-full max-w-5xl xl:max-w-6xl">
                         <div className="bg-white/95 backdrop-blur-lg rounded-2xl 
                             shadow-[0_20px_50px_-15px_rgba(0,0,0,0.3)]
@@ -549,65 +588,6 @@ const HotelPageContent = () => {
 
             {/* ───────── Results Section ───────── */}
             <div className="container pt-4 pb-4 md:pt-[30px] md:pb-[30px]">
-                {/* Top bar */}
-                <div className="flex items-center justify-between mb-5">
-                    <div>
-                        {searchError ? (
-                            <p className="text-sm text-red-500 font-medium">{searchError}</p>
-                        ) : (
-                            <p className="text-sm text-gray-600">
-                                {isLoading ? (
-                                    <span className="text-gray-400">Searching hotels...</span>
-                                ) : (
-                                    <>
-                                        <span className="font-semibold text-gray-900">
-                                            {filteredHotels.length}
-                                        </span>{" "}
-                                        properties found in {parsedParams.city}
-                                    </>
-                                )}
-                            </p>
-                        )}
-                    </div>
-
-                    {/* Sort dropdown */}
-                    <div className="relative">
-                        <Button
-                            onClick={() => setSortOpen((v) => !v)}
-                            size="md"
-                            icon={<ArrowDownUp size={16} />}
-                            className="!flex !items-center !gap-2 !border !border-gray-200 !bg-white !rounded-lg !px-3 !py-2 !text-sm !font-medium !text-gray-700 hover:!border-gray-400 transition-colors"
-                        >
-                            Sort
-                        </Button>
-                        {sortOpen && (
-                            <>
-                                <div
-                                    className="fixed inset-0 z-10"
-                                    onClick={() => setSortOpen(false)}
-                                />
-                                <div className="absolute right-0 top-full mt-1 z-20 bg-white border border-gray-200 rounded-xl shadow-lg py-1 w-48">
-                                    {SORT_OPTIONS.map((opt) => (
-                                        <button
-                                            key={opt.value}
-                                            onClick={() => {
-                                                setSortBy(opt.value);
-                                                setSortOpen(false);
-                                            }}
-                                            className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 cursor-pointer ${sortBy === opt.value
-                                                ? "font-semibold text-gray-900"
-                                                : "text-gray-700"
-                                                }`}
-                                        >
-                                            {opt.label}
-                                        </button>
-                                    ))}
-                                </div>
-                            </>
-                        )}
-                    </div>
-                </div>
-
                 {/* Error state */}
                 {searchError && !isLoading && (
                     <ErrorBanner message={searchError} onRetry={fetchHotels} />
@@ -616,13 +596,39 @@ const HotelPageContent = () => {
                 {/* Results layout */}
                 {!searchError && (
                     <div className="flex gap-6 items-start">
-                        <FilterSidebar
-                            filters={filters}
-                            onChange={handleFilterChange}
-                            maxPrice={maxPrice}
-                        />
+                        {/* Left sidebar with map and filters - Desktop */}
+                        <div className="hidden lg:flex flex-col w-80 flex-shrink-0 gap-4 sticky top-20">
+                            {/* Google Map showing visible hotels */}
+                            {visibleHotelLocations.length > 0 && (
+                                <GoogleMap
+                                    locations={visibleHotelLocations}
+                                    zoom={12}
+                                    className="rounded-lg overflow-hidden"
+                                />
+                            )}
+                            <FilterSidebar
+                                filters={filters}
+                                onChange={handleFilterChange}
+                                maxPrice={maxPrice}
+                            />
+                        </div>
+                        {/* Mobile FilterSidebar - only shows mobile toggle */}
+                        <div className="lg:hidden">
+                            <FilterSidebar
+                                filters={filters}
+                                onChange={handleFilterChange}
+                                maxPrice={maxPrice}
+                            />
+                        </div>
                         <div className="flex-1 min-w-0">
-                            <HotelGrid hotels={filteredHotels} loading={isLoading} onBook={handleBook} />
+                            <HotelGrid
+                                ref={hotelGridRef}
+                                hotels={filteredHotels}
+                                loading={isLoading}
+                                onBook={handleBook}
+                                sortBy={sortBy}
+                                onSortChange={setSortBy}
+                            />
                         </div>
                     </div>
                 )}
