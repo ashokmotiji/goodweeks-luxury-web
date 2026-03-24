@@ -598,14 +598,11 @@ const HotelPageContent = () => {
                     <div className="flex gap-6 items-start">
                         {/* Left sidebar with map and filters - Desktop */}
                         <div className="hidden lg:flex flex-col w-80 flex-shrink-0 gap-4 sticky top-20">
-                            {/* Google Map showing visible hotels */}
-                            {visibleHotelLocations.length > 0 && (
-                                <GoogleMap
-                                    locations={visibleHotelLocations}
-                                    zoom={12}
-                                    className="rounded-lg overflow-hidden"
-                                />
-                            )}
+                            <GoogleMap
+                                locations={visibleHotelLocations}
+                                zoom={12}
+                                className="rounded-lg overflow-hidden"
+                            />
                             <FilterSidebar
                                 filters={filters}
                                 onChange={handleFilterChange}
