@@ -13,6 +13,7 @@ import GuestInfoCard       from "@/features/booking/bookingdetails/Guestinfocard
 import PricingSummaryCard  from "@/features/booking/bookingdetails/Pricingsummarycard";
 import CancelBookingDialog from "@/features/booking/bookingdetails/Cancelbookingdialog";
 import { FacilitiesGrid } from "@/features/hotel/components/hoteldetails";
+import GoogleMap from "@/components/ui/GoogleMap";
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
@@ -106,6 +107,17 @@ const BookingDetailsPage = () => {
                         <PropertyOverview data={data} />
                         {/* <AmenitiesSection amenities={room?.Amenities ?? []} /> */}
                         <FacilitiesGrid facilities={room?.Amenities ?? []} />
+                        {/* Hotel Location Map */}
+                        {data.HotelInfo?.Latitude && data.HotelInfo?.Longitude && (
+                            <section className="mb-8 mt-8">
+                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Location</h3>
+                                <GoogleMap
+                                    latitude={Number(data.HotelInfo?.Latitude)}
+                                    longitude={Number(data.HotelInfo?.Longitude)}
+                                    zoom={15}
+                                />
+                            </section>
+                        )}
                         <HotelDetails     data={data} currency={currency} />
                     </div>
 
