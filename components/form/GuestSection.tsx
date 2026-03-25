@@ -20,6 +20,8 @@ export interface GuestSelectorProps {
   onChange?: (guests: GuestCounts) => void;
   minAdults?: number;
   maxGuests?: number;
+  maxAdults?: number;
+  maxChildren?: number;
   label?: string;
   className?: string;
 }
@@ -34,7 +36,9 @@ const GuestSelector = ({
   value,
   onChange,
   minAdults = 1,
-  maxGuests = 16,
+  maxAdults = 8,
+  maxChildren = 4,
+  maxGuests = 12,
   label = "Rooms & Guests",
   className = "",
 }: GuestSelectorProps) => {
@@ -262,8 +266,9 @@ const GuestSelector = ({
                   </button>
                   <span className="w-8 text-center font-medium">{room.adults}</span>
                   <button
-                    onClick={() => updateRoom(room.id, 'adults', room.adults + 1)}
-                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400"
+                    onClick={() => updateRoom(room.id, 'adults', Math.min(maxAdults, room.adults + 1))}
+                    disabled={room.adults >= maxAdults}
+                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400 disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <Plus size={16} />
                   </button>
@@ -274,7 +279,7 @@ const GuestSelector = ({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium text-gray-900">Children</p>
-                  <p className="text-sm text-gray-500">Below 2 years</p>
+                  <p className="text-sm text-gray-500">Ages 2-12 years</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <button
@@ -286,13 +291,45 @@ const GuestSelector = ({
                   </button>
                   <span className="w-8 text-center font-medium">{room.children}</span>
                   <button
-                    onClick={() => updateRoom(room.id, 'children', room.children + 1)}
-                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400"
+                    onClick={() => updateRoom(room.id, 'children', Math.min(maxChildren, room.children + 1))}
+                    disabled={room.children >= maxChildren}
+                    className="w-8 h-8 rounded-full border border-gray-300 flex items-center justify-center text-gray-600 hover:border-gray-400 disabled:opacity-30 disabled:cursor-not-allowed"
                   >
                     <Plus size={16} />
                   </button>
                 </div>
               </div>
+
+              {/* Children Ages */}
+              {room.children > 0 && (
+                <div className="space-y-3">
+                  <p className="text-sm font-medium text-gray-700">Children ages</p>
+                  {Array.from({ length: room.children }, (_, index) => (
+                    <div key={index} className="flex items-center justify-between">
+                      <span className="text-sm text-gray-600">Child {index + 1}</span>
+                      <select
+                        value={room.childrenAges[index] || 5}
+                        onChange={(e) => updateChildAge(room.id, index, parseInt(e.target.value))}
+                        className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
+                      >
+                        <option value="0">Under 1 year</option>
+                        <option value="1">1 year</option>
+                        <option value="2">2 years</option>
+                        <option value="3">3 years</option>
+                        <option value="4">4 years</option>
+                        <option value="5">5 years</option>
+                        <option value="6">6 years</option>
+                        <option value="7">7 years</option>
+                        <option value="8">8 years</option>
+                        <option value="9">9 years</option>
+                        <option value="10">10 years</option>
+                        <option value="11">11 years</option>
+                        <option value="12">12 years</option>
+                      </select>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           ))}
 
