@@ -50,6 +50,10 @@ const ReviewBookingPage = () => {
     const autoPreBook = async () => {
       setIsProcessing(true);
       setBookingError(null);
+      
+      console.log("Debug - Review Booking - preBookPayload:", preBookPayload);
+      console.log("Debug - Review Booking - imageUrl in payload:", preBookPayload?.imageUrl);
+      
       try {
         const response = await prebookRoom(preBookPayload);
 

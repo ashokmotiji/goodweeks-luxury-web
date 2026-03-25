@@ -19,6 +19,7 @@ import { useSearchStore } from "@/features/hotel/store/search.store";
 import Button from "@/components/ui/Button";
 import GoogleMap from "@/components/ui/GoogleMap";
 import type { SortOption } from "@/features/hotel/components/HotelGrid";
+import notify from "@/components/toastnotification/Notify";
 
 // ─── Sort options ─────────────────────────────────────────────────────────────
 
@@ -356,6 +357,7 @@ const HotelPageContent = () => {
             }
         } catch (error: any) {
             console.error('Hotel search failed:', error);
+            notify('Hotel search failed', error?.message || error?.body?.message || 'Something went wrong. Please try again.');   
             const message = error?.message || error?.body?.message || 'Something went wrong. Please try again.';
             setSearchError(message);
             setHotels([]);

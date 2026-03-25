@@ -168,13 +168,21 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     if (!searchParams) return;
 
     // Construct the payload to be passed to Review Booking
+    const imageUrl = hotelDetails.Image || 
+                     (hotelDetails.Images && hotelDetails.Images[0]) || 
+                     `https://picsum.photos/seed/${hotelDetails.HotelCode || 'hotel'}/400/300.jpg` || // Fallback with hotel code
+                     "";
+    console.log("Debug - imageUrl being set:", imageUrl);
+    console.log("Debug - hotelDetails.Image:", hotelDetails.Image);
+    console.log("Debug - hotelDetails.Images:", hotelDetails.Images);
+    
     const payload: PreBookRequest = {
       BookingCode: room.BookingCode,
       hotelCode: hotelDetails.HotelCode || hotelCode,
-      // hotelName: hotelDetails.HotelName,
-      // hotelAddress: hotelDetails.Address,
-      // starRating: parseInt(hotelDetails.HotelRating) || 5,
-      // imageUrl: hotelDetails.Image || (hotelDetails.Images && hotelDetails.Images[0]) || "",
+      hotelName: hotelDetails.HotelName,
+      hotelAddress: hotelDetails.Address,
+      starRating: parseInt(hotelDetails.HotelRating) || 5,
+      imageUrl: imageUrl,
       // phone: hotelDetails.PhoneNumber || "",
       // email: hotelDetails.Email || "",
       // website: hotelDetails.HotelWebsiteUrl || "",
@@ -187,6 +195,8 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
       noOfRooms: searchParams.rooms || 1,
       // guestNationality: "IN"
     };
+
+    console.log("Debug - Final payload:", payload);
 
     // Save details to the store WITHOUT calling PreBook API
     // The PreBook API will be triggered on Review Booking page
