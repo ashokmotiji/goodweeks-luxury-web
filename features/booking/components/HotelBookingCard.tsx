@@ -35,7 +35,7 @@ const HotelBookingCard: React.FC<HotelBookingCardProps> = ({
 
   return (
     <div
-      className={`flex items-center gap-5 rounded-2xl border border-gray-200 bg-[#FFFFFF] p-4 shadow-[0_10px_25px_rgba(0,0,0,0.10)] transition overflow-x-auto ${className}`}
+      className={`flex items-center gap-5 rounded-2xl border border-gray-200 bg-[#FFFFFF] p-4 shadow-[0_10px_25px_rgba(0,0,0,0.11)] transition overflow-x-auto ${className}`}
       style={{ fontFamily: "'DM Sans', 'Segoe UI', sans-serif" }}
     >
 

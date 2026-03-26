@@ -15,7 +15,7 @@ import notify from "@/components/toastnotification/Notify";
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const isValidTab = (value: string | null): value is BookingStatus =>
-  ["confirmed", "pending", "cancelled"].includes(value ?? "");
+  ["confirmed", "completed", "cancelled"].includes(value ?? "");
 
 // ─── Content Component using SearchParams ─────────────────────────────────────
 
@@ -71,6 +71,8 @@ const BookingContent = () => {
     () => bookings.filter((b) => b.booking_status === activeTab),
     [bookings, activeTab]
   );
+
+  console.log("filteredBookings", filteredBookings)
 
   const handleViewDetails = (bookingId: string) => {
     console.log(`Viewing details for booking: ${bookingId}`);
