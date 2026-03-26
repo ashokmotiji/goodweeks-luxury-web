@@ -79,7 +79,7 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
         <Button
           onClick={() => onSelect?.(room)}
           size="sm"
-          className="!bg-gray-900 !text-white !px-10 !py-4 !text-lg !font-medium !rounded-[10px]"
+          className="!bg-gray-900 !text-white !px-10 !py-3.5 !text-lg !font-medium !rounded-[10px]"
         >
           Select Room
         </Button>
