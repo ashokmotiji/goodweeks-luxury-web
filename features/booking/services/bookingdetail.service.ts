@@ -41,6 +41,11 @@ export interface CancelBookingResponse {
   data?: any;
 }
 
+export interface GetCancelBookingRequest {
+  ChangeRequestId: string;
+  bookingId: string;
+}
+
 export const cancelBooking = async (bookingId: string): Promise<CancelBookingResponse> => {
   const requestBody: CancelBookingRequest = {
     BookingId: bookingId,
@@ -52,4 +57,8 @@ export const cancelBooking = async (bookingId: string): Promise<CancelBookingRes
   return response;
 };
 
+export const getCancelBooking = async (requestBody: GetCancelBookingRequest): Promise<any> => {
+  const response = await apiPost<any>('/tbo/get-cancel-booking', requestBody);
+  return response;
+};
 

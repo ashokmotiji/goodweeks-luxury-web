@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import { getBookingDetails, cancelBooking } from "@/features/booking/services/bookingdetail.service";
+import { getBookingDetails, cancelBooking, getCancelBooking } from "@/features/booking/services/bookingdetail.service";
 import { BookingDetailResponse } from "@/features/booking/types/bookingdetail.types";
 
 import { calcNights } from "@/features/booking/utils/Booking.utils";
@@ -72,6 +72,11 @@ const BookingDetailsPage = () => {
             setIsCancelling(true);
             const response = await cancelBooking(bookingId);
             if (response.success) {
+                const getCancelResponse = await getCancelBooking({
+                    ChangeRequestId: response.data?.ChangeRequestId || "",
+                    bookingId: bookingId
+                });
+                console.log('Get cancel booking response:', getCancelResponse);
                 setShowCancelDialog(false);
                 await fetchBookingDetails();
             } else {
