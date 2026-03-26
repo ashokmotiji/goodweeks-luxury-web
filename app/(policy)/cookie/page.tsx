@@ -27,7 +27,7 @@ const CookiePolicyPage = () => {
               {section.paragraphs?.map((para, i) => (
                 <p
                   key={i}
-                  className="text-[15px] leading-7 text-gray-600 mb-1 last:mb-0"
+                  className="text-[15px] leading-[19px] text-gray-600 mb-1 last:mb-0"
                 >
                   {para}
                 </p>
@@ -42,7 +42,7 @@ const CookiePolicyPage = () => {
               {section.afterBulletsParagraphs?.map((para, i) => (
                 <p
                   key={`after-${i}`}
-                  className="text-[15px] leading-7 text-gray-600 mb-1 last:mb-0"
+                  className="text-[15px] leading-[19px] text-gray-600 mb-1 last:mb-0"
                 >
                   {para}
                 </p>
@@ -51,7 +51,7 @@ const CookiePolicyPage = () => {
               {section.contactEmail && (
                 <a
                   href={`mailto:${section.contactEmail}`}
-                  className="inline-block mt-2 text-[15px] font-bold text-gray-900 border-b-2 border-gray-900 hover:opacity-60 transition-opacity duration-200"
+                  className="inline-block mt-2 text-[15px] leading-[19px] font-bold text-gray-900 border-b-2 border-gray-900 hover:opacity-60 transition-opacity duration-200"
                 >
                   {section.contactEmail}
                 </a>

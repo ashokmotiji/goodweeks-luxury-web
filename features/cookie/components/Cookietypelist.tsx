@@ -10,10 +10,10 @@ const CookieTypeList: React.FC<CookieTypeListProps> = ({ items }) => {
     <div className="flex flex-col gap-3 mt-1">
       {items.map((item, index) => (
         <div key={index}>
-          <p className="text-[15px] font-bold italic text-gray-900 mb-0.5">
+          <p className="text-[15px] leading-[19px] font-bold italic text-gray-900 mb-0.5">
             {item.label}
           </p>
-          <p className="text-[15px] leading-7 text-gray-600">{item.description}</p>
+          <p className="text-[15px] leading-[19px] text-gray-600">{item.description}</p>
         </div>
       ))}
     </div>

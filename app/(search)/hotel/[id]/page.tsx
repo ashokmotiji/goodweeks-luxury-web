@@ -215,7 +215,7 @@ const HotelDetailPage = () => {
                             </span>
                         )}
                     </div>
-                    <p className="flex items-start gap-1.5  text-[#999999] text-[18px]">
+                    <p className="flex items-start gap-1.5 text-[#999999] text-[18px] leading-[22px]">
                         <MapPin className="w-4 h-4 flex-shrink-0 mt-0.5" />
                         {hotel.Address}
                     </p>
@@ -231,7 +231,7 @@ const HotelDetailPage = () => {
                     <div className="flex-1 min-w-0">
                         {/* Description */}
                         <div className="w-96 inline-flex flex-col justify-start items-start gap-2.5 mb-5">
-                            <h2 className="text-neutral-950 text-[26px] font-bold ">About Property</h2>
+                            <h2 className="text-neutral-950 text-[26px] leading-[30px] font-bold ">About Property</h2>
                             <div className="self-stretch inline-flex justify-start items-center gap-9">
                                 <div className="flex justify-start items-center gap-2">
                                     <MapPin className="w-5 h-5 text-[#99A1AF]" />
@@ -245,7 +245,7 @@ const HotelDetailPage = () => {
                         </div>
                         {hotel.Description && (
                             <section className="mb-8">
-                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Overview</h3>
+                                <h3 className="text-neutral-950 text-[26px] leading-[30px] font-bold mb-5">Overview</h3>
                                 <HotelDescription html={hotel.Description} />
                             </section>
                         )}
@@ -253,7 +253,7 @@ const HotelDetailPage = () => {
                         {/* Facilities */}
                         {hotel.HotelFacilities && hotel.HotelFacilities.length > 0 && (
                             <section className="mb-8">
-                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Amenities</h3>
+                                <h3 className="text-neutral-950 text-[26px] leading-[30px] font-bold mb-5">Amenities</h3>
                                 <FacilitiesGrid facilities={hotel.HotelFacilities} />
                             </section>
                         )}
@@ -261,7 +261,7 @@ const HotelDetailPage = () => {
                         {/* Attractions */}
                         {hotel.Attractions && Object.keys(hotel.Attractions).length > 0 && (
                             <section className="mb-8">
-                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Nearby Attractions</h3>
+                                <h3 className="text-neutral-950 text-[26px] leading-[30px] font-bold mb-5">Nearby Attractions</h3>
                                 <AttractionsList attractions={hotel.Attractions} />
                             </section>
                         )}
@@ -269,7 +269,7 @@ const HotelDetailPage = () => {
                         {/* Rooms List Integration */}
                         {hotel && (
                             <section className="mb-8">
-                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Room Types</h3>
+                                <h3 className="text-neutral-950 text-[26px] leading-[30px] font-bold mb-5">Room Types</h3>
                                 <RoomList
                                     hotelCode={hotelId}
                                     hotelDetails={hotel}
@@ -284,7 +284,7 @@ const HotelDetailPage = () => {
                         {/* Hotel Location Map */}
                         {hotel.Latitude && hotel.Longitude && (
                             <section className="mb-8">
-                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Location</h3>
+                                <h3 className="text-neutral-950 text-[26px] leading-[30px] font-bold mb-5">Location</h3>
                                 <GoogleMap
                                     latitude={Number(hotel.Latitude)}
                                     longitude={Number(hotel.Longitude)}

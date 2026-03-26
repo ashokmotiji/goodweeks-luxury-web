@@ -164,7 +164,7 @@ const OtpVerification = ({
     return (
         <PopupLayout onClose={onClose} maxWidth='580px'>
             <div className="text-xl sm:text-2xl font-bold mb-3">Enter OTP</div>
-            <p className="text-sm sm:text-[14px] text-[#919191] mb-4 sm:mb-6">
+            <p className="text-sm sm:text-[14px] sm:leading-[18px] text-[#919191] mb-4 sm:mb-6">
                 OTP has been sent to your{" "}
                 <span className="font-semibold text-[#000000] uppercase">
                     {displayPhone || "MOBILE"}
@@ -208,10 +208,10 @@ const OtpVerification = ({
 
                 {/* Timer + Resend */}
                 <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between mb-5 sm:mb-7 gap-2 sm:gap-0 text-[13px]">
-                    <span className="text-gray-500 text-sm sm:text-[13px]">{timer > 0 ? `00:${pad(timer)}` : "00:00"}</span>
+                    <span className="text-gray-500 text-sm sm:text-[13px] sm:leading-[17px]">{timer > 0 ? `00:${pad(timer)}` : "00:00"}</span>
                     <div
                         onClick={handleResend}
-                        className={`text-sm sm:text-[13px] cursor-pointer ${timer > 0 || isResending ? 'text-gray-400 cursor-not-allowed' : 'text-[#000000]'
+                        className={`text-sm sm:text-[13px] sm:leading-[17px] cursor-pointer ${timer > 0 || isResending ? 'text-gray-400 cursor-not-allowed' : 'text-[#000000]'
                             }`}
                     >
                         {isResending ? 'Resending...' : 'Resend Code'}

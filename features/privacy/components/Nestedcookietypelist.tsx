@@ -15,11 +15,11 @@ const NestedCookieTypeList: React.FC<NestedCookieTypeListProps> = ({
     <div className="flex flex-col gap-4 mt-1">
       {types.map((type, index) => (
         <div key={index}>
-          <p className="text-[15px] font-bold italic text-gray-900 mb-0.5">
+          <p className="text-[15px] leading-[19px] font-bold italic text-gray-900 mb-0.5">
             {type.label}
           </p>
           {type.description && (
-            <p className="text-[15px] leading-7 text-gray-600 mb-1">
+            <p className="text-[15px] leading-[19px] text-gray-600 mb-1">
               {type.description}
             </p>
           )}

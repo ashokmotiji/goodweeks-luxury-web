@@ -10,12 +10,14 @@ const inter = Inter({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-body',
+  fallback: []
 });
 
 const montserrat = Montserrat({
   subsets: ['latin'],
   display: 'swap',
   variable: '--font-heading',
+  fallback: []
 });
 
 // export const metadata: Metadata = {

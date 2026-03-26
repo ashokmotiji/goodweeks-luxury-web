@@ -6,11 +6,10 @@ import { getBookingDetails, cancelBooking, getCancelBooking } from "@/features/b
 import { BookingDetailResponse } from "@/features/booking/types/bookingdetail.types";
 
 import { calcNights } from "@/features/booking/utils/Booking.utils";
-import PropertyOverview    from "@/features/booking/bookingdetails/Propertyoverview";
-import AmenitiesSection    from "@/features/booking/bookingdetails/Amenitiessection";
-import HotelDetails        from "@/features/booking/bookingdetails/Hoteldetails";
-import GuestInfoCard       from "@/features/booking/bookingdetails/Guestinfocard";
-import PricingSummaryCard  from "@/features/booking/bookingdetails/Pricingsummarycard";
+import PropertyOverview from "@/features/booking/bookingdetails/Propertyoverview";
+import HotelDetails from "@/features/booking/bookingdetails/Hoteldetails";
+import GuestInfoCard from "@/features/booking/bookingdetails/Guestinfocard";
+import PricingSummaryCard from "@/features/booking/bookingdetails/Pricingsummarycard";
 import CancelBookingDialog from "@/features/booking/bookingdetails/Cancelbookingdialog";
 import { FacilitiesGrid } from "@/features/hotel/components/hoteldetails";
 import GoogleMap from "@/components/ui/GoogleMap";
@@ -18,7 +17,7 @@ import GoogleMap from "@/components/ui/GoogleMap";
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 const BookingDetailsPage = () => {
-    const params    = useParams();
+    const params = useParams();
     const bookingId = params.id;
 
     const [bookingDetails, setBookingDetails] = useState<BookingDetailResponse | null>(null);
@@ -46,20 +45,20 @@ const BookingDetailsPage = () => {
 
     // ── Derived values ─────────────────────────────────────────────────────────
 
-    const room     = data.Rooms?.[0];
+    const room = data.Rooms?.[0];
     const currency = room?.PriceBreakUp?.CurrencyCode || "INR";
     const roomRate = room?.PriceBreakUp?.RoomRate ?? 0;
-    const nights   = calcNights(data.CheckInDate, data.CheckOutDate);
+    const nights = calcNights(data.CheckInDate, data.CheckOutDate);
 
-    const serviceFee          = Math.round(roomRate * 0.01);
-    const cancelChargePct     = room?.CancelPolicies?.[0]?.CancellationCharge ?? 0;
-    const cancelChargeAmount  = cancelChargePct > 0
+    const serviceFee = Math.round(roomRate * 0.01);
+    const cancelChargePct = room?.CancelPolicies?.[0]?.CancellationCharge ?? 0;
+    const cancelChargeAmount = cancelChargePct > 0
         ? Math.round((data.NetAmount ?? 0) * cancelChargePct / 100)
         : 0;
-    const totalPaid           = data.NetAmount ?? 0;
-    const refundAmount        = Math.max(0, totalPaid - cancelChargeAmount);
+    const totalPaid = data.NetAmount ?? 0;
+    const refundAmount = Math.max(0, totalPaid - cancelChargeAmount);
 
-    const isCancelled  = data.HotelBookingStatus?.toLowerCase() === "cancelled";
+    const isCancelled = data.HotelBookingStatus?.toLowerCase() === "cancelled";
     const pastDeadline = data.LastCancellationDate
         ? new Date() > new Date(data.LastCancellationDate)
         : false;
@@ -115,7 +114,7 @@ const BookingDetailsPage = () => {
                         {/* Hotel Location Map */}
                         {data.HotelInfo?.Latitude && data.HotelInfo?.Longitude && (
                             <section className="mb-8 mt-8">
-                                <h3 className="text-neutral-950 text-[26px] font-bold mb-5">Location</h3>
+                                <h3 className="text-neutral-950 text-[26px] leading-[30px] font-bold mb-5">Location</h3>
                                 <GoogleMap
                                     latitude={Number(data.HotelInfo?.Latitude)}
                                     longitude={Number(data.HotelInfo?.Longitude)}
@@ -123,7 +122,7 @@ const BookingDetailsPage = () => {
                                 />
                             </section>
                         )}
-                        <HotelDetails     data={data} currency={currency} />
+                        <HotelDetails data={data} currency={currency} />
                     </div>
 
                     {/* ─ RIGHT COLUMN (sticky) ─ */}

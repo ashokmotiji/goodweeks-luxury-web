@@ -60,10 +60,10 @@ const ContactPage = () => {
         <div className="min-h-screen bg-white">
             {/* Header Section */}
             <section className="container lg:py-7">
-                <h1 className="text-3xl sm:text-4xl lg:text-[36px] font-bold text-[#0A0A0A] mb-3 sm:mb-4">
+                <h1 className="text-3xl sm:text-4xl lg:text-[36px] lg:leading-[40px] font-bold text-[#0A0A0A] mb-3 sm:mb-4">
                     Contact Us
                 </h1>
-                <p className="text-base text-[20px] text-[#999999] leading-relaxed">
+                <p className="text-base text-[20px] leading-[24px] text-[#999999] leading-relaxed">
                     Our support team is here to assist you with bookings, cancellations, payments, and more.
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 max-w-3xl mt-[30px]">
@@ -88,11 +88,11 @@ const ContactPage = () => {
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-49 items-center ">
                         {/* Left Side - Info */}
                         <div className="sm:pl-9 lg:pl-15">
-                            <p className="text-[16px] sm:text-[20px] text-[#0A0A0A] mb-3 sm:mb-4 flex items-center">
+                            <p className="text-[16px] leading-[20px] sm:text-[20px] sm:leading-[24px] text-[#0A0A0A] mb-3 sm:mb-4 flex items-center">
                                 <span className="inline-block w-1.5 h-1.5 bg-[#0A0A0A] rounded-full mr-2"></span>
                                 Get in Touch With Goodweeks
                             </p>
-                            <h2 className="text-2xl sm:text-3xl lg:text-[42px] font-bold text-[#000000] mb-3 sm:mb-4 ">
+                            <h2 className="text-2xl sm:text-3xl lg:text-[42px] lg:leading-[46px] font-bold text-[#000000] mb-3 sm:mb-4 ">
                                 Drop a Message to Our Support Team
                             </h2>
                             <p className="text-sm sm:text-base text-[#4B4B4D] mt-10 ">

@@ -88,7 +88,7 @@ const Navbar = () => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 ${item.id === activeModule
+                  className={`relative px-4 py-2 text-[14px] leading-[18px] font-medium rounded-full transition-all duration-200 ${item.id === activeModule
                     ? 'text-[#0A0A0A] bg-gray-100'
                     : 'text-gray-500 hover:text-[#0A0A0A] hover:bg-gray-50'
                     }`}
@@ -105,7 +105,7 @@ const Navbar = () => {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`relative px-4 py-2 text-[14px] font-medium rounded-full transition-all duration-200 ${isUtilityActive(item.href)
+                  className={`relative px-4 py-2 text-[14px] leading-[18px] font-medium rounded-full transition-all duration-200 ${isUtilityActive(item.href)
                     ? 'text-[#0A0A0A] bg-gray-100'
                     : 'text-gray-500 hover:text-[#0A0A0A] hover:bg-gray-50'
                     }`}
@@ -131,11 +131,11 @@ const Navbar = () => {
                         className="w-9 h-9 rounded-full object-cover border border-transparent group-hover:border-gray-200"
                       />
                     ) : (
-                      <div className="w-9 h-9 rounded-full bg-[#0A0A0A] flex items-center justify-center text-white text-[13px] font-bold group-hover:bg-gray-800">
+                      <div className="w-9 h-9 rounded-full bg-[#0A0A0A] flex items-center justify-center text-white text-[13px] leading-[17px] font-bold group-hover:bg-gray-800">
                         {user?.first_name?.[0]?.toUpperCase()}{user?.last_name?.[0]?.toUpperCase()}
                       </div>
                     )}
-                    <span className="hidden lg:block text-[13px] font-medium text-gray-700 group-hover:text-[#0A0A0A]">
+                    <span className="hidden lg:block text-[13px] leading-[17px] font-medium text-gray-700 group-hover:text-[#0A0A0A]">
                       My Profile
                     </span>
                   </Link>
@@ -144,7 +144,7 @@ const Navbar = () => {
                     onClick={logout}
                     size="md"
                     icon={<LogOut size={14} />}
-                    className="!flex !items-center !gap-1.5 !px-4 !py-2 !text-[13px] !font-semibold !text-gray-700
+                    className="!flex !items-center !gap-1.5 !px-4 !py-2 !text-[13px] !leading-[17px] !font-semibold !text-gray-700
                       !rounded-full !border !border-gray-200 !bg-transparent
                       hover:!border-red-300 hover:!bg-red-50 hover:!text-red-600
                       active:!scale-[0.97]"

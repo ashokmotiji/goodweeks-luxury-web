@@ -40,6 +40,32 @@
 
     /* Sizing */
     --header-height: 72px;
+    --lh-fix: 4px;
+
+    /* base */
+    --text-base--line-height: calc(1em + var(--lh-fix));
+
+    /* lg */
+    --text-lg--line-height: calc(1em + var(--lh-fix));
+
+    /* xl */
+    --text-xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 2xl */
+    --text-2xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 3xl */
+    --text-3xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 4xl */
+    --text-4xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 5xl */
+    --text-5xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 6xl */
+    --text-6xl--line-height: calc(1em + var(--lh-fix));
+
 }
 
 /*

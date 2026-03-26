@@ -70,7 +70,7 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
 
       {/* Price & CTA */}
       <div className="flex-shrink-0 text-right">
-        <div className="text-2xl font-bold text-gray-900">
+        <div className="text-[26px] leading-[30px] font-bold text-gray-900">
           ₹{Math.ceil(Number(room.TotalFare - room.TotalTax)).toLocaleString()}
         </div>
         <div className="text-base text-[#999999] mb-3.5">
@@ -79,7 +79,7 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
         <Button
           onClick={() => onSelect?.(room)}
           size="sm"
-          className="!bg-gray-900 !text-white !px-10 !py-4 !text-lg !font-medium !rounded-[10px]"
+          className="!bg-gray-900 !text-white !px-10 !py-3.5 !text-lg !font-medium !rounded-[10px]"
         >
           Select Room
         </Button>

@@ -185,20 +185,20 @@ const BookingContent = () => {
           <div style={{ fontFamily: "'DM Sans', sans-serif" }}>
 
             {/* Title & subtitle */}
-            <h3 className="text-[15px] font-medium text-gray-900 mb-1">
+            <h3 className="text-[15px] leading-[19px] font-medium text-gray-900 mb-1">
               Cancel this booking?
             </h3>
-            <p className="text-[13px] text-gray-500 leading-relaxed mb-4">
+            <p className="text-[13px] leading-[17px] text-gray-500 leading-relaxed mb-4">
               This action is permanent and cannot be undone once confirmed.
             </p>
 
             {/* Booking ID pill */}
             <div className="flex items-center gap-2 bg-red-50 rounded-lg px-3 py-2 mb-4">
               <span className="w-1.5 h-1.5 rounded-full bg-red-500 shrink-0" />
-              <span className="text-[11px] font-medium uppercase tracking-wide text-red-900">
+              <span className="text-[11px] leading-[15px] font-medium uppercase tracking-wide text-red-900">
                 Booking ID
               </span>
-              <span className="ml-auto text-[13px] font-medium text-red-700">
+              <span className="ml-auto text-[13px] leading-[17px] font-medium text-red-700">
                 {bookingToCancel}
               </span>
             </div>
@@ -207,7 +207,7 @@ const BookingContent = () => {
             <div className="border-t border-gray-100 my-4" />
 
             {/* Disclaimer */}
-            <p className="text-[11px] text-gray-400 leading-relaxed mb-5">
+            <p className="text-[11px] leading-[15px] text-gray-400 leading-relaxed mb-5">
               Refund eligibility is subject to our cancellation policy and terms & conditions.
             </p>
 
@@ -215,16 +215,16 @@ const BookingContent = () => {
             <div className="flex gap-2">
               <Button
                 onClick={closeCancelPopup}
-                className="flex-1 border border-gray-200 bg-transparent text-gray-500 text-[13px] font-medium rounded-xl py-2.5 hover:bg-gray-50"
+                className="flex-1 border border-gray-200 bg-transparent text-gray-500 text-[13px] leading-[17px] font-medium rounded-xl py-2.5 hover:bg-gray-50"
               >
                 Keep booking
               </Button>
               <Button
                 onClick={confirmCancelBooking}
                 disabled={isCancelling}
-                className={`flex-[1.4] text-[13px] font-medium rounded-xl py-2.5 transition-all ${isCancelling
-                    ? 'bg-red-600 text-red-100 cursor-not-allowed'
-                    : 'bg-red-800 text-red-50 hover:bg-red-900'
+                className={`flex-[1.4] text-[13px] leading-[17px] font-medium rounded-xl py-2.5 transition-all ${isCancelling
+                  ? 'bg-red-600 text-red-100 cursor-not-allowed'
+                  : 'bg-red-800 text-red-50 hover:bg-red-900'
                   }`}
               >
                 {isCancelling ? (
