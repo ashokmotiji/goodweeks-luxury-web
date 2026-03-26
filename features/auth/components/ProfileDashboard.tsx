@@ -283,6 +283,28 @@ const ProfileDashboard = () => {
                                         </div>
                                     )}
                                 />
+                            </div>
+
+                            {/* Contact & Location */}
+                            <div className="space-y-4">
+                                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Contact & Location</h3>
+
+                                <Controller
+                                    name="phone"
+                                    control={control}
+                                    render={({ field, fieldState }) => (
+                                        <PhoneNumberField
+                                            label="Phone Number"
+                                            value={field.value || ''}
+                                            onChange={field.onChange}
+                                            onPhoneMetadata={(meta) => {
+                                                phoneMeta.current = meta;
+                                            }}
+                                            error={fieldState.error?.message}
+                                            required
+                                        />
+                                    )}
+                                />
 
                                 <div className="w-full">
                                     <Controller
@@ -307,30 +329,8 @@ const ProfileDashboard = () => {
                                         )}
                                     />
                                 </div>
-                            </div>
 
-                            {/* Contact & Location */}
-                            <div className="space-y-4">
-                                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Contact & Location</h3>
-
-                                <Controller
-                                    name="phone"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <PhoneNumberField
-                                            label="Phone Number"
-                                            value={field.value || ''}
-                                            onChange={field.onChange}
-                                            onPhoneMetadata={(meta) => {
-                                                phoneMeta.current = meta;
-                                            }}
-                                            error={fieldState.error?.message}
-                                            required
-                                        />
-                                    )}
-                                />
-
-                                <Controller
+                                {/* <Controller
                                     name="country"
                                     control={control}
                                     render={({ field }) => (
@@ -363,13 +363,13 @@ const ProfileDashboard = () => {
                                             isDisabled={!currentCountry}
                                         />
                                     )}
-                                />
-
+                                /> */}
+{/* 
                                 <InputField
                                     label="Address"
                                     {...register("address")}
                                     icon={MapPin}
-                                />
+                                /> */}
                             </div>
                         </div>
 

@@ -128,6 +128,9 @@ const SingleDatePicker = ({
             numberOfMonths={numberOfMonths}
             disabled={disabled}
             required={false}
+            captionLayout="dropdown"
+            fromYear={2000}
+            toYear={2035}
           />
         </div>
       )}

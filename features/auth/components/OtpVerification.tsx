@@ -141,12 +141,8 @@ const OtpVerification = ({
         setApiError(null);
 
         try {
-            // Use the correct resend API based on mode
-            if (mode === 'register') {
-                await sendPhoneOtp({ phone, countryCode });
-            } else {
-                await loginWithPhone({ phone, countryCode });
-            }
+            // Always use sendPhoneOtp for resend functionality
+            await sendPhoneOtp({ phone, countryCode });
 
             // Reset OTP fields and timer
             otpValues.forEach((_, idx) => setValue(`otp.${idx}`, ""));
