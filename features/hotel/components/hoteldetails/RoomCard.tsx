@@ -21,7 +21,7 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
   const roomName = room.Name[0] || "Deluxe Room";
 
   return (
-    <div className="bg-white rounded-lg p-5 flex gap-4 items-start">
+    <div className={`rounded-lg p-5 flex gap-4 items-start transition-colors ${isSelected ? 'bg-[#F0F0F0]' : 'bg-white'}`}>
       {/* Image */}
       <div className="relative w-45 h-33 flex-shrink-0 rounded-lg overflow-hidden bg-gray-100">
         <Image
@@ -79,7 +79,8 @@ const RoomCard = ({ room, isSelected = false, onSelect, onShowCancellationPolicy
         <Button
           onClick={() => onSelect?.(room)}
           size="sm"
-          className="!bg-gray-900 !text-white !px-10 !py-3.5 !text-lg !font-medium !rounded-[10px]"
+          disabled={isSelected}
+          className={`  !px-10 !py-3.5 !text-lg !font-medium !rounded-[10px] ${isSelected ? '!bg-[#F0F0F0] !text-[#000000] !border-[#000000]' : '!bg-gray-900 !text-white'}`}
         >
           Select Room
         </Button>

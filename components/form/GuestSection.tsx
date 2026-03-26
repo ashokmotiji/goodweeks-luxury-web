@@ -27,10 +27,10 @@ export interface GuestSelectorProps {
   className?: string;
 }
 
-const DEFAULT_GUESTS: GuestCounts = { 
+const DEFAULT_GUESTS: GuestCounts = {
   rooms: [
     { id: '1', adults: 1, children: 0, childrenAges: [] }
-  ] 
+  ]
 };
 
 const AGE_OPTIONS: SelectionOption[] = [
@@ -72,13 +72,13 @@ const GuestSelector = ({
         const syncAges = [...(room.childrenAges || [])];
         while (syncAges.length < room.children) syncAges.push(5);
         if (syncAges.length > room.children) syncAges.length = room.children;
-        
+
         return {
           ...room,
           childrenAges: syncAges
         };
       });
-      
+
       setGuests({ rooms: syncedRooms });
     }
   }, [value]);
@@ -98,7 +98,7 @@ const GuestSelector = ({
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  const totalGuests = guests.rooms.reduce((total, room) => 
+  const totalGuests = guests.rooms.reduce((total, room) =>
     total + (room.adults || 0) + (room.children || 0), 0
   );
 
@@ -106,12 +106,12 @@ const GuestSelector = ({
     const totalRooms = guests.rooms.length;
     const totalAdults = guests.rooms.reduce((sum, room) => sum + (room.adults || 0), 0);
     const totalChildren = guests.rooms.reduce((sum, room) => sum + (room.children || 0), 0);
-    
+
     const parts: string[] = [];
     const totalGuests = totalAdults + totalChildren;
     if (totalGuests > 0) parts.push(`${totalGuests} guest${totalGuests !== 1 ? "s" : ""}`);
     if (totalRooms > 1) parts.push(`${totalRooms} rooms`);
-    
+
     return parts.length ? parts.join(", ") : "Add guests";
   };
 
@@ -133,7 +133,7 @@ const GuestSelector = ({
 
   const removeRoom = (roomId: string) => {
     if (guests.rooms.length <= 1) return; // Keep at least 1 room
-    
+
     setGuests((prev) => {
       const updated = {
         rooms: prev.rooms.filter(room => room.id !== roomId)
@@ -149,7 +149,7 @@ const GuestSelector = ({
         rooms: prev.rooms.map(room => {
           if (room.id === roomId) {
             const updatedRoom = { ...room, [field]: value };
-            
+
             // Ensure childrenAges matches children count
             if (field === 'children') {
               const newChildren = value as number;
@@ -158,7 +158,7 @@ const GuestSelector = ({
               if (currentAges.length > newChildren) currentAges.length = newChildren;
               updatedRoom.childrenAges = currentAges;
             }
-            
+
             return updatedRoom;
           }
           return room;
@@ -238,11 +238,10 @@ const GuestSelector = ({
               <button
                 key={room.id}
                 onClick={() => setActiveRoomId(room.id)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex-shrink-0 ${
-                  activeRoomId === room.id
-                    ? 'bg-black text-white'
-                    : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
-                }`}
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors whitespace-nowrap flex-shrink-0 ${activeRoomId === room.id
+                  ? 'bg-black text-white'
+                  : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+                  }`}
               >
                 Room {roomIndex + 1}
                 {guests.rooms.length > 1 && (
@@ -295,7 +294,7 @@ const GuestSelector = ({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="font-medium text-gray-900">Children</p>
-                  <p className="text-sm text-gray-500">Ages 2-12 years</p>
+                  <p className="text-sm text-gray-500">Ages 1-12 years</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <button

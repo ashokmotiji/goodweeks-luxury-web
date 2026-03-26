@@ -46,7 +46,7 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     // Check if we have detailed room data from the new SearchFormWrapper
     const urlParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
     const roomsDataStr = urlParams.get('roomsData');
-    
+
     if (roomsDataStr) {
       // New format: detailed room data available
       try {
@@ -71,7 +71,7 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     const totalAdults = searchParams.adults || 2;
     const totalChildren = searchParams.children || 0;
     const numberOfRooms = searchParams.rooms || 1;
-    
+
     // Distribute adults and children across rooms
     const paxRooms: PaxRoom[] = [];
     let remainingAdults = totalAdults;
@@ -81,10 +81,10 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     for (let i = 0; i < numberOfRooms; i++) {
       const adultsInRoom = i === numberOfRooms - 1 ? remainingAdults : Math.ceil(remainingAdults / (numberOfRooms - i));
       remainingAdults -= adultsInRoom;
-      
+
       const childrenInRoom = i === numberOfRooms - 1 ? remainingChildren : Math.ceil(remainingChildren / (numberOfRooms - i));
       remainingChildren -= childrenInRoom;
-      
+
       const childrenAges: number[] = [];
       for (let j = 0; j < childrenInRoom; j++) {
         childrenAges.push(searchParams.childrenAges[childrenAgeIndex] || 5);
@@ -168,14 +168,11 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     if (!searchParams) return;
 
     // Construct the payload to be passed to Review Booking
-    const imageUrl = hotelDetails.Image || 
-                     (hotelDetails.Images && hotelDetails.Images[0]) || 
-                     `https://picsum.photos/seed/${hotelDetails.HotelCode || 'hotel'}/400/300.jpg` || // Fallback with hotel code
-                     "";
-    console.log("Debug - imageUrl being set:", imageUrl);
-    console.log("Debug - hotelDetails.Image:", hotelDetails.Image);
-    console.log("Debug - hotelDetails.Images:", hotelDetails.Images);
-    
+    const imageUrl = hotelDetails.Image ||
+      (hotelDetails.Images && hotelDetails.Images[0]) ||
+      `https://picsum.photos/seed/${hotelDetails.HotelCode || 'hotel'}/400/300.jpg` || // Fallback with hotel code
+      ""
+
     const payload: PreBookRequest = {
       BookingCode: room.BookingCode,
       hotelCode: hotelDetails.HotelCode || hotelCode,
