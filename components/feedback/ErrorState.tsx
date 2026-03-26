@@ -15,12 +15,12 @@ export default function ErrorState({
                 <div className="text-center">
                     <div className="text-5xl mb-6">⚠</div>
                     <h2 className="text-2xl font-bold text-secondary mb-2">{title}</h2>
-                    <p className="text-[0.9375rem] text-muted mb-8 max-w-[400px] mx-auto">
+                    <p className="text-[0.9375rem] leading-[19px] text-muted mb-8 max-w-[400px] mx-auto">
                         {message}
                     </p>
                     <a
                         href="/"
-                        className="inline-flex items-center justify-center px-6 py-2.5 text-[0.9375rem] font-semibold bg-primary text-white border-2 border-primary rounded-xl transition-all duration-150 hover:bg-primary-dark hover:border-primary-dark"
+                        className="inline-flex items-center justify-center px-6 py-2.5 text-[0.9375rem] leading-[19px] font-semibold bg-primary text-white border-2 border-primary rounded-xl transition-all duration-150 hover:bg-primary-dark hover:border-primary-dark"
                     >
                         Go Home
                     </a>

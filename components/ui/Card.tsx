@@ -36,7 +36,7 @@ export default function Card({
             <div className="p-6">
                 <h3 className="text-lg font-bold text-secondary mb-2">{title}</h3>
                 {description && (
-                    <p className="text-[0.9375rem] text-muted leading-relaxed">{description}</p>
+                    <p className="text-[0.9375rem] leading-[19px] text-muted leading-relaxed">{description}</p>
                 )}
                 {children}
             </div>

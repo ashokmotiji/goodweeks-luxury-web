@@ -91,7 +91,7 @@ const HelpCenterPage = () => {
                     <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
                         Hi, how can we help?
                     </h1>
-                    <p className="text-base sm:text-[20px] text-[#999999] mb-6 sm:mb-8">
+                    <p className="text-base sm:text-[20px] sm:leading-[24px] text-[#999999] mb-6 sm:mb-8">
                         Find answers to your questions or explore support topics related to your bookings, payments, and account.
                     </p>
 
@@ -141,7 +141,7 @@ const HelpCenterPage = () => {
                         <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
                             Popular Help Topics
                         </h2>
-                        <p className="text-[20px] text-[#999999]">
+                        <p className="text-[20px] leading-[24px] text-[#999999]">
                             Answers to the most commonly asked questions.
                         </p>
                     </div>
@@ -190,7 +190,7 @@ const HelpCenterPage = () => {
                         </div>
                     </div>
                 </div>
-            </section> 
+            </section>
 
         </div>
     );

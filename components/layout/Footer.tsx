@@ -83,7 +83,7 @@ const Footer = () => {
 
           {/* Company */}
           <div>
-            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
+            <h3 className="text-[15px] leading-[19px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
               Company
             </h3>
             <ul className="space-y-3">
@@ -102,7 +102,7 @@ const Footer = () => {
 
           {/* Support */}
           <div>
-            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
+            <h3 className="text-[15px] leading-[19px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
               Support
             </h3>
             <ul className="space-y-3">
@@ -121,7 +121,7 @@ const Footer = () => {
 
           {/* Legal */}
           <div>
-            <h3 className="text-[15px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
+            <h3 className="text-[15px] leading-[19px] text-[#FFFFFF] font-semibold mb-4 tracking-wide">
               Legal
             </h3>
             <ul className="space-y-3">
@@ -144,7 +144,7 @@ const Footer = () => {
 
         {/* Bottom */}
         <div className="text-center pt-6">
-          <p className="text-[13px] text-white/40">
+          <p className="text-[13px] leading-[17px] text-white/40">
             © 2026 LuxeStay. All rights reserved.
           </p>
         </div>

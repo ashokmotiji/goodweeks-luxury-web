@@ -203,7 +203,7 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
                 </Button>
             </form>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 mt-4">
-                <p className="text-center text-sm sm:text-[14px] text-[#999999]">
+                <p className="text-center text-sm sm:text-[14px] sm:leading-[18px] text-[#999999]">
                     You Already have an account?{" "}
                 </p>
                 <div onClick={onLogin} className="cursor-pointer font-bold text-[#000000] text-sm sm:text-base">

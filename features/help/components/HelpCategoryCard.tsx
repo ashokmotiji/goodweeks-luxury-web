@@ -27,7 +27,7 @@ const HelpCategoryCard: React.FC<HelpCategoryCardProps> = ({
       <Button
         onClick={onViewArticles}
         size="md"
-        className="!text-[20px] !font-bold !text-[#0A0A0A] !underline !underline-offset-4 hover:!opacity-70 transition-opacity !text-left !bg-transparent !border-0"
+        className="!text-[20px] !leading-[24px] !font-bold !text-[#0A0A0A] !underline !underline-offset-4 hover:!opacity-70 transition-opacity !text-left !bg-transparent !border-0"
       >
         View Articles
       </Button>

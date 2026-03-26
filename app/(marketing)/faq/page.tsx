@@ -19,10 +19,10 @@ const FAQPage = () => {
             {/* Header Section */}
             <section className="container">
                 <div className="max-w-2xl">
-                    <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
+                    <h1 className="text-2xl sm:text-3xl lg:text-[36px] lg:leading-[40px] font-bold text-[#0A0A0A] mb-4">
                         Frequently Asked Questions(FAQ’S)
                     </h1>
-                    <p className="text-base sm:text-[20px] text-[#999999] mb-6 sm:mb-8">
+                    <p className="text-base sm:text-[20px] sm:leading-[24px] text-[#999999] mb-6 sm:mb-8">
                         Find quick answers to common questions about bookings, payments, cancellations, and your account.
                     </p>
 

@@ -76,7 +76,7 @@ const getAmenityIcon = (amenity: string): LucideIcon => {
 
 const AmenityBadge = ({ label, Icon }: { label: string; Icon: LucideIcon }) => {
   return (
-    <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-gray-100 text-gray-600 text-[11px] font-medium">
+    <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded-md bg-gray-100 text-gray-600 text-[11px] leading-[15px] font-medium">
       <Icon className="w-3 h-3 flex-shrink-0" />
       <span className="truncate">{label}</span>
     </span>
@@ -165,7 +165,7 @@ const HotelCard = ({
             return <AmenityBadge key={i} label={a} Icon={Icon} />;
           })}
           {amenities.length > 3 && (
-            <span className="inline-flex items-center px-2 py-1 rounded-md bg-gray-100 text-gray-600 text-[11px] font-medium">
+            <span className="inline-flex items-center px-2 py-1 rounded-md bg-gray-100 text-gray-600 text-[11px] leading-[15px] font-medium">
               +{amenities.length}
             </span>
           )}

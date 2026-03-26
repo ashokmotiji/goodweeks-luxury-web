@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import { FAQAccordionProps } from "../types/faq.types";
-import AccordionItem from "./AccordionItem"; 
+import AccordionItem from "./AccordionItem";
 
 // ─── Main Component ───────────────────────────────────────────────────────────
 
@@ -29,7 +29,7 @@ const FAQAccordion: React.FC<FAQAccordionProps> = ({
     <div className={`w-full ${className}`}>
       {/* ── Title ── */}
       {title && (
-        <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4 mt-8">{title}</h2>
+        <h2 className="text-2xl sm:text-3xl lg:text-[36px] lg:leading-[40px] font-bold text-[#0A0A0A] mb-4 mt-8">{title}</h2>
       )}
 
       {/* ── Items ── */}
