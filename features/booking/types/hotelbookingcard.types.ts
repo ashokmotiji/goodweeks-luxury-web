@@ -1,7 +1,7 @@
 
 // ─── Booking Status ───────────────────────────────────────────────────────────
 
-export type BookingStatus = "confirmed" | "pending" | "cancelled";
+export type BookingStatus = "confirmed" | "completed" | "cancelled";
 
 // ─── Booking Tab Definition ───────────────────────────────────────────────────
 

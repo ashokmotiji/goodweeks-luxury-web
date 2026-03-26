@@ -15,7 +15,7 @@ import notify from "@/components/toastnotification/Notify";
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 const isValidTab = (value: string | null): value is BookingStatus =>
-  ["confirmed", "pending", "cancelled"].includes(value ?? "");
+  ["confirmed", "completed", "cancelled"].includes(value ?? "");
 
 // ─── Content Component using SearchParams ─────────────────────────────────────
 
@@ -71,6 +71,8 @@ const BookingContent = () => {
     () => bookings.filter((b) => b.booking_status === activeTab),
     [bookings, activeTab]
   );
+
+  console.log("filteredBookings", filteredBookings)
 
   const handleViewDetails = (bookingId: string) => {
     console.log(`Viewing details for booking: ${bookingId}`);
@@ -140,35 +142,37 @@ const BookingContent = () => {
       )}
 
       {/* ── Scrollable Cards Container ── */}
-      <div className="mt-2 space-y-4 max-h-[calc(100vh-200px)] overflow-y-auto w-full">
-        {filteredBookings.length === 0 ? (
-          <EmptyState status={activeTab} />
-        ) : (
-          filteredBookings.map((item) => (
-            <HotelBookingCard
-              key={item.id}
-              id={item.id}
-              imageUrl={item.image_url || ''}
-              imageAlt={item.hotel_name || ''}
-              hotelName={item.hotel_name || ''}
-              location={`${item.city_name || ''}, ${item.country_name || ''}`}
-              checkIn={item.check_in || ''}
-              checkOut={item.check_out || ''}
-              guests={item.no_of_rooms || 1}
-              roomType={`${item.no_of_rooms || 1} Room(s)`}
-              rating={parseFloat(item.star_rating || '0')}
-              reviewCount={0}
-              bookingId={item.tbo_booking_id || ''}
-              bookedOn={item.created_at}
-              price={parseFloat(item.net_amount)}
-              currency={item.currency}
-              status={item.booking_status as BookingStatus}
-              ctaLabel={CTA_LABEL[item.booking_status as BookingStatus]}
-              onViewDetails={() => handleViewDetails(item.tbo_booking_id)}
-              onCancelBooking={() => handleCancelBooking(item.tbo_booking_id)}
-            />
-          ))
-        )}
+      <div className="mt-2 w-full" style={{ height: 'calc(100vh - 200px)' }}>
+        <div className="h-full overflow-y-auto space-y-4 pr-2 scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-gray-100">
+          {filteredBookings.length === 0 ? (
+            <EmptyState status={activeTab} />
+          ) : (
+            filteredBookings.map((item) => (
+              <HotelBookingCard
+                key={item.id}
+                id={item.id}
+                imageUrl={item.image_url || ''}
+                imageAlt={item.hotel_name || ''}
+                hotelName={item.hotel_name || ''}
+                location={`${item.city_name || ''}, ${item.country_name || ''}`}
+                checkIn={item.check_in || ''}
+                checkOut={item.check_out || ''}
+                guests={item.no_of_rooms || 1}
+                roomType={`${item.no_of_rooms || 1} Room(s)`}
+                rating={parseFloat(item.star_rating || '0')}
+                reviewCount={0}
+                bookingId={item.tbo_booking_id || ''}
+                bookedOn={item.created_at}
+                price={parseFloat(item.net_amount)}
+                currency={item.currency}
+                status={item.booking_status as BookingStatus}
+                ctaLabel={CTA_LABEL[item.booking_status as BookingStatus]}
+                onViewDetails={() => handleViewDetails(item.tbo_booking_id)}
+                onCancelBooking={() => handleCancelBooking(item.tbo_booking_id)}
+              />
+            ))
+          )}
+        </div>
       </div>
 
       {/* ── Cancel Booking Popup ── */}

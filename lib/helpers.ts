@@ -39,11 +39,6 @@ export function formatPrice(amount: number, currency: string): string {
     return new Intl.NumberFormat("en-IN", { style: "currency", currency, maximumFractionDigits: 0 }).format(amount);
 }
 
-// active tab helper 
-export function isValidTab(value: string | null): value is string {
-    return ["upcoming", "completed", "cancelled", "reviews"].includes(value ?? "");
-}
-
 /**
  * Generate star rating markup helper.
  */

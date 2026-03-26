@@ -4,7 +4,7 @@ import { Booking, BookingStatus, BookingTab } from "@/features/booking/types/hot
 
 export const BOOKING_TABS: BookingTab[] = [
   { label: "Confirmed", value: "confirmed" },
-  { label: "Pending", value: "pending" },
+  { label: "Completed", value: "completed" },
   { label: "Cancelled", value: "cancelled" },
 ];
 
@@ -12,7 +12,7 @@ export const BOOKING_TABS: BookingTab[] = [
 
 export const CTA_LABEL: Record<BookingStatus, string> = {
   confirmed: "View Details",
-  pending: "Book Again",
+  completed: "Book Again",
   cancelled: "Rebook",
 };
 
@@ -23,8 +23,8 @@ export const EMPTY_STATE_COPY: Record<BookingStatus, { title: string; subtitle: 
     title: "No confirmed bookings",
     subtitle: "When you book a hotel, it will appear here.",
   },
-  pending: {
-    title: "No pending bookings",
+  completed: {
+    title: "No completed bookings",
     subtitle: "Your past trips will show up here once completed.",
   },
   cancelled: {
