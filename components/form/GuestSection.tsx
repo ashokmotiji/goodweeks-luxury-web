@@ -3,6 +3,7 @@
 import { useState, useRef, useEffect } from "react";
 import { ArrowDownUp, Minus, Plus, Users } from "lucide-react";
 import Button from "@/components/ui/Button";
+import Selection, { SelectionOption } from "@/components/form/Selection";
 
 export interface Room {
   id: string;
@@ -31,6 +32,21 @@ const DEFAULT_GUESTS: GuestCounts = {
     { id: '1', adults: 1, children: 0, childrenAges: [] }
   ] 
 };
+
+const AGE_OPTIONS: SelectionOption[] = [
+  { label: "1 year", value: 1 },
+  { label: "2 years", value: 2 },
+  { label: "3 years", value: 3 },
+  { label: "4 years", value: 4 },
+  { label: "5 years", value: 5 },
+  { label: "6 years", value: 6 },
+  { label: "7 years", value: 7 },
+  { label: "8 years", value: 8 },
+  { label: "9 years", value: 9 },
+  { label: "10 years", value: 10 },
+  { label: "11 years", value: 11 },
+  { label: "12 years", value: 12 },
+];
 
 const GuestSelector = ({
   value,
@@ -307,25 +323,18 @@ const GuestSelector = ({
                   {Array.from({ length: room.children }, (_, index) => (
                     <div key={index} className="flex items-center justify-between">
                       <span className="text-sm text-gray-600">Child {index + 1}</span>
-                      <select
-                        value={room.childrenAges[index] || 5}
-                        onChange={(e) => updateChildAge(room.id, index, parseInt(e.target.value))}
-                        className="px-3 py-1.5 text-sm border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent"
-                      >
-                        <option value="0">Under 1 year</option>
-                        <option value="1">1 year</option>
-                        <option value="2">2 years</option>
-                        <option value="3">3 years</option>
-                        <option value="4">4 years</option>
-                        <option value="5">5 years</option>
-                        <option value="6">6 years</option>
-                        <option value="7">7 years</option>
-                        <option value="8">8 years</option>
-                        <option value="9">9 years</option>
-                        <option value="10">10 years</option>
-                        <option value="11">11 years</option>
-                        <option value="12">12 years</option>
-                      </select>
+                      <Selection
+                        value={AGE_OPTIONS.find(option => option.value === (room.childrenAges[index] || 5)) || AGE_OPTIONS[5]}
+                        onChange={(option) => {
+                          const age = Array.isArray(option) ? Number(option[0]?.value) : Number(option?.value);
+                          updateChildAge(room.id, index, age || 5);
+                        }}
+                        options={AGE_OPTIONS}
+                        placeholder="Select age"
+                        isSearchable={false}
+                        isClearable={false}
+                        className="w-32"
+                      />
                     </div>
                   ))}
                 </div>

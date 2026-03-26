@@ -35,7 +35,7 @@ const HotelBookingCard: React.FC<HotelBookingCardProps> = ({
 
   return (
     <div
-      className={`flex items-center gap-5 rounded-2xl border border-gray-200 bg-[#FFFFFF] p-4 shadow-[0_10px_25px_rgba(0,0,0,0.15)] hover:shadow-[0_12px_28px_rgba(0,0,0,0.18)] transition ${className}`}
+      className={`flex items-center gap-5 rounded-2xl border border-gray-200 bg-[#FFFFFF] p-4 shadow-[0_10px_25px_rgba(0,0,0,0.10)] transition overflow-x-auto ${className}`}
       style={{ fontFamily: "'DM Sans', 'Segoe UI', sans-serif" }}
     >
 
@@ -121,14 +121,6 @@ const HotelBookingCard: React.FC<HotelBookingCardProps> = ({
 
       {/* ── CTA Button ── */}
       <div className="flex items-center gap-2">
-        {/* {status === "confirmed" && onCancelBooking && (
-          <Button
-            onClick={onCancelBooking}
-            className="bg-red-800 text-red-50 text-sm font-medium px-4 py-3 rounded-xl hover:bg-red-900"
-          >
-            Cancel Booking
-          </Button>
-        )} */}
         <Button
           onClick={onViewDetails}
           className="bg-black text-white text-sm font-medium px-6 py-3 rounded-xl hover:bg-gray-800"
