@@ -29,7 +29,6 @@ const ProfileDashboard = () => {
 
     // Store phone metadata from PhoneNumberField (reliable dial code + national number)
     const phoneMeta = useRef<PhoneMetadata | null>(null);
-
     // Country and City options
     const {
         register,
@@ -54,8 +53,14 @@ const ProfileDashboard = () => {
         const fetchProfile = async () => {
             try {
                 const profile = await getProfile();
-                reset({ ...profile, phone: profile.country_code.concat(profile.phone) });
+                reset({ ...profile, phone: profile.countryCode.concat(profile.phone) });
                 updateUser(profile);
+                // Initialize phoneMeta with profile data
+                phoneMeta.current = {
+                    dialCode: profile.countryCode,
+                    nationalNumber: profile.phone,
+                    countryISO: '',
+                };
             } catch (error: any) {
                 toast.error(error.message || "Failed to load profile");
             } finally {
@@ -92,21 +97,19 @@ const ProfileDashboard = () => {
 
     const onSave = async (data: AuthUser) => {
         // Use phone metadata from the field (accurate dial code + national number)
-        const dialCode = phoneMeta.current?.dialCode || data.country_code;
+        const dialCode = phoneMeta.current?.dialCode || data.countryCode;
         const nationalNumber = phoneMeta.current?.nationalNumber || data.phone;
 
-        const cleanedData = { ...data, phone: nationalNumber, country_code: dialCode };
-        console.log('cleanedData', data);
+        const cleanedData = { ...data, phone: nationalNumber, countryCode: dialCode };
 
-        const phoneChanged = cleanedData.phone !== user?.phone || cleanedData.country_code !== user?.country_code;
-        console.log('phoneChanged', phoneChanged);
+        const phoneChanged = cleanedData.phone !== user?.phone || cleanedData.countryCode !== user?.countryCode;
         if (phoneChanged) {
             setPendingData(cleanedData);
             try {
                 setSaving(true);
                 await sendPhoneOtp({
                     phone: cleanedData.phone,
-                    countryCode: cleanedData.country_code,
+                    countryCode: cleanedData.countryCode,
                 });
                 setShowOtp(true);
             } catch (error: any) {
@@ -383,7 +386,7 @@ const ProfileDashboard = () => {
                 <OtpVerification
                     mode="profile_update"
                     phone={pendingData?.phone || ""}
-                    countryCode={pendingData?.country_code || ""}
+                    countryCode={pendingData?.countryCode || ""}
                     onClose={() => setShowOtp(false)}
                     onBack={() => setShowOtp(false)}
                     onVerified={handleOtpVerified}

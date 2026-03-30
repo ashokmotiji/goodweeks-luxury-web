@@ -49,7 +49,7 @@ export interface AuthUser {
     first_name: string;
     last_name: string;
     phone: string;
-    country_code: string;
+    countryCode: string;
     role: string;
     profile_image: string | null;
     profile_image_filename: string | null;
@@ -98,7 +98,7 @@ export function mapProfileToUser(data: ProfileResponseData): AuthUser {
         first_name: data.firstName,
         last_name: data.lastName,
         phone: data.phone,
-        country_code: data.countryCode,
+        countryCode: data.countryCode,
         role: 'user', // Default role if not provided
         profile_image: data.profileImage,
         profile_image_filename: data.profileImageFilename,
