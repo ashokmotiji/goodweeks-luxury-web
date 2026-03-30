@@ -2,8 +2,6 @@ services:
   luxury_webpanel:
     image: goodweeks/goodweeks-luxury-webpanel:${IMAGE_TAG}
     container_name: luxury_prod_webpanel
-    ports:
-      - "${PORT}:${PORT}"
     env_file:
       - .env
     restart: unless-stopped

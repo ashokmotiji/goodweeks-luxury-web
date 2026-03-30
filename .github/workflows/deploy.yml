@@ -1,41 +1,32 @@
-name: Build & Push Docker Image
+name: Deploy Application
 
 on:
-  push:
-    branches:
-      - main
-      - staging
-      - development
+  workflow_run:
+    workflows: ["Build & Push Docker Image"]
+    types:
+      - completed
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
+  deploy-staging:
+    if: ${{ github.event.workflow_run.head_branch == 'staging' }}
+    runs-on: [self-hosted, env-staging, app-webpanel, project-luxury]
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-
-      - name: Docker Login
-        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
-
-      - name: Build & Push Image
+      - name: Deploy to Staging
         run: |
-          SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-7)
+          cd /home/ubuntu/03-luxury-web-staging
 
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            ENV_TAG=prod
-          else
-            ENV_TAG=staging
-          fi
+          docker pull goodweeks/goodweeks-luxury-webpanel:staging
+          docker compose -f docker-compose.yml up -d
 
-          IMAGE=goodweeks/goodweeks-luxury-webpanel
+  deploy-production:
+    if: ${{ github.event.workflow_run.head_branch == 'development' }}
+    runs-on: [self-hosted, env-production, app-webpanel, project-luxury]
 
-          echo "Building image with tags: $SHORT_SHA and $ENV_TAG"
+    steps:
+      - name: Deploy to Production
+        run: |
+          cd /home/ubuntu/04-luxury-web-prod
 
-          docker build \
-            -t $IMAGE:$SHORT_SHA \
-            -t $IMAGE:$ENV_TAG \
-            .
-
-          docker push $IMAGE:$SHORT_SHA
-          docker push $IMAGE:$ENV_TAG
+          docker pull goodweeks/goodweeks-luxury-webpanel:prod
+          docker compose -f docker-compose.yml up -d
