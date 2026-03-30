@@ -42,7 +42,6 @@ export async function getProfile(): Promise<AuthUser> {
  * Updates the user's profile
  */
 export async function updateProfile(data: Partial<AuthUser>): Promise<AuthUser> {
-    console.log("updateProfile", data);
     // Map snake_case to camelCase for the API
     const apiData = {
         firstName: data.first_name,
@@ -54,7 +53,7 @@ export async function updateProfile(data: Partial<AuthUser>): Promise<AuthUser> 
         city: data.city,
         country: data.country,
         phone: data.phone,
-        countryCode: data.country_code,
+        countryCode: data.countryCode,
     };
 
 
