@@ -48,7 +48,7 @@ jobs:
     steps:
       - name: Deploy to Staging
         run: |
-          cd /home/ubuntu/04-luxury-web-staging
+          cd /home/ubuntu/04-luxury-web-prod
           docker pull goodweeks/goodweeks-luxury-webpanel:staging
           docker compose -f docker-compose.yml up -d
 
