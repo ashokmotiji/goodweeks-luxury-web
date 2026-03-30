@@ -1,3 +1,4 @@
+# deploy.yml
 name: Deploy Application
 
 on:
@@ -8,19 +9,19 @@ on:
 
 jobs:
   deploy-staging:
-    if: ${{ github.event.workflow_run.head_branch == 'staging' }}
+    if: ${{ github.event.workflow_run.head_branch == 'development' }}
     runs-on: [self-hosted, env-staging, app-webpanel, project-luxury]
 
     steps:
       - name: Deploy to Staging
         run: |
-          cd /home/ubuntu/03-luxury-web-staging
+          cd /home/ubuntu/04-luxury-web-staging
 
           docker pull goodweeks/goodweeks-luxury-webpanel:staging
           docker compose -f docker-compose.yml up -d
 
   deploy-production:
-    if: ${{ github.event.workflow_run.head_branch == 'development' }}
+    if: ${{ github.event.workflow_run.head_branch == 'main' }}
     runs-on: [self-hosted, env-production, app-webpanel, project-luxury]
 
     steps:
