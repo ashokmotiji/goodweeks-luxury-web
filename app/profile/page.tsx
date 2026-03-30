@@ -30,17 +30,7 @@ export default function ProfilePage() {
 
     return (
         <main className="min-h-screen bg-gray-50 pb-12">
-            {/* Profile Header Section */}
-            <div className="bg-white border-b border-gray-100">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                    <h1 className="text-3xl font-bold text-gray-900">Account Settings</h1>
-                    <p className="text-gray-500 mt-1">Manage your personal information and security</p>
-                </div>
-            </div>
-
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <ProfileDashboard />
-            </div>
+            <ProfileDashboard />
         </main>
     );
 }

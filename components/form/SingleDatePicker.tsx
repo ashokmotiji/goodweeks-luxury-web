@@ -11,6 +11,8 @@ interface Props {
   value?: Date;
   onChange: (date: Date | undefined) => void;
   label?: string;
+  labelClassName?: string;
+  required?: boolean;
   placeholder?: string;
   numberOfMonths?: number;
   disabled?: Matcher | Matcher[];
@@ -20,6 +22,8 @@ const SingleDatePicker = ({
   value,
   onChange,
   label,
+  labelClassName,
+  required,
   placeholder = "Select date",
   numberOfMonths = 1,
   disabled,
@@ -90,8 +94,9 @@ const SingleDatePicker = ({
   return (
     <div className="relative w-full" ref={ref}>
       {label && (
-        <label className="block text-sm font-normal mb-1.5">
+        <label className={`block text-sm font-normal mb-1.5 ${labelClassName}`}>
           {label}
+          {required && <span className="ml-0.5 text-red-500">*</span>}
         </label>
       )}
 

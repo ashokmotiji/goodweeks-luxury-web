@@ -35,7 +35,6 @@ const ProfileDashboard = () => {
         register,
         handleSubmit,
         reset,
-        watch,
         setValue,
         control,
         formState: { errors, isDirty },
@@ -43,7 +42,6 @@ const ProfileDashboard = () => {
         defaultValues: user || {} as AuthUser,
     });
 
-    const currentCountry = watch("country");
 
     const GENDER_OPTIONS = [
         { value: "male", label: "Male" },
@@ -51,22 +49,6 @@ const ProfileDashboard = () => {
         { value: "other", label: "Other" },
     ];
 
-    const countryOptions: SelectionOption[] = useMemo(() => {
-        return Country.getAllCountries().map((country) => ({
-            label: country.name,
-            value: country.name,
-            isoCode: country.isoCode,
-        }));
-    }, []);
-
-    const cityOptions: SelectionOption[] = useMemo(() => {
-        if (!currentCountry) return [];
-        const cities = City.getCitiesOfCountry(String(countryOptions.find(opt => opt.label === currentCountry)?.isoCode || ''));
-        return cities ? cities.map((city) => ({
-            label: city.name,
-            value: city.name,
-        })) : [];
-    }, [currentCountry]);
 
     useEffect(() => {
         const fetchProfile = async () => {
@@ -110,12 +92,14 @@ const ProfileDashboard = () => {
 
     const onSave = async (data: AuthUser) => {
         // Use phone metadata from the field (accurate dial code + national number)
-        const dialCode = phoneMeta.current?.dialCode || data.country_code || '+91';
+        const dialCode = phoneMeta.current?.dialCode || data.country_code;
         const nationalNumber = phoneMeta.current?.nationalNumber || data.phone;
 
         const cleanedData = { ...data, phone: nationalNumber, country_code: dialCode };
+        console.log('cleanedData', data);
 
         const phoneChanged = cleanedData.phone !== user?.phone || cleanedData.country_code !== user?.country_code;
+        console.log('phoneChanged', phoneChanged);
         if (phoneChanged) {
             setPendingData(cleanedData);
             try {
@@ -183,154 +167,164 @@ const ProfileDashboard = () => {
     }
 
     return (
-        <div className="max-w-4xl mx-auto py-8 px-4">
-            <div className="bg-white rounded-3xl border border-gray-100 shadow-sm">
-                {/* Header/Cover */}
-                <div className="h-32 bg-gradient-to-r from-gray-900 to-gray-800" />
-
-                <div className="px-6 pb-8">
-                    {/* Avatar Section */}
-                    <div className="relative -mt-12 mb-8 flex items-end justify-between">
-                        <div className="relative">
-                            <div className="w-24 h-24 rounded-full border-4 border-white bg-gray-100 overflow-hidden shadow-lg relative">
-                                {profileImageUrl || user?.profile_image ? (
-                                    <img
-                                        src={profileImageUrl || (user?.profile_image as string)}
-                                        alt="Profile"
-                                        className="w-full h-full object-cover"
-                                    />
-                                ) : (
-                                    <div className="w-full h-full flex items-center justify-center bg-gray-900 text-white text-2xl font-bold">
-                                        {user?.first_name?.[0]}{user?.last_name?.[0]}
-                                    </div>
-                                )}
-                                {uploading && (
-                                    <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
-                                        <Loader2 className="w-6 h-6 text-white animate-spin" />
-                                    </div>
-                                )}
-                            </div>
-
-                            <label
-                                htmlFor="profile-image-upload"
-                                className="absolute bottom-0 right-0 p-2 bg-white rounded-full shadow-md border border-gray-100 hover:bg-gray-50 transition-colors cursor-pointer"
-                            >
-                                <Camera className="w-4 h-4 text-gray-600" />
-                                <input
-                                    id="profile-image-upload"
-                                    type="file"
-                                    className="hidden"
-                                    accept="image/*"
-                                    onChange={handleImageChange}
-                                    disabled={uploading}
+        <div className="">
+            {/* Header/Cover */}
+            <div className="relative h-63 bg-[url('/images/profile_bg_img.jpg')] bg-cover bg-center">
+                <div className="absolute inset-0 bg-black/30" />
+            </div>
+            <div className="container bg-[#fafafa]">
+                {/* Avatar Section */}
+                <div className="relative -mt-19.5 mb-5 flex items-end justify-center">
+                    <div className="relative">
+                        <div className="w-38 h-38 rounded-full border-10 border-white bg-gray-100 overflow-hidden shadow-lg relative">
+                            {profileImageUrl || user?.profile_image ? (
+                                <img
+                                    src={profileImageUrl || (user?.profile_image as string)}
+                                    alt="Profile"
+                                    className="w-full h-full object-cover"
                                 />
-                            </label>
+                            ) : (
+                                <div className="w-full h-full flex items-center justify-center bg-gray-900 text-white text-2xl font-bold">
+                                    {user?.first_name?.[0]}{user?.last_name?.[0]}
+                                </div>
+                            )}
+                            {uploading && (
+                                <div className="absolute inset-0 bg-black/40 flex items-center justify-center">
+                                    <Loader2 className="w-6 h-6 text-white animate-spin" />
+                                </div>
+                            )}
+                        </div>
+
+                        <div
+                            onClick={() => document.getElementById('profile-image-upload')?.click()}
+                            className="absolute w-10 h-10 flex items-center justify-center bg-[#DBDBDB] bottom-0 right-0 rounded-full shadow-md  hover:bg-gray-50 transition-colors cursor-pointer"
+                        >
+                            <Camera className="w-4 h-4 text-[#000000]" />
+                            <input
+                                id="profile-image-upload"
+                                type="file"
+                                className="hidden"
+                                accept="image/*"
+                                onChange={handleImageChange}
+                                disabled={uploading}
+                            />
                         </div>
                     </div>
+                </div>
 
-                    <div className="mb-8">
-                        <h1 className="text-2xl font-bold text-gray-900">
-                            {user?.first_name} {user?.last_name}
-                        </h1>
-                        <p className="text-gray-500">{user?.email}</p>
-                    </div>
+                <div className="mb-8 text-center">
+                    <p className="text-[26px] leading-[30px] font-bold text-gray-900">
+                        {user?.first_name} {user?.last_name}
+                    </p>
+                    <p className="text-black/50 text-lg">{user?.email}</p>
+                </div>
 
-                    <form onSubmit={handleSubmit(onSave)} className="space-y-6">
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Personal Info */}
-                            <div className="space-y-4">
-                                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Personal Information</h3>
+                <form onSubmit={handleSubmit(onSave)} >
+                    <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-2 gap-7.5 mx-auto px-4 sm:px-6 lg:px-0">
+                        {/* Personal Info */}
+                        <InputField
+                            label="First Name"
+                            {...register("first_name", { required: "First name is required" })}
+                            error={errors.first_name?.message}
+                            icon={User}
+                            required
+                            labelClassName="!text-base !mb-3"
+                        />
 
-                                <InputField
-                                    label="First Name"
-                                    {...register("first_name", { required: "First name is required" })}
-                                    error={errors.first_name?.message}
-                                    icon={User}
-                                />
-
-                                <InputField
-                                    label="Last Name"
-                                    {...register("last_name", { required: "Last name is required" })}
-                                    error={errors.last_name?.message}
-                                    icon={User}
-                                />
-
-                                <Controller
-                                    name="gender"
-                                    control={control}
-                                    render={({ field }) => (
-                                        <div className="space-y-1.5">
-                                            <label className="block text-sm font-normal mb-1.5 text-gray-900">Gender</label>
-                                            <div className="flex gap-2 flex-wrap">
-                                                {GENDER_OPTIONS.map((option) => (
-                                                    <button
-                                                        key={option.value}
-                                                        type="button"
-                                                        onClick={() => field.onChange(option.value)}
-                                                        className={`flex items-center gap-1.5 p-[12px] rounded-xl border-[1.5px] text-sm text-[#010101] transition-all ${field.value === option.value
-                                                            ? "border-black bg-black text-white shadow-[0_0_0_3px_rgba(0,0,0,0.10)]"
-                                                            : "border-gray-100 bg-gray-50/50 text-gray-600 hover:border-gray-300 hover:bg-gray-100/50"
-                                                            }`}
-                                                    >
-                                                        <span className={`w-1.5 h-1.5 rounded-full border-2 transition-all ${field.value === option.value
-                                                            ? "bg-white border-white"
-                                                            : "border-current"
-                                                            }`} />
-                                                        {option.label}
-                                                    </button>
-                                                ))}
-                                            </div>
-                                        </div>
-                                    )}
-                                />
-                            </div>
-
-                            {/* Contact & Location */}
-                            <div className="space-y-4">
-                                <h3 className="text-sm font-semibold text-gray-400 uppercase tracking-wider">Contact & Location</h3>
-
-                                <Controller
-                                    name="phone"
-                                    control={control}
-                                    render={({ field, fieldState }) => (
-                                        <PhoneNumberField
-                                            label="Phone Number"
-                                            value={field.value || ''}
-                                            onChange={field.onChange}
-                                            onPhoneMetadata={(meta) => {
-                                                phoneMeta.current = meta;
-                                            }}
-                                            error={fieldState.error?.message}
-                                            required
-                                        />
-                                    )}
-                                />
-
-                                <div className="w-full">
-                                    <Controller
-                                        name="date_of_birth"
-                                        control={control}
-                                        render={({ field }) => (
-                                            <SingleDatePicker
-                                                value={field.value ? new Date(field.value) : undefined}
-                                                onChange={(date) => {
-                                                    if (date) {
-                                                        const year = date.getFullYear();
-                                                        const month = String(date.getMonth() + 1).padStart(2, '0');
-                                                        const day = String(date.getDate()).padStart(2, '0');
-                                                        field.onChange(`${year}-${month}-${day}`);
-                                                    }
-                                                }}
-                                                label="Date of Birth"
-                                                placeholder="Select Date"
-                                                numberOfMonths={1}
-                                                disabled={{ after: new Date() }}
-                                            />
-                                        )}
+                        <InputField
+                            label="Last Name"
+                            {...register("last_name", { required: "Last name is required" })}
+                            error={errors.last_name?.message}
+                            icon={User}
+                            required
+                            labelClassName="!text-base !mb-3"
+                        />
+                        <div className="w-full">
+                            <Controller
+                                name="date_of_birth"
+                                control={control}
+                                render={({ field }) => (
+                                    <SingleDatePicker
+                                        required
+                                        value={field.value ? new Date(field.value) : undefined}
+                                        onChange={(date) => {
+                                            if (date) {
+                                                const year = date.getFullYear();
+                                                const month = String(date.getMonth() + 1).padStart(2, '0');
+                                                const day = String(date.getDate()).padStart(2, '0');
+                                                field.onChange(`${year}-${month}-${day}`);
+                                            }
+                                        }}
+                                        label="Date of Birth"
+                                        labelClassName="!text-base !mb-3"
+                                        placeholder="Select Date"
+                                        numberOfMonths={1}
+                                        disabled={{ after: new Date() }}
                                     />
-                                </div>
+                                )}
+                            />
+                        </div>
 
-                                {/* <Controller
+                        <Controller
+                            name="phone"
+                            control={control}
+                            render={({ field, fieldState }) => (
+                                <PhoneNumberField
+                                    label="Phone Number"
+                                    value={field.value || ''}
+                                    onChange={field.onChange}
+                                    onPhoneMetadata={(meta) => {
+                                        phoneMeta.current = meta;
+                                    }}
+                                    error={fieldState.error?.message}
+                                    required
+                                    labelClassName="!text-base !mb-3"
+                                />
+                            )}
+                        />
+
+
+                        <Controller
+                            name="gender"
+                            control={control}
+                            render={({ field }) => (
+                                <div className="flex flex-row items-center gap-6">
+                                    <div className="flex flex-row items-center">
+                                        <label className="block text-base font-normal text-gray-900">Gender</label>
+                                        <span className="ml-0.5 text-red-500">*</span>
+                                    </div>
+                                    <div className="flex gap-12">
+                                        {GENDER_OPTIONS.map((option) => (
+                                            <label
+                                                key={option.value}
+                                                className={`flex items-center gap-2 text-sm cursor-pointer transition-all ${field.value === option.value ? 'font-bold' : ''}`}
+                                            >
+                                                <input
+                                                    type="radio"
+                                                    name="gender"
+                                                    value={option.value}
+                                                    checked={field.value === option.value}
+                                                    onChange={() => field.onChange(option.value)}
+                                                    className="hidden"
+                                                />
+                                                <span className={`w-[26px] h-[26px] rounded-full border-2 flex items-center justify-center ${field.value === option.value
+                                                    ? "border-black"
+                                                    : "border-gray-400"
+                                                    }`}>
+                                                    {field.value === option.value && (
+                                                        <span className="w-3 h-3 rounded-full bg-black" />
+                                                    )}
+                                                </span>
+                                                <span className={`text-base ${field.value === option.value ? 'font-bold text-gray-900' : ''}`}>
+                                                    {option.label}
+                                                </span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            )}
+                        />
+                        {/* <Controller
                                     name="country"
                                     control={control}
                                     render={({ field }) => (
@@ -364,27 +358,25 @@ const ProfileDashboard = () => {
                                         />
                                     )}
                                 /> */}
-{/* 
+                        {/* 
                                 <InputField
                                     label="Address"
                                     {...register("address")}
                                     icon={MapPin}
                                 /> */}
-                            </div>
-                        </div>
+                    </div>
 
-                        <div className="pt-6 border-t border-gray-100 flex justify-end">
-                            <Button
-                                type="submit"
-                                isLoading={saving}
-                                disabled={!isDirty || saving}
-                                className="px-8 py-3 "
-                            >
-                                Save Profile
-                            </Button>
-                        </div>
-                    </form>
-                </div>
+                    <div className="pt-15 border-t border-gray-100 flex justify-center">
+                        <Button
+                            type="submit"
+                            isLoading={saving}
+                            disabled={!isDirty || saving}
+                            className="px-29.5 py-4.5 text-lg"
+                        >
+                            Save Profile
+                        </Button>
+                    </div>
+                </form>
             </div>
 
             {showOtp && (

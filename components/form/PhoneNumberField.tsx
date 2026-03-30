@@ -18,6 +18,7 @@ export interface PhoneMetadata {
 
 type PhoneNumberFieldProps = {
     label: React.ReactNode;
+    labelClassName?: string;
     error?: string;
     required?: boolean;
     className?: string;
@@ -33,6 +34,7 @@ const dropdownClasses =
 
 const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
     label,
+    labelClassName = "",
     error: externalError,
     required = false,
     className,
@@ -101,7 +103,7 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
 
     return (
         <div className={className}>
-            <label className="block text-sm font-normal mb-1.5">
+            <label className={`block text-sm font-normal mb-1.5 ${labelClassName}`}>
                 {label}
                 {required && <span className="ml-0.5 text-red-500">*</span>}
             </label>
