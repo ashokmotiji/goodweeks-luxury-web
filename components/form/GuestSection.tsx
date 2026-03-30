@@ -48,13 +48,11 @@ const AGE_OPTIONS: SelectionOption[] = [
   { label: "12 years", value: 12 },
 ];
 
-const GuestSelector = ({
+const GuestSection = ({
   value,
   onChange,
-  minAdults = 1,
   maxAdults = 8,
   maxChildren = 4,
-  maxGuests = 12,
   label = "Rooms & Guests",
   className = "",
 }: GuestSelectorProps) => {
@@ -82,7 +80,6 @@ const GuestSelector = ({
       setGuests({ rooms: syncedRooms });
     }
   }, [value]);
-
   // Close on outside click
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -98,9 +95,6 @@ const GuestSelector = ({
     return () => document.removeEventListener("mousedown", handleClick);
   }, []);
 
-  const totalGuests = guests.rooms.reduce((total, room) =>
-    total + (room.adults || 0) + (room.children || 0), 0
-  );
 
   const getSummary = () => {
     const totalRooms = guests.rooms.length;
@@ -118,7 +112,7 @@ const GuestSelector = ({
   const addRoom = () => {
     setGuests((prev) => {
       const newRoom: Room = {
-        id: Date.now().toString(),
+        id: (prev.rooms.length + 1).toString(),
         adults: 1,
         children: 0,
         childrenAges: []
@@ -371,4 +365,4 @@ const GuestSelector = ({
   );
 };
 
-export default GuestSelector;
+export default GuestSection;

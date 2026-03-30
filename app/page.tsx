@@ -90,7 +90,6 @@ const HomePage = () => {
     if (location.hotelCode) {
       params.set('hotelCode', location.hotelCode);
     }
-
     router.push(`/hotel?${params.toString()}`);
   };
 
@@ -191,9 +190,7 @@ const HomePage = () => {
 
             {/* Search Card */}
             <div id="search-section" className="w-full max-w-4xl sm:max-w-5xl lg:max-w-6xl xl:max-w-7xl pointer-events-auto">
-              <div className="bg-white/95 backdrop-blur-lg rounded-3xl 
-                shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)] 
-                p-5 sm:p-6 md:p-8 transition-all">
+              <div className="bg-white/95 backdrop-blur-lg rounded-3xl shadow-[0_30px_70px_-15px_rgba(0,0,0,0.3)] p-5 sm:p-6 md:p-8 transition-all">
 
                 {/* ─── Module Toggle Tabs ─── */}
                 <div className="flex items-center gap-1 mb-6 bg-gray-100 rounded-full p-1 w-fit">

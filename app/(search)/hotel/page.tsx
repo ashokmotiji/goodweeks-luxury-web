@@ -67,7 +67,7 @@ interface ParsedSearchParams {
     refundable?: boolean;
 }
 
-function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
+export const parseSearchParams = (params: URLSearchParams): ParsedSearchParams | null => {
     const name = params.get('name') || '';
     const city = params.get('city');
     const country = params.get('country');
@@ -335,7 +335,8 @@ const HotelPageContent = () => {
                 setSearchId(results.searchId);
                 setStoreSearchParams({
                     ...parsedParams,
-                    rooms: parsedParams.rooms.length
+                    rooms: parsedParams.rooms.length,
+                    roomData: parsedParams.rooms
                 });
             }
 
@@ -357,7 +358,7 @@ const HotelPageContent = () => {
             }
         } catch (error: any) {
             console.error('Hotel search failed:', error);
-            notify('Hotel search failed', error?.message || error?.body?.message || 'Something went wrong. Please try again.');   
+            notify('Hotel search failed', error?.message || error?.body?.message || 'Something went wrong. Please try again.');
             const message = error?.message || error?.body?.message || 'Something went wrong. Please try again.';
             setSearchError(message);
             setHotels([]);

@@ -86,6 +86,12 @@ const HotelDetailPage = () => {
                 childrenAges,
                 rooms: parseInt(searchParamsParams.get('rooms') || '1', 10),
                 hotelCode: searchParamsParams.get('hotelCode') || undefined,
+                roomData: Array(parseInt(searchParamsParams.get('rooms') || '1', 10)).fill({
+                    id: '1',
+                    adults: 1,
+                    children: 0,
+                    childrenAges: []
+                })
             });
         }
     }, [searchParamsParams, setStoreSearchParams]);
@@ -182,7 +188,6 @@ const HotelDetailPage = () => {
             </main>
         );
     }
-
     // ─── Success ──────────────────────────────────────────────────────────────
     return (
         <>

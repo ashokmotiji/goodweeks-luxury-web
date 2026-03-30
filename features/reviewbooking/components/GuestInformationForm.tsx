@@ -11,55 +11,63 @@ import InputField from "@/components/form/InputField";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
 import Selection, { SelectionOption } from "@/components/form/Selection";
 
+import { Room } from "@/components/form/GuestSection";
+
 export interface GuestInformationFormRef {
   submit: () => void;
 }
 
 interface GuestInformationFormProps {
   validationInfo: PreBookValidationInfo;
-  adultsCount: number;
-  childrenCount: number;
-  roomsCount?: number;
   onSubmit: (passengers: HotelPassenger[]) => void;
   isLoading: boolean;
+  roomData: Room[];
 }
 
 const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformationFormProps>(
-  ({ validationInfo, adultsCount, childrenCount, roomsCount = 1, onSubmit, isLoading }, ref) => {
-    // Calculate guests per room
-    const adultsPerRoom = Math.ceil(adultsCount / roomsCount);
-    const childrenPerRoom = Math.ceil(childrenCount / roomsCount);
-
-    // Build room data structure
+  ({ validationInfo, onSubmit, roomData }, ref) => {
+    // Build room structure from actual roomData
     const roomsData = useMemo(() => {
-      return Array.from({ length: roomsCount }).map((_, roomIndex) => {
-        // Calculate how many adults and children for this room
-        const remainingAdults = adultsCount - (roomIndex * adultsPerRoom);
-        const remainingChildren = childrenCount - (roomIndex * childrenPerRoom);
+      if (!roomData || roomData.length === 0) return [];
 
-        const roomAdults = Math.min(adultsPerRoom, Math.max(0, remainingAdults));
-        const roomChildren = Math.min(childrenPerRoom, Math.max(0, remainingChildren));
+      let passengerIndex = 0;
+      return roomData.map((room, roomIndex) => {
+        const leadIndex = passengerIndex;
+        const additionalGuests = [];
+
+        // Add remaining adults as additional guests
+        for (let i = 1; i < room.adults; i++) {
+          passengerIndex++;
+          additionalGuests.push({ type: 'adult' as const, index: passengerIndex });
+        }
+
+        // Add all children as additional guests
+        for (let i = 0; i < room.children; i++) {
+          passengerIndex++;
+          additionalGuests.push({ type: 'child' as const, index: passengerIndex });
+        }
+
+        passengerIndex++; // Move to next lead passenger index
 
         return {
           roomNumber: roomIndex + 1,
-          leadPassenger: { type: 'adult' as const, index: roomIndex },
-          additionalGuests: [
-            // Remaining adults (after lead)
-            ...Array.from({ length: Math.max(0, roomAdults - 1) }).map((_, i) => ({
-              type: 'adult' as const,
-              index: roomsCount + (roomIndex * (adultsPerRoom - 1)) + i
-            })),
-            // All children
-            ...Array.from({ length: roomChildren }).map((_, i) => ({
-              type: 'child' as const,
-              index: adultsCount + (roomIndex * childrenPerRoom) + i
-            })),
-          ],
+          leadPassenger: { type: 'adult' as const, index: leadIndex },
+          additionalGuests,
+          adults: room.adults,
+          children: room.children,
         };
       });
-    }, [roomsCount, adultsCount, childrenCount, adultsPerRoom, childrenPerRoom]);
+    }, [roomData]);
 
-    const totalGuests = adultsCount + childrenCount;
+    const totalGuests = useMemo(() => {
+      if (!roomData) return 0;
+      return roomData.reduce((sum, room) => sum + room.adults + room.children, 0);
+    }, [roomData]);
+
+    const adultsCount = useMemo(() => {
+      if (!roomData) return 0;
+      return roomData.reduce((sum, room) => sum + room.adults, 0);
+    }, [roomData]);
 
     // Build the dynamic schema
     const passengerSchema = z.object({

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import BookingSummaryCard from "@/features/reviewbooking/components/Bookingsummarycard";
 import GuestInformationForm, { GuestInformationFormRef } from "@/features/reviewbooking/components/GuestInformationForm";
 import { BookingSummaryData } from "@/features/reviewbooking/types/reviewbooking.types";
@@ -33,7 +33,6 @@ const ReviewBookingPage = () => {
   const [step, setStep] = useState<BookingStep>("guest");
   const [isProcessing, setIsProcessing] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
-
   // Connect to our global stores
   const { hotelDetails, selectedRoom, preBookPayload, preBookResponse, setBookingData } = useBookingStore();
   const { searchParams } = useSearchStore();
@@ -50,10 +49,6 @@ const ReviewBookingPage = () => {
     const autoPreBook = async () => {
       setIsProcessing(true);
       setBookingError(null);
-      
-      console.log("Debug - Review Booking - preBookPayload:", preBookPayload);
-      console.log("Debug - Review Booking - imageUrl in payload:", preBookPayload?.imageUrl);
-      
       try {
         const response = await prebookRoom(preBookPayload);
 
@@ -299,11 +294,9 @@ const ReviewBookingPage = () => {
                 <GuestInformationForm
                   ref={guestFormRef}
                   validationInfo={preBookResponse.ValidationInfo}
-                  adultsCount={searchParams.adults || 2}
-                  childrenCount={searchParams.children || 0}
-                  roomsCount={preBookPayload.noOfRooms || 1}
                   onSubmit={handleGuestSubmit}
                   isLoading={isProcessing}
+                  roomData={searchParams.roomData}
                 />
               )
             )}
