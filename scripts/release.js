@@ -11,6 +11,14 @@ const rl = readline.createInterface({
 const PACKAGE_JSON_PATH = path.join(__dirname, '..', 'package.json');
 const VERSION_FILE_PATH = path.join(__dirname, '..', 'VERSION');
 
+function runCommandSilent(command) {
+  try {
+    return execSync(command).toString().trim();
+  } catch (error) {
+    return '';
+  }
+}
+
 function runCommand(command) {
   try {
     console.log(`Executing: ${command}`);
@@ -36,7 +44,7 @@ function updateVersions() {
       packageJson.version = newVersion;
       
       fs.writeFileSync(PACKAGE_JSON_PATH, JSON.stringify(packageJson, null, 2) + '\n');
-      console.log(`Updated package.json version from ${oldVersion} to ${newVersion}`);
+      console.log(`\nUpdated package.json version: ${oldVersion} -> ${newVersion}`);
     } else {
       console.error('Invalid version format in package.json');
     }
@@ -51,17 +59,55 @@ function updateVersions() {
   return newVersion;
 }
 
-rl.question('Enter the branch name to push to (e.g., main, production): ', (branch) => {
-  if (!branch) {
+function getLocalBranches() {
+  const branches = runCommandSilent('git branch').split('\n')
+    .map(b => {
+      const isCurrent = b.startsWith('* ');
+      const name = b.trim().replace('* ', '');
+      return { name, isCurrent };
+    })
+    .filter(b => b.name !== '');
+  return branches;
+}
+
+async function start() {
+  const localBranches = getLocalBranches();
+  let selectedBranch = process.argv[2]; // Check if branch passed as argument
+
+  if (!selectedBranch) {
+    console.log('\nAvailable Local Branches:');
+    localBranches.forEach((branch, index) => {
+      console.log(`${index + 1}) ${branch.name}${branch.isCurrent ? ' (current)' : ''}`);
+    });
+    console.log(`${localBranches.length + 1}) Type a new branch name`);
+    
+    const answer = await new Promise(resolve => {
+      rl.question('\nSelect a branch (number): ', resolve);
+    });
+
+    const index = parseInt(answer) - 1;
+    if (index >= 0 && index < localBranches.length) {
+      selectedBranch = localBranches[index].name;
+    } else if (index === localBranches.length) {
+      selectedBranch = await new Promise(resolve => {
+        rl.question('Enter new branch name: ', resolve);
+      });
+    } else {
+      console.error('Invalid selection');
+      process.exit(1);
+    }
+  }
+
+  if (!selectedBranch) {
     console.error('Branch name is required');
-    rl.close();
     process.exit(1);
   }
 
+  console.log(`\nTarget branch: ${selectedBranch}`);
+  
   const newVersion = updateVersions();
   if (!newVersion) {
     console.error('Could not determine new version');
-    rl.close();
     process.exit(1);
   }
 
@@ -76,12 +122,14 @@ rl.question('Enter the branch name to push to (e.g., main, production): ', (bran
     runCommand(`git commit -m "chore: bump version to ${newVersion}"`);
     
     // Push to the specified branch
-    runCommand(`git push origin ${branch}`);
+    runCommand(`git push origin ${selectedBranch}`);
     
-    console.log(`Successfully updated version to ${newVersion} and pushed to ${branch}`);
+    console.log(`\n✅ Successfully updated version to ${newVersion} and pushed to ${selectedBranch}\n`);
   } catch (error) {
-    console.error('Failed to complete operations. Make sure you are logged in and have permissions.');
+    console.error('\n❌ Failed to complete operations. Make sure you are logged in and have permissions.');
   } finally {
     rl.close();
   }
-});
+}
+
+start();

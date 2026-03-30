@@ -1,20 +1,15 @@
 services:
   luxury_webpanel:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: nextjs_app
+    image: goodweeks/goodweeks-luxury-webpanel:${IMAGE_TAG}
+    container_name: luxury_prod_webpanel
     ports:
-      - "${PORT}:${PORT}"        # expose container port to host if needed
+      - "${PORT}:${PORT}"
     env_file:
       - .env
-    volumes:
-      - ./:/usr/src/app
-    command: npm run start
     restart: unless-stopped
     networks:
-      - nginx-network           # attach to network
+      - nginx-network
 
 networks:
   nginx-network:
-    external: true             # uses the network we created
+    external: true

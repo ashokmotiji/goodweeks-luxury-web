@@ -16,7 +16,6 @@ COPY --from=builder /usr/src/app/package-lock.json ./
 COPY --from=builder /usr/src/app/.next ./.next
 COPY --from=builder /usr/src/app/public ./public
 COPY --from=builder /usr/src/app/node_modules ./node_modules
-COPY --from=builder /usr/src/app/.env ./
 
 # Set environment
 ENV NODE_ENV=production
