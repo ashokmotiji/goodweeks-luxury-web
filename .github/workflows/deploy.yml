@@ -6,6 +6,10 @@ on:
     workflows: ["Build & Push Docker Image"]
     types:
       - completed
+    branches:
+      - main
+      - staging
+      - development
 
 jobs:
   deploy-staging:
