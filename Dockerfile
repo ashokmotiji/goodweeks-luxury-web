@@ -1,6 +1,12 @@
 # Stage 1: Build
 FROM node:20-alpine AS builder
 WORKDIR /usr/src/app
+
+ARG NEXT_PUBLIC_API_URL
+ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_SITE_NAME
+ARG NEXT_PUBLIC_GOOGLE_MAPS_API_KEY
+
 COPY package*.json ./
 RUN npm install
 COPY . .

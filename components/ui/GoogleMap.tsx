@@ -2,6 +2,7 @@
 
 import { useMemo } from "react";
 import { GoogleMap, useJsApiLoader, Marker } from "@react-google-maps/api";
+import { config } from "@/lib/config";
 
 interface Location {
     lat: number;
@@ -36,7 +37,7 @@ const GoogleMapComponent = ({
     className = "",
 }: GoogleMapProps) => {
     const { isLoaded } = useJsApiLoader({
-        googleMapsApiKey: process.env.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY || "",
+        googleMapsApiKey: config.googleMapsApiKey || "",
     });
 
     // Normalize locations array

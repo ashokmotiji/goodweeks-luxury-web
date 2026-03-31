@@ -4,7 +4,7 @@ import { config } from './config';
  * Build a full URL from a relative path.
  */
 export function getFullUrl(path: string): string {
-    const base = config.siteUrl.replace(/\/+$/, '');
+    const base = config.siteUrl?.replace(/\/+$/, '') || '';
     const cleanPath = path.startsWith('/') ? path : `/${path}`;
     return `${base}${cleanPath}`;
 }
