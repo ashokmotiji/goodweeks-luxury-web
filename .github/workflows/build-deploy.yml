@@ -59,14 +59,14 @@ jobs:
 
     - name: Deploy to Staging
       run: |
-        cd /home/ubuntu/04-luxury-web-prod
+        cd /home/ubuntu/06-luxury-web-stag
         docker pull goodweeks/goodweeks-luxury-webpanel:staging
         IMAGE_TAG=staging docker compose -f docker-compose.yml up -d
 
     - name: Verify Deployment
       run: |
         sleep 10
-        docker compose -f /home/ubuntu/04-luxury-web-prod/docker-compose.yml ps
+        docker compose -f /home/ubuntu/06-luxury-web-stag/docker-compose.yml ps
         echo "Staging deployment complete ✓"
 
   deploy-production:
