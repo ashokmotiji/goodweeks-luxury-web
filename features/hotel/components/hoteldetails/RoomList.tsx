@@ -9,6 +9,7 @@ import { SearchRequest, HotelRoom, SearchData, HotelDetailItem, PaxRoom } from "
 import { PreBookRequest } from "@/features/booking/types/prebook.types";
 import RoomCard from "./RoomCard";
 import { BedDouble, AlertCircle, RefreshCw, Search } from "lucide-react";
+import { Room } from "@/components/form/GuestSection";
 
 interface RoomListProps {
   hotelCode: string;
@@ -30,7 +31,7 @@ const RoomListSkeleton = () => (
 
 const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRoomsLoaded, onShowCancellationPolicy }: RoomListProps) => {
   const router = useRouter();
-  const { searchParams } = useSearchStore();
+  const searchParams = useSearchStore((s) => s.searchParams);
   const setBookingData = useBookingStore((s) => s.setBookingData);
   const [rooms, setRooms] = useState<HotelRoom[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -42,69 +43,18 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
 
   const requestPayload: SearchRequest | null = useMemo(() => {
     if (!searchParams) return null;
-
-    // Check if we have detailed room data from the new SearchFormWrapper
-    const urlParams = new URLSearchParams(typeof window !== 'undefined' ? window.location.search : '');
-    const roomsDataStr = urlParams.get('roomsData');
-
-    if (roomsDataStr) {
-      // New format: detailed room data available
-      try {
-        const roomsData = JSON.parse(roomsDataStr);
-        return {
-          CheckIn: searchParams.checkIn,
-          CheckOut: searchParams.checkOut,
-          HotelCodes: hotelCode,
-          NoOfRooms: roomsData.length,
-          PaxRooms: roomsData.map((room: any) => ({
-            Adults: room.adults,
-            Children: room.children,
-            ChildrenAges: room.childrenAges || []
-          }))
-        };
-      } catch (e) {
-        console.error('Failed to parse roomsData:', e);
-      }
-    }
-
-    // Fallback: distribute guests evenly across rooms (backward compatibility)
-    const totalAdults = searchParams.adults || 2;
-    const totalChildren = searchParams.children || 0;
-    const numberOfRooms = searchParams.rooms || 1;
-
-    // Distribute adults and children across rooms
-    const paxRooms: PaxRoom[] = [];
-    let remainingAdults = totalAdults;
-    let remainingChildren = totalChildren;
-    let childrenAgeIndex = 0;
-
-    for (let i = 0; i < numberOfRooms; i++) {
-      const adultsInRoom = i === numberOfRooms - 1 ? remainingAdults : Math.ceil(remainingAdults / (numberOfRooms - i));
-      remainingAdults -= adultsInRoom;
-
-      const childrenInRoom = i === numberOfRooms - 1 ? remainingChildren : Math.ceil(remainingChildren / (numberOfRooms - i));
-      remainingChildren -= childrenInRoom;
-
-      const childrenAges: number[] = [];
-      for (let j = 0; j < childrenInRoom; j++) {
-        childrenAges.push(searchParams.childrenAges[childrenAgeIndex] || 5);
-        childrenAgeIndex++;
-      }
-
-      paxRooms.push({
-        Adults: Math.max(1, adultsInRoom), // Ensure at least 1 adult per room
-        Children: childrenInRoom,
-        ChildrenAges: childrenAges
-      });
-    }
-
     return {
       CheckIn: searchParams.checkIn,
       CheckOut: searchParams.checkOut,
-      HotelCodes: hotelCode,
-      NoOfRooms: numberOfRooms,
-      PaxRooms: paxRooms
+      HotelCodes: searchParams.hotelCode,
+      NoOfRooms: searchParams.roomData.length,
+      PaxRooms: searchParams.roomData.map((room: Room) => ({
+        Adults: room.adults,
+        Children: room.children,
+        ChildrenAges: room.childrenAges || []
+      }))
     };
+
   }, [searchParams, hotelCode]);
 
   const fetchRooms = async () => {
@@ -118,6 +68,7 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     setError(null);
 
     try {
+      console.log('requestPayload', requestPayload);
       const data: SearchData = await searchHotels(requestPayload);
 
       const hotelResults = data.HotelResult;

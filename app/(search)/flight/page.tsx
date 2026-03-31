@@ -11,15 +11,13 @@ import { useState } from "react";
 // ─── Flight Page Content ──────────────────────────────────────────────────────
 
 const FlightPageContent = () => {
-    const searchParams = useSearchParams();
-    const router = useRouter();
 
     const [dates, setDates] = useState<DateRange | undefined>(undefined);
-    const [guests, setGuests] = useState<GuestCounts>({ 
-  rooms: [
-    { id: '1', adults: 1, children: 0, childrenAges: [] }
-  ] 
-});
+    const [guests, setGuests] = useState<GuestCounts>({
+        rooms: [
+            { id: '1', adults: 1, children: 0, childrenAges: [] }
+        ]
+    });
 
     // Flights don't have params yet — always show search-first view
     return (

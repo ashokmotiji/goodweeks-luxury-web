@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { HotelDetailItem, HotelRoom } from "@/features/hotel/types/search.types";
 import { useBookingStore } from "@/features/booking/store/booking.store";
+import { formatDateForISO } from "@/lib/helpers";
 
 export interface InfoCardProps {
     hotel: HotelDetailItem;
@@ -61,8 +62,8 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
             imageUrl: hotel.Image,
             checkInTime: hotel.CheckInTime || "12:00",
             checkOutTime: hotel.CheckOutTime || "11:00",
-            checkIn: checkInDate.toISOString().split('T')[0],
-            checkOut: checkOutDate.toISOString().split('T')[0],
+            checkIn: formatDateForISO(checkInDate),
+            checkOut: formatDateForISO(checkOutDate),
             noOfRooms: rooms,
         };
 

@@ -20,6 +20,7 @@ import Button from "@/components/ui/Button";
 import GoogleMap from "@/components/ui/GoogleMap";
 import type { SortOption } from "@/features/hotel/components/HotelGrid";
 import notify from "@/components/toastnotification/Notify";
+import { formatDateForISO } from "@/lib/helpers";
 
 // ─── Sort options ─────────────────────────────────────────────────────────────
 
@@ -67,7 +68,7 @@ interface ParsedSearchParams {
     refundable?: boolean;
 }
 
-function parseSearchParams(params: URLSearchParams): ParsedSearchParams | null {
+export const parseSearchParams = (params: URLSearchParams): ParsedSearchParams | null => {
     const name = params.get('name') || '';
     const city = params.get('city');
     const country = params.get('country');
@@ -327,7 +328,6 @@ const HotelPageContent = () => {
                     searchRequest.country = selectedLocation.country;
                 }
             }
-
             const results = await searchHotels(searchRequest);
 
             // Store searchId in Zustand
@@ -335,7 +335,8 @@ const HotelPageContent = () => {
                 setSearchId(results.searchId);
                 setStoreSearchParams({
                     ...parsedParams,
-                    rooms: parsedParams.rooms.length
+                    rooms: parsedParams.rooms.length,
+                    roomData: parsedParams.rooms
                 });
             }
 
@@ -357,7 +358,7 @@ const HotelPageContent = () => {
             }
         } catch (error: any) {
             console.error('Hotel search failed:', error);
-            notify('Hotel search failed', error?.message || error?.body?.message || 'Something went wrong. Please try again.');   
+            notify('Hotel search failed', error?.message || error?.body?.message || 'Something went wrong. Please try again.');
             const message = error?.message || error?.body?.message || 'Something went wrong. Please try again.';
             setSearchError(message);
             setHotels([]);
@@ -465,8 +466,8 @@ const HotelPageContent = () => {
             name: location.name || '',
             city: location.city || location.description.split(',')[0].trim(),
             country: location.country || '',
-            checkIn: dates.from.toISOString().split('T')[0],
-            checkOut: dates.to.toISOString().split('T')[0],
+            checkIn: formatDateForISO(dates.from),
+            checkOut: formatDateForISO(dates.to),
             adults: String(totalAdults),
             children: String(totalChildren),
             rooms: String(guests.rooms.length),
@@ -553,8 +554,8 @@ const HotelPageContent = () => {
                                         name: location.name || '',
                                         city: location.city || location.description.split(',')[0].trim(),
                                         country: location.country || '',
-                                        checkIn: dates.from.toISOString().split('T')[0],
-                                        checkOut: dates.to.toISOString().split('T')[0],
+                                        checkIn: formatDateForISO(dates.from),
+                                        checkOut: formatDateForISO(dates.to),
                                         adults: String(totalAdults),
                                         children: String(totalChildren),
                                         rooms: String(guests.rooms.length),

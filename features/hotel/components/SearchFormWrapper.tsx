@@ -5,9 +5,10 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Search } from "lucide-react";
 import SearchBar from "@/components/search/SearchBar";
 import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
-import GuestSection, { GuestCounts } from "@/components/form/GuestSection";
+import GuestSection, { GuestCounts, Room } from "@/components/form/GuestSection";
 import Button from "@/components/ui/Button";
 import { LocationData } from "@/types/common";
+import { useSearchStore } from "@/features/hotel/store/search.store";
 
 interface SearchFormWrapperProps {
     initialDescription?: string;
@@ -16,10 +17,7 @@ interface SearchFormWrapperProps {
     initialHotelCode?: string;
     initialCheckIn?: string;
     initialCheckOut?: string;
-    initialAdults?: number;
-    initialChildren?: number;
-    initialChildrenAges?: number[];
-    initialRooms?: number;
+    roomsData?: Room[];
     isLoading?: boolean;
     onSearch?: () => void; // Optional callback for actions before navigate
 }
@@ -31,15 +29,13 @@ const SearchFormWrapper = ({
     initialHotelCode,
     initialCheckIn,
     initialCheckOut,
-    initialAdults = 2,
-    initialChildren = 0,
-    initialChildrenAges = [],
-    initialRooms = 1,
+    roomsData,
     isLoading = false,
     onSearch,
 }: SearchFormWrapperProps) => {
     const router = useRouter();
     const searchParamsParams = useSearchParams();
+    const { setSearchParams } = useSearchStore();
 
     const [dates, setDates] = useState<DateRange | undefined>(() => {
         if (initialCheckIn && initialCheckOut) {
@@ -51,49 +47,7 @@ const SearchFormWrapper = ({
         return undefined;
     });
 
-    const [guests, setGuests] = useState<GuestCounts>(() => {
-        // Try to get detailed room data from URL parameters first
-        const roomsDataStr = searchParamsParams.get('roomsData');
-
-        if (roomsDataStr) {
-            try {
-                const roomsData = JSON.parse(roomsDataStr);
-                return { rooms: roomsData };
-            } catch (e) {
-                console.error('Failed to parse roomsData:', e);
-            }
-        }
-
-        // Fallback to aggregated data (backward compatibility)
-        // Distribute guests evenly across rooms
-        const rooms: any[] = [];
-        let remainingAdults = initialAdults;
-        let remainingChildren = initialChildren;
-        let childrenAgeIndex = 0;
-
-        for (let i = 0; i < initialRooms; i++) {
-            const adultsInRoom = i === initialRooms - 1 ? remainingAdults : Math.ceil(remainingAdults / (initialRooms - i));
-            remainingAdults -= adultsInRoom;
-
-            const childrenInRoom = i === initialRooms - 1 ? remainingChildren : Math.ceil(remainingChildren / (initialRooms - i));
-            remainingChildren -= childrenInRoom;
-
-            const childrenAges: number[] = [];
-            for (let j = 0; j < childrenInRoom; j++) {
-                childrenAges.push(initialChildrenAges[childrenAgeIndex] || 5);
-                childrenAgeIndex++;
-            }
-
-            rooms.push({
-                id: (i + 1).toString(),
-                adults: Math.max(1, adultsInRoom), // Ensure at least 1 adult per room
-                children: childrenInRoom,
-                childrenAges: childrenAges
-            });
-        }
-
-        return { rooms };
-    });
+    const [guests, setGuests] = useState<GuestCounts>({ rooms: roomsData || [] });
 
     const [selectedLocation, setSelectedLocation] = useState<LocationData | null>({
         name: "",
@@ -126,6 +80,8 @@ const SearchFormWrapper = ({
         params.set("children", String(totalChildren));
         params.set("rooms", String(guests.rooms.length));
         params.set("roomsData", roomsParam);
+        params.set("roomData", roomsParam);
+
 
         if (totalChildren > 0) {
             const allChildrenAges: number[] = [];
@@ -136,6 +92,23 @@ const SearchFormWrapper = ({
         } else {
             params.delete("childrenAges");
         }
+
+        // Update search store with current search params
+        setSearchParams({
+            name: selectedLocation.name || "",
+            city: selectedLocation.city || selectedLocation.description.split(",")[0].trim(),
+            country: selectedLocation.country || "",
+            checkIn: dates.from.toISOString().split("T")[0],
+            checkOut: dates.to.toISOString().split("T")[0],
+            adults: totalAdults,
+            children: totalChildren,
+            childrenAges: totalChildren > 0
+                ? guests.rooms.flatMap(room => room.childrenAges)
+                : [],
+            rooms: guests.rooms.length,
+            hotelCode: selectedLocation.hotelCode,
+            roomData: guests.rooms,
+        });
 
         if (selectedLocation.hotelCode) {
             params.set("hotelCode", selectedLocation.hotelCode);

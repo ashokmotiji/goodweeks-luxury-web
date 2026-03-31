@@ -25,6 +25,17 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
     // Store phone metadata from PhoneNumberField (reliable dial code + national number)
     const phoneMeta = useRef<PhoneMetadata | null>(null);
 
+    // Function to get country name from ISO code
+    const getCountryNameFromISO = (isoCode: string): string => {
+        try {
+            const country = Country.getCountryByCode(isoCode);
+            return country?.name || '';
+        } catch (error) {
+            console.error('Error getting country name:', error);
+            return '';
+        }
+    };
+
     const countryOptions: SelectionOption[] = useMemo(() => {
         return Country.getAllCountries().map((country) => ({
             label: country.name,
@@ -53,9 +64,22 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
         setApiError(null);
         setIsSubmitting(true);
 
+        // Validate phone number - check if it's just a country code
+        const currentPhoneMeta = phoneMeta.current;
+        if (!currentPhoneMeta?.nationalNumber || currentPhoneMeta.nationalNumber.trim() === '') {
+            setError('phone', { message: 'Phone number is required' });
+            setIsSubmitting(false);
+            return;
+        }
+
         // Use phone metadata from the field (accurate dial code + national number)
-        const dialCode = phoneMeta.current?.dialCode || '+91';
-        const nationalNumber = phoneMeta.current?.nationalNumber || data.phone;
+        const dialCode = currentPhoneMeta.dialCode;
+        const nationalNumber = currentPhoneMeta.nationalNumber;
+        
+        // Get country name from phone metadata ISO code
+        const countryName = currentPhoneMeta.countryISO 
+            ? getCountryNameFromISO(currentPhoneMeta.countryISO)
+            : '';
 
         try {
             // Register the user — backend automatically sends OTP to the phone
@@ -65,7 +89,7 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
                 lastName: data.lastName.trim(),
                 phone: nationalNumber,
                 countryCode: dialCode,
-                country: data.country,
+                country: countryName, // Use country from phone metadata
                 device_token: deviceToken,
                 device_type: 'web',
             });
@@ -81,7 +105,7 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
                 } else if (msg.includes('phone')) {
                     setError('phone', { message: error.message });
                 } else if (msg.includes('country')) {
-                    setError('country', { message: error.message });
+                    setApiError(error.message); // Show as general error since no country field
                 } else {
                     setApiError(error.message);
                 }
@@ -118,36 +142,73 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
     return (
         <PopupLayout onClose={onClose} title="Register" maxWidth="722px">
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
+                
                 {/* Row 1: First + Last Name */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-7 mb-4 sm:mb-6">
-                    <InputField
-                        label="First Name"
-                        placeholder="First Name"
-                        icon={User}
-                        required
-                        error={errors.firstName?.message}
-                        {...register("firstName")}
+                    <Controller
+                        name="firstName"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <InputField
+                                label="First Name"
+                                placeholder="First Name"
+                                icon={User}
+                                required
+                                error={fieldState.error?.message}
+                                value={field.value}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Capitalize first letter, keep rest as-is
+                                    const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
+                                    field.onChange(capitalized);
+                                }}
+                            />
+                        )}
                     />
-                    <InputField
-                        label="Last Name"
-                        placeholder="Last Name"
-                        icon={User}
-                        required
-                        error={errors.lastName?.message}
-                        {...register("lastName")}
+                    <Controller
+                        name="lastName"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <InputField
+                                label="Last Name"
+                                placeholder="Last Name"
+                                icon={User}
+                                required
+                                error={fieldState.error?.message}
+                                value={field.value}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Capitalize first letter, keep rest as-is
+                                    const capitalized = value.charAt(0).toUpperCase() + value.slice(1);
+                                    field.onChange(capitalized);
+                                }}
+                            />
+                        )}
                     />
                 </div>
 
                 {/* Row 2: Email + Phone */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-7 mb-4 sm:mb-6">
-                    <InputField
-                        label="Email"
-                        type="email"
-                        placeholder="Enter Email"
-                        icon={Mail}
-                        required
-                        error={errors.email?.message}
-                        {...register("email")}
+                    <Controller
+                        name="email"
+                        control={control}
+                        render={({ field, fieldState }) => (
+                            <InputField
+                                label="Email"
+                                type="email"
+                                placeholder="Enter Email"
+                                icon={Mail}
+                                required
+                                error={fieldState.error?.message}
+                                value={field.value}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    // Make all characters lowercase
+                                    const lowercased = value.toLowerCase();
+                                    field.onChange(lowercased);
+                                }}
+                            />
+                        )}
                     />
                     <Controller
                         name="phone"
@@ -158,32 +219,11 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
                                 value={field.value}
                                 onChange={field.onChange}
                                 onPhoneMetadata={(meta) => {
+                                    console.log('Phone metadata updated:', meta);
                                     phoneMeta.current = meta;
                                 }}
                                 error={fieldState.error?.message}
                                 required
-                            />
-                        )}
-                    />
-                </div>
-
-                {/* Row 3: Country */}
-                <div className="mb-4 sm:mb-6">
-                    <Controller
-                        name="country"
-                        control={control}
-                        render={({ field, fieldState }) => (
-                            <Selection
-                                label="Country"
-                                placeholder="Select Country"
-                                options={countryOptions}
-                                value={countryOptions.find(opt => opt.value === field.value) || null}
-                                onChange={(option) => {
-                                    field.onChange(option ? (option as SelectionOption).value : "");
-                                }}
-                                error={fieldState.error?.message}
-                                required
-                                isSearchable={true}
                             />
                         )}
                     />
