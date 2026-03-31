@@ -5,6 +5,8 @@ import { Search } from "lucide-react";
 import InputField from "@/components/form/InputField";
 import FAQAccordion from "@/features/faq/components/Faqaccordion";
 import { GENERAL_FAQS } from "@/features/faq/constants/faq.constants";
+import Button from "@/components/ui/Button";
+
 
 const FAQPage = () => {
     const [searchQuery, setSearchQuery] = useState("");
@@ -28,21 +30,25 @@ const FAQPage = () => {
 
                     {/* Search Bar */}
                     <form onSubmit={handleSearch} className="relative">
-                        <div className="relative w-1/2">
+                        <div className="relative w-1/2 border border-black-500 rounded-full ">
                             <InputField
                                 placeholder="Search FAQs (e.g., refund, cancellation, invoice)"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full  "
-                                inputClassName="!pl-4 !pr-12 !pt-2 !pb-2 !text-sm"
+                                className="w-full"
+                                inputClassName="!pl-4 !pt-1 !pb-1 !pr-12 !text-sm"
                                 border="!rounded-full !bg-[#F3F4F6] !border-0"
                             />
-                            <button
-                                type="submit"
-                                className="absolute right-3 top-1/2 -translate-y-1/2 w-8 h-8 bg-[#0A0A0A] rounded-full flex items-center justify-center hover:opacity-80 transition-opacity"
-                            >
-                                <Search className="w-4 h-4 text-white" />
-                            </button>
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2">
+                                <Button
+                                    type="submit"
+                                    size="sm"
+                                    icon={<Search className="w-4 h-4 text-white" />}
+                                    className="!rounded-full !bg-black !p-1 !min-w-0 !w-auto aspect-square"
+                                >
+                                    {null}
+                                </Button>
+                            </div>
                         </div>
                     </form>
                     <FAQAccordion

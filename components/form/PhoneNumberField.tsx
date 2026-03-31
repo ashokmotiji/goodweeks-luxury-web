@@ -66,8 +66,12 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
         let validationError: string | undefined;
         const upperCountryCode = countryCode?.toUpperCase();
 
+        // Check if phone number is required but empty
+        if (required && !nationalNumber && dialCode) {
+            validationError = "Phone number is required";
+        }
         // Trigger validation if there's at least some national number OR if we have a dial code we want to ensure's followed by a number
-        if (!disableValidation && dialCode && upperCountryCode && isSupportedCountry(upperCountryCode)) {
+        else if (!disableValidation && dialCode && upperCountryCode && isSupportedCountry(upperCountryCode)) {
             const phoneNumber = parsePhoneNumberFromString(
                 `+${dialCode}${nationalNumber}`,
                 upperCountryCode as CountryCode,

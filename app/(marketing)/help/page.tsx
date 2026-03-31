@@ -6,9 +6,11 @@ import HelpCategoryCard from "@/features/help/components/HelpCategoryCard";
 import HelpTopicItem from "@/features/help/components/HelpTopicItem";
 import InputField from "@/components/form/InputField";
 import Button from "@/components/ui/Button";
+import { useRouter } from "next/navigation";
 
 const HelpCenterPage = () => {
     const [searchQuery, setSearchQuery] = useState("");
+    const router = useRouter();
 
     const categories = [
         {
@@ -84,9 +86,9 @@ const HelpCenterPage = () => {
     };
 
     return (
-        <div className="container">
-            {/* Header Section */}
-            <section className="pt-6 sm:pt-8 lg:pt-[30px] pb-8 sm:pb-10">
+        <div>
+            <div className="container mt-8">
+                {/* Header Section */}
                 <div className="max-w-2xl">
                     <h1 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
                         Hi, how can we help?
@@ -97,31 +99,31 @@ const HelpCenterPage = () => {
 
                     {/* Search Bar */}
                     <form onSubmit={handleSearch} className="relative">
-                        <div className="relative w-1/2">
+                        <div className="relative w-1/2 border border-black-500 rounded-full ">
                             <InputField
-                                placeholder="Search for help (e.g., cancel booking, refund status, invoice)"
+                                placeholder="Search FAQs (e.g., refund, cancellation, invoice)"
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
-                                className="w-full  "
-                                inputClassName="!pl-4 !pr-12 !pt-2 !pb-2 !text-sm"
+                                className="w-full"
+                                inputClassName="!pl-4 !pt-1 !pb-1 !pr-12 !text-sm"
                                 border="!rounded-full !bg-[#F3F4F6] !border-0"
                             />
-                            <Button
-                                type="submit"
-                                size="md"
-                                icon={<Search className="w-4 h-4 text-white" />}
-                                className="!absolute !pl-2 !right-3 !top-1/2 -translate-y-1/2 !w-8 !h-8 !bg-[#0A0A0A] !rounded-full !flex !items-center !justify-center hover:!opacity-80 transition-opacity"
-                            >
-                                {null}
-                            </Button>
+                            <div className="absolute right-1 top-1/2 -translate-y-1/2">
+                                <Button
+                                    type="submit"
+                                    size="sm"
+                                    icon={<Search className="w-4 h-4 text-white" />}
+                                    className="!rounded-full !bg-black !p-1 !min-w-0 !w-auto aspect-square"
+                                >
+                                    {null}
+                                </Button>
+                            </div>
                         </div>
                     </form>
                 </div>
-            </section>
 
-            {/* Categories Section */}
-            <section className="container pb-5 sm:pb-7 lg:pb-7">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                {/* Categories Section */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 mt-8">
                     {categories.map((category) => (
                         <HelpCategoryCard
                             key={category.title}
@@ -132,11 +134,10 @@ const HelpCenterPage = () => {
                         />
                     ))}
                 </div>
-            </section>
 
-            {/* Popular Help Topics Section */}
-            <section className="container">
-                <div className=" py-4 sm:py-6 lg:py-6">
+                {/* Popular Help Topics Section */}
+                {/* Popular Help Topics Section */}
+                <div className="py-4 sm:py-6 lg:py-6">
                     <div className="mb-6 sm:mb-8">
                         <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-[#0A0A0A] mb-4">
                             Popular Help Topics
@@ -146,52 +147,45 @@ const HelpCenterPage = () => {
                         </p>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8">
-                        {/* Column 1 */}
-                        <div>
-                            <HelpTopicItem
-                                question={popularTopics[0].question}
-                                answer={popularTopics[0].answer}
-                                onClick={() => handleTopicClick(popularTopics[0].question)}
-                            />
-                            <HelpTopicItem
-                                question={popularTopics[3].question}
-                                answer={popularTopics[3].answer}
-                                onClick={() => handleTopicClick(popularTopics[3].question)}
-                            />
-                        </div>
-
-                        {/* Column 2 */}
-                        <div>
-                            <HelpTopicItem
-                                question={popularTopics[1].question}
-                                answer={popularTopics[1].answer}
-                                onClick={() => handleTopicClick(popularTopics[1].question)}
-                            />
-                            <HelpTopicItem
-                                question={popularTopics[4].question}
-                                answer={popularTopics[4].answer}
-                                onClick={() => handleTopicClick(popularTopics[4].question)}
-                            />
-                        </div>
-
-                        {/* Column 3 */}
-                        <div>
-                            <HelpTopicItem
-                                question={popularTopics[2].question}
-                                answer={popularTopics[2].answer}
-                                onClick={() => handleTopicClick(popularTopics[2].question)}
-                            />
-                            <HelpTopicItem
-                                question={popularTopics[5].question}
-                                answer={popularTopics[5].answer}
-                                onClick={() => handleTopicClick(popularTopics[5].question)}
-                            />
-                        </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 lg:gap-x-8 items-start min-w-0">
+                        {popularTopics.map((topic) => (
+                            <div key={topic.question} className="min-w-0 overflow-hidden">
+                                <HelpTopicItem
+                                    question={topic.question}
+                                    answer={topic.answer}
+                                    onClick={() => handleTopicClick(topic.question)}
+                                />
+                            </div>
+                        ))}
                     </div>
                 </div>
-            </section>
+            </div>
+            {/* Still Need Help Section */}
+            <div className="relative w-full h-[400px] overflow-hidden mt-8 mb-8">
+                {/* Background Image */}
+                <img
+                    src="/images/help_center.jpg"
+                    alt="Support team"
+                    className="absolute inset-0 w-full h-full object-cover"
+                />
 
+                {/* Dark Overlay */}
+                <div className="absolute inset-0 bg-black/50" />
+
+                {/* Content */}
+                <div className="container relative z-10 flex flex-col justify-center h-full">
+                    <h2 className="text-2xl sm:text-3xl lg:text-[36px] font-bold text-white mb-3">
+                        Still need help?
+                    </h2>
+                    <p className="text-sm sm:text-base text-white/80 mb-6 italic max-w-prose">
+                        Our dedicated support team is available to help you resolve any booking, payment, or account-related concerns with prompt and reliable assistance.
+                    </p>
+                    <Button onClick={() => router.push("/contact")} className="w-fit bg-white text-black font-medium text-sm px-6 py-3 rounded-md hover:bg-gray-100 transition-colors">
+                        Contact Support
+                    </Button>
+                </div>
+                
+            </div>
         </div>
     );
 };

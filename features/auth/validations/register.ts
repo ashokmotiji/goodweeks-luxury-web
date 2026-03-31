@@ -18,7 +18,7 @@ export const registerSchema = z.object({
         .min(1, "Email is required")
         .email("Please enter a valid email address"),
     phone: z.string().min(1, "Phone number is required"),
-    country: z.string().min(1, "Country is required"),
+    country: z.string().optional(), // Country is optional since we get it from phone metadata
 });
 
 export type RegisterFormValues = z.infer<typeof registerSchema>;
