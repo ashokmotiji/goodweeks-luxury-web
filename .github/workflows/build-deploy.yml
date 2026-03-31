@@ -53,7 +53,7 @@ jobs:
       run: |
         cd /home/ubuntu/04-luxury-web-prod
         docker pull goodweeks/goodweeks-luxury-webpanel:staging
-        docker compose -f docker-compose.yml up -d
+        IMAGE_TAG=staging docker compose -f docker-compose.yml up -d
 
     - name: Verify Deployment
       run: |
@@ -74,7 +74,7 @@ jobs:
       run: |
         cd /home/ubuntu/04-luxury-web-prod
         docker pull goodweeks/goodweeks-luxury-webpanel:prod
-        docker compose -f docker-compose.yml up -d
+        IMAGE_TAG=prod docker compose -f docker-compose.yml up -d
 
     - name: Verify Deployment
       run: |
