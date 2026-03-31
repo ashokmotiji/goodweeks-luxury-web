@@ -46,17 +46,20 @@ jobs:
     runs-on: [self-hosted, env-staging, app-webpanel, project-luxury]
 
     steps:
-      - name: Deploy to Staging
-        run: |
-          cd /home/ubuntu/04-luxury-web-prod
-          docker pull goodweeks/goodweeks-luxury-webpanel:staging
-          docker compose -f docker-compose.yml up -d
+    - name: Docker Login      
+      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
-      - name: Verify Deployment
-        run: |
-          sleep 10
-          docker compose -f /home/ubuntu/04-luxury-web-staging/docker-compose.yml ps
-          echo "Staging deployment complete ✓"
+    - name: Deploy to Staging
+      run: |
+        cd /home/ubuntu/04-luxury-web-staging          # ← also fixed path (see below)
+        docker pull goodweeks/goodweeks-luxury-webpanel:staging
+        docker compose -f docker-compose.yml up -d
+
+    - name: Verify Deployment
+      run: |
+        sleep 10
+        docker compose -f /home/ubuntu/04-luxury-web-staging/docker-compose.yml ps
+        echo "Staging deployment complete ✓"
 
   deploy-production:
     needs: build
@@ -64,14 +67,17 @@ jobs:
     runs-on: [self-hosted, env-production, app-webpanel, project-luxury]
 
     steps:
-      - name: Deploy to Production
-        run: |
-          cd /home/ubuntu/04-luxury-web-prod
-          docker pull goodweeks/goodweeks-luxury-webpanel:prod
-          docker compose -f docker-compose.yml up -d
+    - name: Docker Login
+      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
-      - name: Verify Deployment
-        run: |
-          sleep 10
-          docker compose -f /home/ubuntu/04-luxury-web-prod/docker-compose.yml ps
-          echo "Production deployment complete ✓"
+    - name: Deploy to Production
+      run: |
+        cd /home/ubuntu/04-luxury-web-prod
+        docker pull goodweeks/goodweeks-luxury-webpanel:prod
+        docker compose -f docker-compose.yml up -d
+
+    - name: Verify Deployment
+      run: |
+        sleep 10
+        docker compose -f /home/ubuntu/04-luxury-web-prod/docker-compose.yml ps
+        echo "Production deployment complete ✓"
