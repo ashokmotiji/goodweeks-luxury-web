@@ -180,10 +180,7 @@ const HotelDetailPage = () => {
                     initialHotelCode={hotelId}
                     initialCheckIn={searchParams?.checkIn || ''}
                     initialCheckOut={searchParams?.checkOut || ''}
-                    initialAdults={searchParams?.adults || 2}
-                    initialChildren={searchParams?.children || 0}
-                    initialChildrenAges={searchParams?.childrenAges || []}
-                    initialRooms={searchParams?.rooms || 1}
+                    roomsData={searchParams?.roomData}
                 />
             </div>
             <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 bg-[#fafafa]">

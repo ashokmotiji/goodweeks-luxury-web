@@ -328,7 +328,6 @@ const HotelPageContent = () => {
                     searchRequest.country = selectedLocation.country;
                 }
             }
-
             const results = await searchHotels(searchRequest);
 
             // Store searchId in Zustand
