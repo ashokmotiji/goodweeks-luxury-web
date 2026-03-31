@@ -1,3 +1,4 @@
+import { Room } from '@/components/form/GuestSection';
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
@@ -14,6 +15,7 @@ interface SearchParams {
     childrenAges: number[];
     rooms: number;
     hotelCode?: string;
+    roomData: Room[];
 }
 
 interface SearchStoreState {
