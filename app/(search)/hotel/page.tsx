@@ -20,6 +20,7 @@ import Button from "@/components/ui/Button";
 import GoogleMap from "@/components/ui/GoogleMap";
 import type { SortOption } from "@/features/hotel/components/HotelGrid";
 import notify from "@/components/toastnotification/Notify";
+import { formatDateForISO } from "@/lib/helpers";
 
 // ─── Sort options ─────────────────────────────────────────────────────────────
 
@@ -466,8 +467,8 @@ const HotelPageContent = () => {
             name: location.name || '',
             city: location.city || location.description.split(',')[0].trim(),
             country: location.country || '',
-            checkIn: dates.from.toISOString().split('T')[0],
-            checkOut: dates.to.toISOString().split('T')[0],
+            checkIn: formatDateForISO(dates.from),
+            checkOut: formatDateForISO(dates.to),
             adults: String(totalAdults),
             children: String(totalChildren),
             rooms: String(guests.rooms.length),
@@ -554,8 +555,8 @@ const HotelPageContent = () => {
                                         name: location.name || '',
                                         city: location.city || location.description.split(',')[0].trim(),
                                         country: location.country || '',
-                                        checkIn: dates.from.toISOString().split('T')[0],
-                                        checkOut: dates.to.toISOString().split('T')[0],
+                                        checkIn: formatDateForISO(dates.from),
+                                        checkOut: formatDateForISO(dates.to),
                                         adults: String(totalAdults),
                                         children: String(totalChildren),
                                         rooms: String(guests.rooms.length),

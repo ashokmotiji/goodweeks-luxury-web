@@ -17,6 +17,7 @@ import { LocationData } from "@/types/common";
 import { GuestCounts } from "@/components/form/GuestSection";
 import Button from "@/components/ui/Button";
 import notify from "@/components/toastnotification/Notify";
+import { formatDateForISO } from "@/lib/helpers";
 
 type ActiveModule = 'hotels' | 'flights';
 
@@ -28,7 +29,8 @@ const HomePage = () => {
 
   // ─── Dashboard Data ──────────────────────────────────────────────────────────
   const [dashboardData, setDashboardData] = useState<ApiResponse | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSearching, setIsSearching] = useState(false);
 
   // ─── Flight Search State (for placeholder) ───────────────────────────────────
   const [flightDates, setFlightDates] = useState<DateRange | undefined>(undefined);
@@ -57,8 +59,7 @@ const HomePage = () => {
       // TODO: Show validation toast
       return;
     }
-
-    setIsLoading(true);
+    setIsSearching(true);
 
     // Convert room-based structure to URL parameters
     const roomsParam = JSON.stringify(guests.rooms);
@@ -67,14 +68,13 @@ const HomePage = () => {
       name: location.name || '',
       city: location.city || location.description.split(',')[0].trim(),
       country: location.country || '',
-      checkIn: dates.from.toISOString().split('T')[0],
-      checkOut: dates.to.toISOString().split('T')[0],
+      checkIn: formatDateForISO(dates.from),
+      checkOut: formatDateForISO(dates.to),
       adults: String(guests.rooms.reduce((sum, room) => sum + room.adults, 0)),
       children: String(guests.rooms.reduce((sum, room) => sum + room.children, 0)),
       rooms: String(guests.rooms.length),
       roomsData: roomsParam,
     };
-
     // Calculate total children and their ages
     const totalChildren = guests.rooms.reduce((sum, room) => sum + room.children, 0);
     if (totalChildren > 0) {
@@ -91,6 +91,8 @@ const HomePage = () => {
       params.set('hotelCode', location.hotelCode);
     }
     router.push(`/hotel?${params.toString()}`);
+    setIsSearching(false);
+
   };
 
   // ─── Flight Search (placeholder) ────────────────────────────────────────────
@@ -223,7 +225,7 @@ const HomePage = () => {
                 {activeModule === 'hotels' && (
                   <HotelSearch
                     onSearch={handleHotelSearch}
-                    isLoading={isLoading}
+                    isLoading={isSearching}
                     buttonText="Search Hotels"
                     loadingText="Searching..."
                   />
