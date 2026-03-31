@@ -27,6 +27,7 @@ interface GuestInformationFormProps {
 const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformationFormProps>(
   ({ validationInfo, onSubmit, roomData }, ref) => {
     // Build room structure from actual roomData
+    console.log("Room data:", roomData);
     const roomsData = useMemo(() => {
       if (!roomData || roomData.length === 0) return [];
 
@@ -123,11 +124,6 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
     } = useForm<FormValues>({
       resolver: zodResolver(schema),
       defaultValues,
-    });
-
-    const { fields } = useFieldArray({
-      control,
-      name: "passengers",
     });
 
     const submitHandler = (data: FormValues) => {

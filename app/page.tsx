@@ -120,6 +120,7 @@ const HomePage = () => {
     };
   }) || [];
 
+
   const featuredHotels = dashboardData?.data?.hotels?.map((hotel, index) => {
     const addressParts = hotel.hotel_details.address.split(',');
     const city = addressParts[addressParts.length - 2]?.trim() || '';

@@ -74,25 +74,6 @@ const HotelDetailPage = () => {
             } else if (children > 0) {
                 childrenAges = Array(children).fill(5);
             }
-
-            setStoreSearchParams({
-                name: searchParamsParams.get('name') || '',
-                city,
-                country: searchParamsParams.get('country') || '',
-                checkIn,
-                checkOut,
-                adults: parseInt(searchParamsParams.get('adults') || '2', 10),
-                children,
-                childrenAges,
-                rooms: parseInt(searchParamsParams.get('rooms') || '1', 10),
-                hotelCode: searchParamsParams.get('hotelCode') || undefined,
-                roomData: Array(parseInt(searchParamsParams.get('rooms') || '1', 10)).fill({
-                    id: '1',
-                    adults: 1,
-                    children: 0,
-                    childrenAges: []
-                })
-            });
         }
     }, [searchParamsParams, setStoreSearchParams]);
 

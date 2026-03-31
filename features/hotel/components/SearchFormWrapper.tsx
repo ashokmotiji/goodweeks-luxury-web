@@ -8,6 +8,7 @@ import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
 import GuestSection, { GuestCounts } from "@/components/form/GuestSection";
 import Button from "@/components/ui/Button";
 import { LocationData } from "@/types/common";
+import { useSearchStore } from "@/features/hotel/store/search.store";
 
 interface SearchFormWrapperProps {
     initialDescription?: string;
@@ -40,6 +41,7 @@ const SearchFormWrapper = ({
 }: SearchFormWrapperProps) => {
     const router = useRouter();
     const searchParamsParams = useSearchParams();
+    const { setSearchParams } = useSearchStore();
 
     const [dates, setDates] = useState<DateRange | undefined>(() => {
         if (initialCheckIn && initialCheckOut) {
@@ -126,6 +128,8 @@ const SearchFormWrapper = ({
         params.set("children", String(totalChildren));
         params.set("rooms", String(guests.rooms.length));
         params.set("roomsData", roomsParam);
+        params.set("roomData", roomsParam);
+
 
         if (totalChildren > 0) {
             const allChildrenAges: number[] = [];
@@ -136,6 +140,23 @@ const SearchFormWrapper = ({
         } else {
             params.delete("childrenAges");
         }
+
+        // Update search store with current search params
+        setSearchParams({
+            name: selectedLocation.name || "",
+            city: selectedLocation.city || selectedLocation.description.split(",")[0].trim(),
+            country: selectedLocation.country || "",
+            checkIn: dates.from.toISOString().split("T")[0],
+            checkOut: dates.to.toISOString().split("T")[0],
+            adults: totalAdults,
+            children: totalChildren,
+            childrenAges: totalChildren > 0
+                ? guests.rooms.flatMap(room => room.childrenAges)
+                : [],
+            rooms: guests.rooms.length,
+            hotelCode: selectedLocation.hotelCode,
+            roomData: guests.rooms,
+        });
 
         if (selectedLocation.hotelCode) {
             params.set("hotelCode", selectedLocation.hotelCode);
