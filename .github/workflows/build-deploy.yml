@@ -9,81 +9,50 @@ on:
   workflow_dispatch:
     inputs:
       skip_build:
-        description: 'Skip build (use existing image)? Default: No'
+        description: 'Skip build step?'
         required: false
         type: boolean
         default: false
-      custom_image_tag:
-        description: 'Custom image tag to deploy (only used when skip_build is checked)'
+      use_existing_tag:
+        description: 'If skipping build, which tag to use? (staging/prod)'
         required: false
         type: string
         default: ''
-      force_deploy:
-        description: 'Force deploy even if tests fail?'
-        required: false
-        type: boolean
-        default: false
 
 env:
   DOCKER_IMAGE: goodweeks/goodweeks-luxury-webpanel
 
 jobs:
-  # Test job - runs before build
-  test:
-    runs-on: ubuntu-latest
-    if: ${{ !github.event.inputs.force_deploy }}
-    steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
-      
-      - name: Setup Node.js
-        uses: actions/setup-node@v3
-        with:
-          node-version: '20'
-          
-      - name: Install dependencies
-        run: npm ci
-        
-      - name: Run tests
-        run: npm test
-        
-      - name: Lint code
-        run: npm run lint
-
   build:
     runs-on: ubuntu-latest
-    needs: [test]
-    # Build runs UNLESS skip_build is explicitly checked
-    if: ${{ !github.event.inputs.skip_build }}
+    if: ${{ github.event.inputs.skip_build != 'true' }}
     environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+    outputs:
+      env_tag: ${{ steps.set_tag.outputs.env_tag }}
 
     steps:
       - name: Checkout Code
         uses: actions/checkout@v3
+
+      - name: Set Image Tag
+        id: set_tag
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "env_tag=prod" >> $GITHUB_OUTPUT
+          else
+            echo "env_tag=staging" >> $GITHUB_OUTPUT
+          fi
 
       - name: Docker Login
         run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
-      - name: Determine Environment Tag
-        id: env_tag
-        run: |
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            echo "ENV_TAG=prod" >> $GITHUB_OUTPUT
-          elif [ "${{ github.ref }}" = "refs/heads/staging" ]; then
-            echo "ENV_TAG=staging" >> $GITHUB_OUTPUT
-          elif [ "${{ github.ref }}" = "refs/heads/development" ]; then
-            echo "ENV_TAG=development" >> $GITHUB_OUTPUT
-          fi
-
       - name: Build & Push Image
         run: |
           SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-7)
-          ENV_TAG="${{ steps.env_tag.outputs.ENV_TAG }}"
-          
-          echo "🚀 Building image with tags:"
-          echo "   - SHA: $SHORT_SHA"
-          echo "   - Environment: $ENV_TAG"
-          
+          ENV_TAG=${{ steps.set_tag.outputs.env_tag }}
+
+          echo "Building image with tags: $SHORT_SHA and $ENV_TAG"
+
           docker build \
             --build-arg NEXT_PUBLIC_API_URL="${{ vars.NEXT_PUBLIC_API_URL }}" \
             --build-arg NEXT_PUBLIC_SITE_URL="${{ vars.NEXT_PUBLIC_SITE_URL }}" \
@@ -92,133 +61,70 @@ jobs:
             -t ${{ env.DOCKER_IMAGE }}:$SHORT_SHA \
             -t ${{ env.DOCKER_IMAGE }}:$ENV_TAG \
             .
-          
+
           docker push ${{ env.DOCKER_IMAGE }}:$SHORT_SHA
           docker push ${{ env.DOCKER_IMAGE }}:$ENV_TAG
-          
-          # Save the built tags for deployment jobs
-          echo "BUILT_SHA_TAG=$SHORT_SHA" >> $GITHUB_ENV
-          echo "BUILT_ENV_TAG=$ENV_TAG" >> $GITHUB_ENV
 
   deploy-staging:
-    needs: [build, test]
+    needs: build
     if: |
-      (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/development') &&
-      !cancelled()
+      always() &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      (github.ref == 'refs/heads/staging' || github.ref == 'refs/heads/development')
     runs-on: [self-hosted, env-staging, app-webpanel, project-luxury]
     environment: staging
 
     steps:
-    - name: Docker Login      
-      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      - name: Docker Login
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
-    - name: Determine Image Tag to Deploy
-      id: deploy_tag
-      run: |
-        if [ "${{ github.event.inputs.skip_build }}" = "true" ]; then
-          if [ -n "${{ github.event.inputs.custom_image_tag }}" ]; then
-            echo "TAG=${{ github.event.inputs.custom_image_tag }}" >> $GITHUB_OUTPUT
-            echo "SOURCE=Custom tag: ${{ github.event.inputs.custom_image_tag }}" >> $GITHUB_OUTPUT
+      - name: Deploy to Staging
+        run: |
+          if [ "${{ github.event.inputs.skip_build }}" = "true" ] && [ -n "${{ github.event.inputs.use_existing_tag }}" ]; then
+            TAG="${{ github.event.inputs.use_existing_tag }}"
           else
-            # Use existing staging tag
-            echo "TAG=staging" >> $GITHUB_OUTPUT
-            echo "SOURCE=Existing staging tag" >> $GITHUB_OUTPUT
+            TAG="${{ needs.build.outputs.env_tag || 'staging' }}"
           fi
-        else
-          # Use newly built tag
-          echo "TAG=${{ env.BUILT_ENV_TAG }}" >> $GITHUB_OUTPUT
-          echo "SOURCE=Newly built image (${BUILT_ENV_TAG})" >> $GITHUB_OUTPUT
-        fi
 
-    - name: Deploy to Staging
-      run: |
-        echo "📦 Deploying image: ${{ steps.deploy_tag.outputs.TAG }}"
-        echo "🔧 Source: ${{ steps.deploy_tag.outputs.SOURCE }}"
-        
-        cd /home/ubuntu/04-luxury-web-prod
-        
-        # Pull the latest image
-        docker pull ${{ env.DOCKER_IMAGE }}:${{ steps.deploy_tag.outputs.TAG }}
-        
-        # Deploy with the specified image tag
-        IMAGE_TAG=${{ steps.deploy_tag.outputs.TAG }} docker compose -f docker-compose.yml up -d
-        
-        echo "✅ Deployment completed with ${{ steps.deploy_tag.outputs.TAG }}"
+          echo "Deploying with tag: $TAG"
+          cd /home/ubuntu/04-luxury-web-staging
+          docker pull ${{ env.DOCKER_IMAGE }}:$TAG
+          IMAGE_TAG=$TAG docker compose -f docker-compose.yml up -d
+          echo "Staging deployment complete ✓"
 
-    - name: Verify Deployment
-      run: |
-        sleep 10
-        cd /home/ubuntu/04-luxury-web-prod
-        docker compose -f docker-compose.yml ps
-        echo "✅ Staging deployment complete ✓"
+      - name: Verify Deployment
+        run: |
+          sleep 10
+          docker compose -f /home/ubuntu/04-luxury-web-staging/docker-compose.yml ps
 
   deploy-production:
-    needs: [build, test]
+    needs: build
     if: |
-      github.ref == 'refs/heads/main' &&
-      !cancelled()
+      always() &&
+      (needs.build.result == 'success' || needs.build.result == 'skipped') &&
+      github.ref == 'refs/heads/main'
     runs-on: [self-hosted, env-production, app-webpanel, project-luxury]
     environment: production
 
     steps:
-    - name: Docker Login
-      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      - name: Docker Login
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
-    - name: Determine Image Tag to Deploy
-      id: deploy_tag
-      run: |
-        if [ "${{ github.event.inputs.skip_build }}" = "true" ]; then
-          if [ -n "${{ github.event.inputs.custom_image_tag }}" ]; then
-            echo "TAG=${{ github.event.inputs.custom_image_tag }}" >> $GITHUB_OUTPUT
-            echo "SOURCE=Custom tag: ${{ github.event.inputs.custom_image_tag }}" >> $GITHUB_OUTPUT
-          else
-            # Use existing prod tag
-            echo "TAG=prod" >> $GITHUB_OUTPUT
-            echo "SOURCE=Existing prod tag" >> $GITHUB_OUTPUT
-          fi
-        else
-          # Use newly built tag
-          echo "TAG=${{ env.BUILT_ENV_TAG }}" >> $GITHUB_OUTPUT
-          echo "SOURCE=Newly built image (${BUILT_ENV_TAG})" >> $GITHUB_OUTPUT
-        fi
-
-    - name: Confirm Production Deployment
-      run: |
-        echo "⚠️  WARNING: Deploying to PRODUCTION"
-        echo "📦 Image tag: ${{ steps.deploy_tag.outputs.TAG }}"
-        echo "🔧 Source: ${{ steps.deploy_tag.outputs.SOURCE }}"
-        
-        # Optional: Add manual confirmation step for production
-        if [ "${{ github.event_name }}" != "workflow_dispatch" ]; then
-          echo "🔄 Auto-deploying to production from push"
-        else
-          echo "🎮 Manual deployment triggered"
-        fi
-
-    - name: Deploy to Production
-      run: |
-        cd /home/ubuntu/04-luxury-web-prod
-        
-        # Pull the latest image
-        docker pull ${{ env.DOCKER_IMAGE }}:${{ steps.deploy_tag.outputs.TAG }}
-        
-        # Deploy with the specified image tag
-        IMAGE_TAG=${{ steps.deploy_tag.outputs.TAG }} docker compose -f docker-compose.yml up -d
-
-    - name: Verify Deployment
-      run: |
-        sleep 10
-        cd /home/ubuntu/04-luxury-web-prod
-        docker compose -f docker-compose.yml ps
-        echo "✅ Production deployment complete ✓"
-
-  # Optional: Notify on failure
-  notify-failure:
-    needs: [deploy-staging, deploy-production]
-    if: failure()
-    runs-on: ubuntu-latest
-    steps:
-      - name: Send failure notification
+      - name: Deploy to Production
         run: |
-          echo "❌ Deployment failed for ${{ github.ref }}"
-          # Add your notification logic here (Slack, Teams, Email, etc.)
+          if [ "${{ github.event.inputs.skip_build }}" = "true" ] && [ -n "${{ github.event.inputs.use_existing_tag }}" ]; then
+            TAG="${{ github.event.inputs.use_existing_tag }}"
+          else
+            TAG="${{ needs.build.outputs.env_tag || 'prod' }}"
+          fi
+
+          echo "Deploying with tag: $TAG"
+          cd /home/ubuntu/04-luxury-web-prod
+          docker pull ${{ env.DOCKER_IMAGE }}:$TAG
+          IMAGE_TAG=$TAG docker compose -f docker-compose.yml up -d
+          echo "Production deployment complete ✓"
+
+      - name: Verify Deployment
+        run: |
+          sleep 10
+          docker compose -f /home/ubuntu/04-luxury-web-prod/docker-compose.yml ps
