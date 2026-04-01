@@ -47,7 +47,6 @@ const ContactPage = () => {
         // Simulate API call
         await new Promise((resolve) => setTimeout(resolve, 1500));
 
-        console.log("Contact form submitted:", data);
         setIsSubmitting(false);
         setIsSubmitted(true);
         reset();

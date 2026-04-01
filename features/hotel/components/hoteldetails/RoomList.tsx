@@ -68,7 +68,6 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     setError(null);
 
     try {
-      console.log('requestPayload', requestPayload);
       const data: SearchData = await searchHotels(requestPayload);
 
       const hotelResults = data.HotelResult;
