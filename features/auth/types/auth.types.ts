@@ -11,6 +11,7 @@ export interface VerifyOtpRequest {
     otp: string;
     device_token: string;
     device_type: 'ios' | 'android' | 'web';
+    device: 'web';
 }
 
 export interface RegisterEmailRequest {
@@ -22,6 +23,7 @@ export interface RegisterEmailRequest {
     country: string;
     device_token: string;
     device_type: 'ios' | 'android' | 'web';
+    device: 'web';
 }
 
 export interface SendPhoneOtpRequest {

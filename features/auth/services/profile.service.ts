@@ -49,9 +49,9 @@ export async function updateProfile(data: Partial<AuthUser>): Promise<AuthUser> 
         profilePicture: data.profile_image_filename,
         dateOfBirth: data.date_of_birth,
         gender: data.gender,
-        address: data.address,
-        city: data.city,
-        country: data.country,
+        // address: data.address,
+        // city: data.city,
+        // country: data.country,
         phone: data.phone,
         countryCode: data.countryCode,
     };

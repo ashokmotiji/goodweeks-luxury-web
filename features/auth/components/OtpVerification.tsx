@@ -7,7 +7,7 @@ import Button from "@/components/ui/Button";
 import InputField from "@/components/form/InputField";
 import { otpSchema, OTP_LENGTH, type OtpFormValues } from "@/features/auth/validations";
 import { LegalText } from "./Common";
-import { verifyOtp, loginWithPhone, sendPhoneOtp, AuthApiError } from "@/features/auth/services/auth.service";
+import { verifyOtp, loginWithPhone, sendPhoneOtp, AuthApiError, registerEmail } from "@/features/auth/services/auth.service";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 
 interface OtpVerificationProps {
@@ -18,6 +18,12 @@ interface OtpVerificationProps {
     countryCode: string;
     mode: 'login' | 'register' | 'profile_update';
     countdown?: number;
+    registerData?: {
+        email: string;
+        firstName: string;
+        lastName: string;
+        country: string;
+    };
 }
 
 const OtpVerification = ({
@@ -28,6 +34,7 @@ const OtpVerification = ({
     countryCode,
     mode,
     countdown = 32,
+    registerData,
 }: OtpVerificationProps) => {
     const [timer, setTimer] = useState(countdown);
     const [isVerifying, setIsVerifying] = useState(false);
@@ -113,6 +120,7 @@ const OtpVerification = ({
                     otp: code,
                     device_token: deviceToken,
                     device_type: 'web',
+                    device: 'web',
                 });
 
                 // Store auth data — user and token are inside response.data
@@ -139,10 +147,28 @@ const OtpVerification = ({
 
         setIsResending(true);
         setApiError(null);
+        console.log('Resending OTP', { mode, registerData });
 
         try {
-            // Always use sendPhoneOtp for resend functionality
-            await sendPhoneOtp({ phone, countryCode });
+            // Call different API based on mode
+            if (mode === 'login') {
+                await loginWithPhone({ phone, countryCode });
+            } else if (mode === 'register' && registerData) {
+                await registerEmail({
+                    email: registerData.email,
+                    firstName: registerData.firstName,
+                    lastName: registerData.lastName,
+                    phone,
+                    countryCode,
+                    country: registerData.country,
+                    device_token: deviceToken,
+                    device_type: 'web',
+                    device: 'web',
+                });
+            } else {
+                // For profile_update modes or register without data
+                await sendPhoneOtp({ phone, countryCode });
+            }
 
             // Reset OTP fields and timer
             otpValues.forEach((_, idx) => setValue(`otp.${idx}`, ""));
