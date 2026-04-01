@@ -25,6 +25,7 @@ export interface SelectionProps {
   className?: string;
   labelClassName?: string;
   errorClassName?: string;
+  customStyles?: StylesConfig<SelectionOption, boolean, GroupBase<SelectionOption>>;
 }
 
 const Selection = forwardRef<HTMLDivElement, SelectionProps>(
@@ -44,6 +45,7 @@ const Selection = forwardRef<HTMLDivElement, SelectionProps>(
       className = "",
       labelClassName = "",
       errorClassName = "",
+      customStyles: userStyles,
     },
     ref
   ) => {
@@ -58,7 +60,7 @@ const Selection = forwardRef<HTMLDivElement, SelectionProps>(
     };
 
     // Custom styles for react-select
-    const customStyles: StylesConfig<SelectionOption, boolean, GroupBase<SelectionOption>> = {
+    const defaultStyles: StylesConfig<SelectionOption, boolean, GroupBase<SelectionOption>> = {
       control: (base, state) => ({
         ...base,
         border: error ? "1px solid #ef4444" : "1px solid #999999",
@@ -169,6 +171,8 @@ const Selection = forwardRef<HTMLDivElement, SelectionProps>(
           color: "#6b7280",
         },
       }),
+
+      ...userStyles,
     };
 
     return (
@@ -190,7 +194,7 @@ const Selection = forwardRef<HTMLDivElement, SelectionProps>(
           isDisabled={isDisabled}
           isClearable={isClearable}
           placeholder={placeholder}
-          styles={customStyles}
+          styles={defaultStyles}
           classNamePrefix="selection"
           getOptionValue={(option) => String(option.value)}
         />

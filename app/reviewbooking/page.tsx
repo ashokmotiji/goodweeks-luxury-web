@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import BookingSummaryCard from "@/features/reviewbooking/components/Bookingsummarycard";
-import GuestInformationForm, { GuestInformationFormRef } from "@/features/reviewbooking/components/GuestInformationForm";
+import GuestInformationForm from "@/features/reviewbooking/components/GuestInformationForm";
 import { BookingSummaryData } from "@/features/reviewbooking/types/reviewbooking.types";
 import { useBookingStore } from "@/features/booking/store/booking.store";
 import { useSearchStore } from "@/features/hotel/store/search.store";
@@ -28,10 +28,10 @@ type BookingStep = "guest" | "success";
 
 const ReviewBookingPage = () => {
   const router = useRouter();
-  const guestFormRef = useRef<GuestInformationFormRef>(null);
   const [isMounted, setIsMounted] = useState(false);
   const [step, setStep] = useState<BookingStep>("guest");
   const [isProcessing, setIsProcessing] = useState(false);
+  const [triggerSubmit, setTriggerSubmit] = useState(false);
   const [bookingError, setBookingError] = useState<string | null>(null);
   // Connect to our global stores
   const { hotelDetails, selectedRoom, preBookPayload, preBookResponse, setBookingData } = useBookingStore();
@@ -76,6 +76,7 @@ const ReviewBookingPage = () => {
 
   // STEP 2: PAYMENT AND BOOKING LOGIC
   const handleGuestSubmit = async (passengers: HotelPassenger[]) => {
+    setTriggerSubmit(false);
     if (!preBookResponse) return;
 
     setIsProcessing(true);
@@ -119,7 +120,6 @@ const ReviewBookingPage = () => {
         order_id: orderId,
         handler: async function (response: any) {
           // THIS callback executes ONLY when payment is successfully verified by Razorpay front-end
-          console.log("Razorpay Payment Success:", response);
 
           try {
             setIsProcessing(true);
@@ -292,11 +292,11 @@ const ReviewBookingPage = () => {
             ) : (
               preBookResponse?.ValidationInfo && (
                 <GuestInformationForm
-                  ref={guestFormRef}
                   validationInfo={preBookResponse.ValidationInfo}
                   onSubmit={handleGuestSubmit}
                   isLoading={isProcessing}
                   roomData={searchParams.roomData}
+                  triggerSubmit={triggerSubmit}
                 />
               )
             )}
@@ -306,7 +306,7 @@ const ReviewBookingPage = () => {
           <div className="lg:col-span-1 order-1 lg:order-2">
             <BookingSummaryCard
               {...dynamicSummaryData}
-              onPayNow={() => guestFormRef.current?.submit()}
+              onPayNow={() => setTriggerSubmit(true)}
               isPrebooking={isProcessing}
             />
           </div>
