@@ -46,7 +46,7 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     return {
       CheckIn: searchParams.checkIn,
       CheckOut: searchParams.checkOut,
-      HotelCodes: searchParams.hotelCode,
+      HotelCodes: searchParams.hotelCode || hotelCode,
       NoOfRooms: searchParams.roomData.length,
       PaxRooms: searchParams.roomData.map((room: Room) => ({
         Adults: room.adults,
