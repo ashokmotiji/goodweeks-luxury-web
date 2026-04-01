@@ -383,8 +383,24 @@ const GuestInformationForm = forwardRef<GuestInformationFormRef, GuestInformatio
                       {room.additionalGuests.map((guest, guestIdx) => {
                         const guestIndex = guest.index;
 
+                        // Calculate display label: Adult 2, Adult 3, Child 1, etc.
+                        let displayLabel: string;
+                        if (guest.type === 'adult') {
+                          const adultSequence = guestIdx + 2; // Adult 2, 3, 4... (since Adult 1 is lead)
+                          displayLabel = `Adult ${adultSequence}`;
+                        } else {
+                          // Count children up to current index
+                          const childNumber = room.additionalGuests
+                            .slice(0, guestIdx + 1)
+                            .filter(g => g.type === 'child').length;
+                          displayLabel = `Child ${childNumber}`;
+                        }
+
                         return (
                           <div key={guestIdx} className="w-full flex flex-col justify-start items-start gap-3.5">
+                            <div className="self-stretch text-[#000000] font-semibold text-lg">
+                              {displayLabel}
+                            </div>
                             <div className="self-stretch flex flex-col md:flex-row justify-start items-start gap-4 md:gap-16">
                               <div className="w-full md:w-auto flex-1">
                                 <InputField
