@@ -3,7 +3,9 @@
 import { useRouter } from "next/navigation";
 import { HotelDetailItem, HotelRoom } from "@/features/hotel/types/search.types";
 import { useBookingStore } from "@/features/booking/store/booking.store";
+import { useAuthStore } from "@/features/auth/store/auth.store";
 import { formatDateForISO } from "@/lib/helpers";
+import Button from "@/components/ui/Button";
 
 export interface InfoCardProps {
     hotel: HotelDetailItem;
@@ -20,6 +22,12 @@ export interface InfoCardProps {
 const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const router = useRouter();
     const { setBookingData } = useBookingStore();
+    const { token, openLoginModal } = useAuthStore();
+
+    console.log("searchParams ----------->>>>", searchParams);
+
+    // Constants
+    const PENDING_BOOKING_KEY = 'pendingBooking';
 
     // Get nightly rate from selected room or default
     const nightlyRate = selectedRoom ? Math.ceil(selectedRoom.TotalFare - selectedRoom.TotalTax) : 0;
@@ -49,23 +57,42 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const taxes = Math.ceil(Number(selectedRoom?.TotalTax)) || 0;
     const total = nightlyRate + taxes;
 
+    // Create booking payload (reused function)
+    const createBookingPayload = () => ({
+        BookingCode: selectedRoom!.BookingCode,
+        hotelCode: String(hotel.HotelCode || hotel.Id),
+        hotelName: hotel.HotelName,
+        hotelAddress: hotel.Address,
+        starRating: parseFloat(hotel.HotelRating) || 0,
+        imageUrl: hotel.Image,
+        checkInTime: hotel.CheckInTime || "12:00",
+        checkOutTime: hotel.CheckOutTime || "11:00",
+        checkIn: formatDateForISO(checkInDate!),
+        checkOut: formatDateForISO(checkOutDate!),
+        noOfRooms: rooms,
+    });
+
     const handleBookNow = () => {
         if (!selectedRoom || !checkInDate || !checkOutDate) return;
 
+        // Check if user is authenticated
+        if (!token) {
+            // Store booking data for after login
+            const preBookPayload = createBookingPayload();
+
+            // Save booking data to store for after login
+            setBookingData(hotel, selectedRoom, preBookPayload, null);
+            
+            // Store flag in localStorage to indicate pending booking
+            localStorage.setItem(PENDING_BOOKING_KEY, 'true');
+
+            // Open login modal using auth store
+            openLoginModal();
+            return;
+        }
+
         // Construct PreBookRequest payload
-        const preBookPayload = {
-            BookingCode: selectedRoom.BookingCode,
-            hotelCode: String(hotel.HotelCode || hotel.Id),
-            hotelName: hotel.HotelName,
-            hotelAddress: hotel.Address,
-            starRating: parseFloat(hotel.HotelRating) || 0,
-            imageUrl: hotel.Image,
-            checkInTime: hotel.CheckInTime || "12:00",
-            checkOutTime: hotel.CheckOutTime || "11:00",
-            checkIn: formatDateForISO(checkInDate),
-            checkOut: formatDateForISO(checkOutDate),
-            noOfRooms: rooms,
-        };
+        const preBookPayload = createBookingPayload();
 
         // Save to booking store
         setBookingData(hotel, selectedRoom, preBookPayload, null);
@@ -77,6 +104,8 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const dateRange = checkInDate && checkOutDate
         ? `${formatShortDate(checkInDate)} — ${formatShortDate(checkOutDate)}`
         : 'Mar 1 — Mar 5, 2026';
+
+    console.log("dateRange ----------->>>>", dateRange);
 
     return (
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 sticky top-6">
@@ -110,13 +139,13 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
             </div>
 
             {/* Book Now Button */}
-            <button
+            <Button
                 onClick={handleBookNow}
                 disabled={!selectedRoom}
-                className="w-full bg-gray-900 text-white font-medium py-3 rounded-lg hover:bg-gray-800 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
+                className="w-full text-white font-medium py-3 rounded-lg hover:bg-gray-800 transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
                 Book Now
-            </button>
+            </Button>
         </div>
     );
 };

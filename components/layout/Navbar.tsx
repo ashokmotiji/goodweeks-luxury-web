@@ -7,18 +7,21 @@ import { Menu, X, LogOut } from 'lucide-react'
 import MobileMenu from '../ui/MobileMenu'
 import Login from '@/features/auth/components/Login'
 import Register from '@/features/auth/components/Register'
-import { useAuth, useAuthActions } from '@/features/auth/store/auth.store'
+import { useAuth, useAuthActions, useAuthStore } from '@/features/auth/store/auth.store'
 import Button from '../ui/Button'
 
 export type ActiveModule = 'hotels' | 'flights'
 
 const Navbar = () => {
   const [isMobileOpen, setIsMobileOpen] = useState(false)
-  const [activeModal, setActiveModal] = useState<'login' | 'register' | null>(null)
   const pathname = usePathname()
   const router = useRouter()
   const { isAuthenticated, user } = useAuth()
   const { logout } = useAuthActions()
+  const { showLoginModal, showRegisterModal, closeLoginModal, closeRegisterModal } = useAuthStore()
+
+  // Constants
+  const PENDING_BOOKING_KEY = 'pendingBooking'
 
 
   useEffect(() => {
@@ -157,14 +160,14 @@ const Navbar = () => {
                   <Button
                     size="md"
                     className="px-6 py-2 bg-[#F3F4F6] hover:bg-[#E5E7EB] !text-[#0A0A0A]"
-                    onClick={() => setActiveModal('register')}
+                    onClick={() => useAuthStore.getState().openRegisterModal()}
                   >
                     Register
                   </Button>
                   <Button
                     size="md"
-                    className="px-6 py-2"
-                    onClick={() => setActiveModal('login')}
+                    className="px-6 -2"
+                    onClick={() => useAuthStore.getState().openLoginModal()}
                   >
                     Login
                   </Button>
@@ -201,19 +204,33 @@ const Navbar = () => {
       />
 
       {/* Auth Modals */}
-      {activeModal === 'login' && (
+      {showLoginModal && (
         <Login
-          onClose={() => setActiveModal(null)}
-          onContinue={() => { }}
-          onSignup={() => setActiveModal('register')}
+          onClose={closeLoginModal}
+          onContinue={() => {
+            closeLoginModal()
+            // Check if there's booking data to continue to booking
+            const bookingData = localStorage.getItem(PENDING_BOOKING_KEY)
+            if (bookingData) {
+              router.push('/reviewbooking')
+              localStorage.removeItem(PENDING_BOOKING_KEY)
+            }
+          }}
+          onSignup={() => {
+            closeLoginModal()
+            useAuthStore.getState().openRegisterModal()
+          }}
         />
       )}
 
-      {activeModal === 'register' && (
+      {showRegisterModal && (
         <Register
-          onClose={() => setActiveModal(null)}
+          onClose={closeRegisterModal}
           onContinue={() => { }}
-          onLogin={() => setActiveModal('login')}
+          onLogin={() => {
+            closeRegisterModal()
+            useAuthStore.getState().openLoginModal()
+          }}
         />
       )}
     </>
