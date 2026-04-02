@@ -297,6 +297,7 @@ const ReviewBookingPage = () => {
                   isLoading={isProcessing}
                   roomData={searchParams.roomData}
                   triggerSubmit={triggerSubmit}
+                  isTriggerSubmit={setTriggerSubmit}
                 />
               )
             )}

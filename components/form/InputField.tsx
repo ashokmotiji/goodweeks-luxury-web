@@ -54,8 +54,10 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             {...rest}
           />
         </div>
-        {error && (
+        {error ? (
           <p className={`mt-1 text-xs text-red-500 ${errorClassName}`}>{error}</p>
+        ) : (
+          <p className="mt-1 text-xs text-transparent">&nbsp;</p>
         )}
       </div>
     );
