@@ -50,7 +50,7 @@ const InputField = forwardRef<HTMLInputElement, InputFieldProps>(
             type={type}
             placeholder={placeholder}
             required={required}
-            className={`w-full border-none outline-none bg-transparent text-sm text-[#010101] placeholder-gray-300 ${inputClassName}`}
+            className={`w-full border-none outline-none bg-transparent text-sm text-[#010101] placeholder-gray-300 ${inputClassName} ${rest.disabled ? "opacity-50 cursor-not-allowed" : ""}`}
             {...rest}
           />
         </div>

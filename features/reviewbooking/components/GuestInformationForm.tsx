@@ -16,7 +16,7 @@ import { defaultStyles } from "../constants/constants";
 
 interface GuestInformationFormProps {
     validationInfo: PreBookValidationInfo;
-    onSubmit: (passengers: HotelPassenger[]) => void;
+    onSubmit: (roomsDetails: { HotelPassenger: HotelPassenger[] }[]) => void;
     isLoading: boolean;
     roomData: Room[];
     triggerSubmit?: boolean;
@@ -66,6 +66,31 @@ const GuestInformationForm = (
         const adultsCount = useMemo(() => {
             if (!roomData) return 0;
             return roomData.reduce((sum, room) => sum + room.adults, 0);
+        }, [roomData]);
+
+        // Build a map of child passenger index to their age from roomData
+        const childAgeMap = useMemo(() => {
+            const map: Record<number, string> = {};
+            if (!roomData) return map;
+
+            let passengerIndex = 0;
+            roomData.forEach((room) => {
+                // Skip lead passenger (adult)
+                passengerIndex++;
+
+                // Skip additional adults
+                for (let i = 1; i < room.adults; i++) {
+                    passengerIndex++;
+                }
+
+                // Map children to their ages
+                for (let i = 0; i < room.children; i++) {
+                    const age = room.childrenAges?.[i] ?? 5;
+                    map[passengerIndex] = String(age);
+                    passengerIndex++;
+                }
+            });
+            return map;
         }, [roomData]);
 
         // Build the dynamic schema
@@ -163,19 +188,21 @@ const GuestInformationForm = (
 
         // Initialize defaults for all guests
         const defaultValues = {
-            passengers: Array.from({ length: totalGuests }).map((_, index) => ({
-                Title: "Mr",
-                FirstName: "",
-                MiddleName: "",
-                LastName: "",
-                Age: index < adultsCount ? "30" : "10",
-                Email: index === 0 ? "guest@example.com" : "",
-                Phoneno: index === 0 ? "+919876543210" : "",
-                PAN: "",
-                PassportNo: "",
-                PassportIssueDate: "",
-                PassportExpiryDate: "",
-            })),
+            passengers: Array.from({ length: totalGuests }).map((_, index) => {
+                return {
+                    Title: "Mr",
+                    FirstName: "",
+                    MiddleName: "",
+                    LastName: "",
+                    Age: childAgeMap[index] || (index < adultsCount ? "30" : "10"),
+                    Email: index === 0 ? "guest@example.com" : "",
+                    Phoneno: index === 0 ? "+919876543210" : "",
+                    PAN: "",
+                    PassportNo: "",
+                    PassportIssueDate: "",
+                    PassportExpiryDate: "",
+                };
+            }),
         };
 
         const {
@@ -188,52 +215,52 @@ const GuestInformationForm = (
             defaultValues,
         });
 
-
-
         const submitHandler = (data: FormValues) => {
 
-            // ✅ Lead passenger indexes
             const leadIndexes = roomsData.map(room => room.leadPassenger.index);
 
-            // ✅ Create passengerType map (index -> type)
             const passengerTypeMap: Record<number, "adult" | "child"> = {};
 
             roomsData.forEach(room => {
-                // Lead passenger = adult
                 passengerTypeMap[room.leadPassenger.index] = "adult";
 
-                // Additional guests
                 room.additionalGuests.forEach(g => {
                     passengerTypeMap[g.index] = g.type;
                 });
             });
 
+            // ✅ Step 1: Flat list (same as your code)
             const formattedPassengers: HotelPassenger[] = data.passengers.map((p, idx) => {
 
                 const isLeadPassenger = leadIndexes.includes(idx);
-
-                // 🔥 Correct type from map
                 const type = passengerTypeMap[idx];
 
                 const passenger = {
                     ...p,
-                    Title: p.Title,
                     Age: Number(p.Age) || 30,
-
-                    // ✅ PaxType from type
                     PaxType: type === "child" ? 2 : 1,
-                    LeadPassenger:false,
-                    // ✅ Only lead passenger
-                    ...(isLeadPassenger && {
-                        LeadPassenger: true,
-                    }),
+                    LeadPassenger: isLeadPassenger,
                 };
 
                 return removeEmptyValues(passenger) as HotelPassenger;
             });
 
-            onSubmit(formattedPassengers);
+            // ✅ Step 2: Convert to room-wise
+            const HotelRoomsDetails = roomsData.map(room => {
 
+                const indexes = [
+                    room.leadPassenger.index,
+                    ...room.additionalGuests.map(g => g.index),
+                ];
+
+                const passengers = indexes.map(idx => formattedPassengers[idx]);
+
+                return {
+                    HotelPassenger: passengers,
+                };
+            });
+
+            onSubmit(HotelRoomsDetails);
         };
         useEffect(() => {
             if (triggerSubmit) {
@@ -250,10 +277,6 @@ const GuestInformationForm = (
                 <span className="text-[##111111] !text-base font-normal leading-5">{text}</span>
                 <span className="text-red-600 !text-base font-normal leading-5">*</span>
             </>
-        );
-
-        const OptionalLabel = ({ text }: { text: string }) => (
-            <span className="text-[##111111] !text-base font-normal leading-5">{text}</span>
         );
 
         return (
@@ -557,6 +580,7 @@ const GuestInformationForm = (
                                                                     error={errors.passengers?.[guestIndex]?.Age?.message}
                                                                     errorClassName="text-red-600 text-xs"
                                                                     required
+                                                                    disabled={guest.type === 'child'}
                                                                     {...register(`passengers.${guestIndex}.Age`)}
                                                                 />
                                                             </div>
