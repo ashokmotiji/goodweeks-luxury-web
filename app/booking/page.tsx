@@ -72,10 +72,8 @@ const BookingContent = () => {
     [bookings, activeTab]
   );
 
-  console.log("filteredBookings", filteredBookings)
 
   const handleViewDetails = (bookingId: string) => {
-    console.log(`Viewing details for booking: ${bookingId}`);
     // TODO: Navigate to booking details page
     router.push(`/bookingdetails/${bookingId}`);
   };
