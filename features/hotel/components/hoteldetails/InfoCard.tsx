@@ -6,6 +6,7 @@ import { useBookingStore } from "@/features/booking/store/booking.store";
 import { useAuthStore } from "@/features/auth/store/auth.store";
 import { formatDateForISO } from "@/lib/helpers";
 import Button from "@/components/ui/Button";
+import { useAuth } from "@/features/auth/store/auth.store";
 
 export interface InfoCardProps {
     hotel: HotelDetailItem;
@@ -26,6 +27,7 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
 
     // Constants
     const PENDING_BOOKING_KEY = 'pendingBooking';
+    const { user } = useAuth();
 
     // Get nightly rate from selected room or default
     const nightlyRate = selectedRoom ? Math.ceil(selectedRoom.TotalFare - selectedRoom.TotalTax) : 0;
@@ -57,17 +59,25 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
 
     // Create booking payload (reused function)
     const createBookingPayload = () => ({
-        BookingCode: selectedRoom!.BookingCode,
-        hotelCode: String(hotel.HotelCode || hotel.Id),
-        hotelName: hotel.HotelName,
-        hotelAddress: hotel.Address,
-        starRating: parseFloat(hotel.HotelRating) || 0,
-        imageUrl: hotel.Image,
-        checkInTime: hotel.CheckInTime || "12:00",
-        checkOutTime: hotel.CheckOutTime || "11:00",
-        checkIn: formatDateForISO(checkInDate!),
-        checkOut: formatDateForISO(checkOutDate!),
-        noOfRooms: rooms,
+       BookingCode: selectedRoom?.BookingCode || '',
+            hotelCode: String(hotel.HotelCode || hotel.Id),
+            hotelName: hotel.HotelName,
+            hotelAddress: hotel.Address,
+            starRating: parseFloat(hotel.HotelRating) || 0,
+            imageUrl: hotel.Image,
+            checkInTime: hotel.CheckInTime || "12:00",
+            checkOutTime: hotel.CheckOutTime || "11:00",
+            checkIn: formatDateForISO(checkInDate || new Date()),
+            checkOut: formatDateForISO(checkOutDate || new Date()),
+            phone: hotel.PhoneNumber || '',
+            email: hotel.Email || '',
+            website: hotel.HotelWebsiteUrl || '',
+            cityName: hotel.CityName || '',
+            countryName: hotel.CountryName || '',
+            noOfRooms: rooms,
+            guestNationality: user?.tbo_country_code || '',
+            adult: searchParams?.adults || 0,
+            child: searchParams?.children || 0   
     });
 
     const handleBookNow = () => {
