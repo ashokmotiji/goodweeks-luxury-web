@@ -18,9 +18,10 @@ export interface InfoCardProps {
         rooms: number;
     } | null;
     selectedRoom?: HotelRoom | null;
+    isLoading?: boolean;
 }
 
-const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
+const InfoCard = ({ hotel, searchParams, selectedRoom, isLoading }: InfoCardProps) => {
     const router = useRouter();
     const { setBookingData } = useBookingStore();
     const { token, openLoginModal } = useAuthStore();
@@ -112,6 +113,50 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const dateRange = checkInDate && checkOutDate
         ? `${formatShortDate(checkInDate)} — ${formatShortDate(checkOutDate)}`
         : 'Mar 1 — Mar 5, 2026';
+
+    // Loading state when selectedRoom is not available or data is being fetched
+    if (!selectedRoom || isLoading) {
+        return (
+            <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 sticky top-6">
+                {/* Skeleton Price */}
+                <div className="mb-1">
+                    <div className="h-8 w-32 bg-gray-200 rounded animate-pulse"></div>
+                </div>
+                
+                {/* Skeleton Room Name */}
+                <div className="h-5 w-48 bg-gray-200 rounded animate-pulse mb-4"></div>
+                
+                {/* Skeleton Stay Info */}
+                <div className="h-4 w-36 bg-gray-200 rounded animate-pulse mb-6"></div>
+
+                {/* Skeleton Price Breakdown */}
+                <div className="space-y-3 mb-6">
+                    <div className="flex justify-between">
+                        <div className="h-4 w-32 bg-gray-200 rounded animate-pulse"></div>
+                        <div className="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
+                    <div className="flex justify-between">
+                        <div className="h-4 w-16 bg-gray-200 rounded animate-pulse"></div>
+                        <div className="h-4 w-20 bg-gray-200 rounded animate-pulse"></div>
+                    </div>
+                    <div className="border-t border-gray-200 pt-3 mt-3">
+                        <div className="flex justify-between">
+                            <div className="h-5 w-12 bg-gray-200 rounded animate-pulse"></div>
+                            <div className="h-5 w-24 bg-gray-200 rounded animate-pulse"></div>
+                        </div>
+                    </div>
+                </div>
+
+                {/* Disabled Book Button */}
+                <Button
+                    disabled={true}
+                    className="w-full text-white font-medium py-3 rounded-lg bg-gray-300 cursor-not-allowed"
+                >
+                    Select a Room
+                </Button>
+            </div>
+        );
+    }
 
     return (
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 sticky top-6">

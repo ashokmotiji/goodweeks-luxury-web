@@ -1,14 +1,11 @@
 "use client";
 
-import { useEffect, useState, useMemo } from "react";
+import { useEffect, useState, useMemo, Dispatch, SetStateAction } from "react";
 import { useSearchStore } from "@/features/hotel/store/search.store";
-import { useRouter } from "next/navigation";
-import { useBookingStore } from "@/features/booking/store/booking.store";
 import { searchHotels } from "@/features/hotel/services/search.service";
-import { SearchRequest, HotelRoom, SearchData, HotelDetailItem, PaxRoom } from "@/features/hotel/types/search.types";
-import { PreBookRequest } from "@/features/booking/types/prebook.types";
+import { SearchRequest, HotelRoom, SearchData, HotelDetailItem } from "@/features/hotel/types/search.types";
 import RoomCard from "./RoomCard";
-import { BedDouble, AlertCircle, RefreshCw, Search } from "lucide-react";
+import { BedDouble, Search } from "lucide-react";
 import { Room } from "@/components/form/GuestSection";
 import RoomEmptySection from "@/components/emptypage/RoomEmptySection";
 
@@ -19,6 +16,7 @@ interface RoomListProps {
   onRoomSelect?: (room: HotelRoom) => void;
   onRoomsLoaded?: (rooms: HotelRoom[]) => void;
   onShowCancellationPolicy?: (room: HotelRoom) => void;
+  onLoadingChange?: (isLoading: boolean) => void;
 }
 
 const RoomListSkeleton = () => (
@@ -30,10 +28,8 @@ const RoomListSkeleton = () => (
   </div>
 );
 
-const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRoomsLoaded, onShowCancellationPolicy }: RoomListProps) => {
-  const router = useRouter();
+const RoomList = ({ hotelCode, selectedRoom, onRoomSelect, onRoomsLoaded, onShowCancellationPolicy, onLoadingChange }: RoomListProps) => {
   const searchParams = useSearchStore((s) => s.searchParams);
-  const setBookingData = useBookingStore((s) => s.setBookingData);
   const [rooms, setRooms] = useState<HotelRoom[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -47,7 +43,6 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     
     // Safely handle roomData
     const roomData = searchParams.roomData || [];
-    console.log('RoomList - Room data:', roomData);
     
     const payload = {
       CheckIn: searchParams.checkIn,
@@ -60,9 +55,6 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
         ChildrenAges: room.childrenAges || []
       }))
     };
-
-    console.log('RoomList - Request payload:', payload);
-    console.log('RoomList - Search params from store:', searchParams);
     
     return payload;
   }, [searchParams, hotelCode]);
@@ -104,6 +96,11 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
     fetchRooms();
   }, [requestPayload]);
 
+  // Notify parent of loading state changes
+  useEffect(() => {
+    onLoadingChange?.(isLoading);
+  }, [isLoading, onLoadingChange]);
+
   // Debounce search term
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -123,50 +120,6 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
       return roomName.toLowerCase().includes(searchLower);
     });
   }, [rooms, debouncedSearchTerm]);
-
-  const handleBookRoom = async (room: HotelRoom) => {
-    if (!searchParams) return;
-
-    // Construct the payload to be passed to Review Booking
-    const imageUrl = hotelDetails.Image ||
-      (hotelDetails.Images && hotelDetails.Images[0]) ||
-      `https://picsum.photos/seed/${hotelDetails.HotelCode || 'hotel'}/400/300.jpg` || // Fallback with hotel code
-      ""
-
-    const payload: PreBookRequest = {
-      BookingCode: room.BookingCode,
-      hotelCode: hotelDetails.HotelCode || hotelCode,
-      hotelName: hotelDetails.HotelName,
-      hotelAddress: hotelDetails.Address,
-      starRating: parseInt(hotelDetails.HotelRating) || 5,
-      imageUrl: imageUrl,
-      // phone: hotelDetails.PhoneNumber || "",
-      // email: hotelDetails.Email || "",
-      // website: hotelDetails.HotelWebsiteUrl || "",
-      // cityName: hotelDetails.CityName || searchParams.city || "",
-      // countryName: hotelDetails.CountryName || searchParams.country || "",
-      checkInTime: hotelDetails.CheckInTime || "3:00 PM",
-      checkOutTime: hotelDetails.CheckOutTime || "11:00 AM",
-      checkIn: searchParams.checkIn,
-      checkOut: searchParams.checkOut,
-      noOfRooms: searchParams.rooms || 1,
-      // guestNationality: "IN"
-    };
-
-    console.log("Debug - Final payload:", payload);
-
-    // Save details to the store WITHOUT calling PreBook API
-    // The PreBook API will be triggered on Review Booking page
-    setBookingData(
-      hotelDetails,
-      room,
-      payload,
-      null // No response yet
-    );
-
-    // Redirect to Review Booking page securely
-    router.push("/reviewbooking");
-  };
 
   const handleSelectRoom = (room: HotelRoom) => {
     // Update selection in parent
