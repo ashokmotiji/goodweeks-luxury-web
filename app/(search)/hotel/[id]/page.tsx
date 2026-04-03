@@ -74,8 +74,36 @@ const HotelDetailPage = () => {
             } else if (children > 0) {
                 childrenAges = Array(children).fill(5);
             }
+
+            // Update store with current URL params
+            let parsedRoomData;
+            try {
+                const roomDataStr = searchParamsParams.get('roomData');
+                if (roomDataStr) {
+                    parsedRoomData = JSON.parse(roomDataStr);
+                }
+            } catch (error) {
+                console.error('Failed to parse roomData:', error);
+                parsedRoomData = undefined;
+            }
+
+            const storePayload = {
+                name: searchParamsParams.get('name') || '',
+                city: city,
+                country: searchParamsParams.get('country') || '',
+                checkIn: checkIn,
+                checkOut: checkOut,
+                adults: parseInt(searchParamsParams.get('adults') || '1', 10),
+                children: children,
+                rooms: parseInt(searchParamsParams.get('rooms') || '1', 10),
+                childrenAges: childrenAges,
+                roomData: parsedRoomData,
+                hotelCode: hotelId,
+            };
+
+            setStoreSearchParams(storePayload);
         }
-    }, [searchParamsParams, setStoreSearchParams]);
+    }, [searchParamsParams, setStoreSearchParams, hotelId]);
 
     // Build back URL from stored search params
     const searchParams = useSearchStore((s) => s.searchParams);

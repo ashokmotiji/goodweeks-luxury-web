@@ -24,8 +24,6 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const { setBookingData } = useBookingStore();
     const { token, openLoginModal } = useAuthStore();
 
-    console.log("searchParams ----------->>>>", searchParams);
-
     // Constants
     const PENDING_BOOKING_KEY = 'pendingBooking';
 
@@ -104,8 +102,6 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const dateRange = checkInDate && checkOutDate
         ? `${formatShortDate(checkInDate)} — ${formatShortDate(checkOutDate)}`
         : 'Mar 1 — Mar 5, 2026';
-
-    console.log("dateRange ----------->>>>", dateRange);
 
     return (
         <div className="bg-white rounded-xl p-5 shadow-sm border border-gray-200 sticky top-6">

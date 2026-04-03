@@ -8,6 +8,7 @@ import DateRangePicker, { DateRange } from "@/components/form/DateRangePicker";
 import GuestSection, { GuestCounts, Room } from "@/components/form/GuestSection";
 import Button from "@/components/ui/Button";
 import { LocationData } from "@/types/common";
+import { formatDateForISO } from "@/lib/helpers";
 import { useSearchStore } from "@/features/hotel/store/search.store";
 
 interface SearchFormWrapperProps {
@@ -68,8 +69,8 @@ const SearchFormWrapper = ({
         params.set("name", selectedLocation.name || "");
         params.set("city", selectedLocation.city || selectedLocation.description.split(",")[0].trim());
         params.set("country", selectedLocation.country || "");
-        params.set("checkIn", dates.from.toISOString().split("T")[0]);
-        params.set("checkOut", dates.to.toISOString().split("T")[0]);
+        params.set("checkIn", formatDateForISO(dates.from));
+        params.set("checkOut", formatDateForISO(dates.to));
 
         // Convert room-based structure to URL parameters
         const totalAdults = guests.rooms.reduce((sum, room) => sum + room.adults, 0);

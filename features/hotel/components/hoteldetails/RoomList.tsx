@@ -10,6 +10,7 @@ import { PreBookRequest } from "@/features/booking/types/prebook.types";
 import RoomCard from "./RoomCard";
 import { BedDouble, AlertCircle, RefreshCw, Search } from "lucide-react";
 import { Room } from "@/components/form/GuestSection";
+import RoomEmptySection from "@/components/emptypage/RoomEmptySection";
 
 interface RoomListProps {
   hotelCode: string;
@@ -43,18 +44,27 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
 
   const requestPayload: SearchRequest | null = useMemo(() => {
     if (!searchParams) return null;
-    return {
+    
+    // Safely handle roomData
+    const roomData = searchParams.roomData || [];
+    console.log('RoomList - Room data:', roomData);
+    
+    const payload = {
       CheckIn: searchParams.checkIn,
       CheckOut: searchParams.checkOut,
       HotelCodes: searchParams.hotelCode || hotelCode,
-      NoOfRooms: searchParams.roomData.length,
-      PaxRooms: searchParams.roomData.map((room: Room) => ({
+      NoOfRooms: roomData.length,
+      PaxRooms: roomData.map((room: Room) => ({
         Adults: room.adults,
         Children: room.children,
         ChildrenAges: room.childrenAges || []
       }))
     };
 
+    console.log('RoomList - Request payload:', payload);
+    console.log('RoomList - Search params from store:', searchParams);
+    
+    return payload;
   }, [searchParams, hotelCode]);
 
   const fetchRooms = async () => {
@@ -179,6 +189,7 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
         >
           <RefreshCw size={14} /> Retry
         </button>
+        {/* <RoomEmptySection icon={<BedDouble size={20} />} title="No Rooms Found" /> */}
       </div>
     );
   }
@@ -219,7 +230,7 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
       <div className="divide-y divide-gray-100">
         {filteredRooms.length === 0 ? (
           <div className="p-8 text-center">
-            <p className="text-gray-500">No rooms match your search.</p>
+            <RoomEmptySection icon={<BedDouble size={20} />} title="No Rooms Found" />
           </div>
         ) : (
           filteredRooms.map((room, idx) => (
