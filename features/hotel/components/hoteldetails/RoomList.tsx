@@ -86,6 +86,7 @@ const RoomList = ({ hotelCode, selectedRoom, onRoomSelect, onRoomsLoaded, onShow
       }
     } catch (err: any) {
       console.error("Failed to fetch rooms:", err);
+        onRoomsLoaded?.([]);
       setError(err?.message || "Failed to load available rooms. Please try again.");
     } finally {
       setIsLoading(false);

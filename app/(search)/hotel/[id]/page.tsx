@@ -57,6 +57,8 @@ const HotelDetailPage = () => {
     const handleRoomsLoaded = (rooms: HotelRoom[]) => {
         if (rooms.length > 0 && !selectedRoom) {
             setSelectedRoom(rooms[0]);
+        }else{
+            setSelectedRoom(null);
         }
     };
 
@@ -324,7 +326,7 @@ const HotelDetailPage = () => {
 
                     {/* Right Column */}
                     <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 lg:sticky lg:top-50 self-start">
-                        <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} isLoading={isRoomListLoading} />
+                        {selectedRoom && <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} isLoading={isRoomListLoading} />}
                     </div>
                 </div>
             </div>
