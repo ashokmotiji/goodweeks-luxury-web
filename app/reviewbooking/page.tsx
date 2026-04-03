@@ -75,7 +75,7 @@ const ReviewBookingPage = () => {
   }, [hotelDetails, selectedRoom, preBookPayload, router, setBookingData]);
 
   // STEP 2: PAYMENT AND BOOKING LOGIC
-  const handleGuestSubmit = async (passengers: HotelPassenger[]) => {
+  const handleGuestSubmit = async (roomsDetails: { HotelPassenger: HotelPassenger[] }[]) => {
     setTriggerSubmit(false);
     if (!preBookResponse) return;
 
@@ -86,6 +86,9 @@ const ReviewBookingPage = () => {
       const bookingRecordId = preBookResponse.bookingRecordId;
       const currency = preBookResponse.HotelResult[0].Currency;
       const amount = preBookResponse.HotelResult[0].Rooms[0].NetAmount;
+
+      // Flatten passengers from all rooms
+      const passengers = roomsDetails.flatMap(room => room.HotelPassenger);
 
       // 1. Create Payment Order via internal API
       const paymentOrder = await createPaymentOrder({
@@ -132,9 +135,7 @@ const ReviewBookingPage = () => {
               IsVoucherBooking: true,
               NetAmount: amount,
               HotelRoomsDetails: [
-                {
-                  HotelPassenger: passengers
-                }
+                ...roomsDetails
               ]
             };
 
@@ -297,6 +298,7 @@ const ReviewBookingPage = () => {
                   isLoading={isProcessing}
                   roomData={searchParams.roomData}
                   triggerSubmit={triggerSubmit}
+                  isTriggerSubmit={setTriggerSubmit}
                 />
               )
             )}

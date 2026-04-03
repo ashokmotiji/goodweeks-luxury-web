@@ -1,6 +1,6 @@
 "use client";
 
-import { useImperativeHandle, useMemo } from "react";
+import { Dispatch, SetStateAction, useEffect, useMemo } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
@@ -16,14 +16,15 @@ import { defaultStyles } from "../constants/constants";
 
 interface GuestInformationFormProps {
     validationInfo: PreBookValidationInfo;
-    onSubmit: (passengers: HotelPassenger[]) => void;
+    onSubmit: (roomsDetails: { HotelPassenger: HotelPassenger[] }[]) => void;
     isLoading: boolean;
     roomData: Room[];
     triggerSubmit?: boolean;
+    isTriggerSubmit: Dispatch<SetStateAction<boolean>>;
 }
 
 const GuestInformationForm = (
-    ({ validationInfo, onSubmit, roomData, triggerSubmit }: GuestInformationFormProps) => {
+    ({ validationInfo, onSubmit, roomData, triggerSubmit, isTriggerSubmit }: GuestInformationFormProps) => {
         // Build room structure from actual roomData
         const roomsData = useMemo(() => {
             if (!roomData || roomData.length === 0) return [];
@@ -67,13 +68,38 @@ const GuestInformationForm = (
             return roomData.reduce((sum, room) => sum + room.adults, 0);
         }, [roomData]);
 
+        // Build a map of child passenger index to their age from roomData
+        const childAgeMap = useMemo(() => {
+            const map: Record<number, string> = {};
+            if (!roomData) return map;
+
+            let passengerIndex = 0;
+            roomData.forEach((room) => {
+                // Skip lead passenger (adult)
+                passengerIndex++;
+
+                // Skip additional adults
+                for (let i = 1; i < room.adults; i++) {
+                    passengerIndex++;
+                }
+
+                // Map children to their ages
+                for (let i = 0; i < room.children; i++) {
+                    const age = room.childrenAges?.[i] ?? 5;
+                    map[passengerIndex] = String(age);
+                    passengerIndex++;
+                }
+            });
+            return map;
+        }, [roomData]);
+
         // Build the dynamic schema
         const passengerSchema = z.object({
             Title: z.string().min(1, "Title is required"),
             FirstName: z.string().min(1, "First Name is required").max(50),
             MiddleName: z.string(),
 
-            LastName: z.string().optional(), // optional by default
+            LastName: z.string().min(1, "Last Name is required"),
             Age: z.string().min(1, "Age is required"),
 
             Email: z.string().optional(),
@@ -99,22 +125,41 @@ const GuestInformationForm = (
         const schema = z.object({
             passengers: z.array(passengerSchema).length(totalGuests),
         }).superRefine((data, ctx) => {
+            const leadIndexes = roomsData.map(room => room.leadPassenger.index);
+
+            // Build a set of child indexes for quick lookup
+            const childIndexes = new Set<number>();
+            roomsData.forEach(room => {
+                room.additionalGuests.forEach(g => {
+                    if (g.type === 'child') {
+                        childIndexes.add(g.index);
+                    }
+                });
+            });
+
             data.passengers.forEach((p, index) => {
-
-                // 🔥 Only Lead Passenger (index 0)
-                if (index === 0) {
-
-                    // Last Name required
-                    if (!p.LastName || p.LastName.trim() === "") {
+                // Validate child age (must be 12 or below)
+                if (childIndexes.has(index)) {
+                    const age = Number(p.Age);
+                    if (p.Age && age > 12) {
                         ctx.addIssue({
-                            path: ["passengers", index, "LastName"],
+                            path: ["passengers", index, "Age"],
                             code: z.ZodIssueCode.custom,
-                            message: "Last Name is required",
+                            message: "Child age must be 12 or below",
                         });
                     }
+                }
 
-                    // Email required + valid
-                    if (!p.Email || !z.string().email().safeParse(p.Email).success) {
+                // Only validate Email and Phone for lead passengers
+                if (leadIndexes.includes(index)) {
+                    // Email required + format validation
+                    if (!p.Email || p.Email.trim() === "") {
+                        ctx.addIssue({
+                            path: ["passengers", index, "Email"],
+                            code: z.ZodIssueCode.custom,
+                            message: "Email is required",
+                        });
+                    } else if (!z.string().email().safeParse(p.Email).success) {
                         ctx.addIssue({
                             path: ["passengers", index, "Email"],
                             code: z.ZodIssueCode.custom,
@@ -122,12 +167,18 @@ const GuestInformationForm = (
                         });
                     }
 
-                    // Phone required
-                    if (!p.Phoneno || p.Phoneno.length < 10) {
+                    // Phone required + length validation (7-15 digits)
+                    if (!p.Phoneno || p.Phoneno.trim() === "") {
                         ctx.addIssue({
                             path: ["passengers", index, "Phoneno"],
                             code: z.ZodIssueCode.custom,
                             message: "Phone number is required",
+                        });
+                    } else if (p.Phoneno.length < 7 || p.Phoneno.length > 15) {
+                        ctx.addIssue({
+                            path: ["passengers", index, "Phoneno"],
+                            code: z.ZodIssueCode.custom,
+                            message: "Phone number must be between 7 and 15 digits",
                         });
                     }
                 }
@@ -137,19 +188,21 @@ const GuestInformationForm = (
 
         // Initialize defaults for all guests
         const defaultValues = {
-            passengers: Array.from({ length: totalGuests }).map((_, index) => ({
-                Title: "Mr",
-                FirstName: "",
-                MiddleName: "",
-                LastName: "",
-                Age: index < adultsCount ? "30" : "10",
-                Email: index === 0 ? "guest@example.com" : "",
-                Phoneno: index === 0 ? "+919876543210" : "",
-                PAN: "",
-                PassportNo: "",
-                PassportIssueDate: "",
-                PassportExpiryDate: "",
-            })),
+            passengers: Array.from({ length: totalGuests }).map((_, index) => {
+                return {
+                    Title: "Mr",
+                    FirstName: "",
+                    MiddleName: "",
+                    LastName: "",
+                    Age: childAgeMap[index] || (index < adultsCount ? "30" : "10"),
+                    Email: index === 0 ? "guest@example.com" : "",
+                    Phoneno: index === 0 ? "+919876543210" : "",
+                    PAN: "",
+                    PassportNo: "",
+                    PassportIssueDate: "",
+                    PassportExpiryDate: "",
+                };
+            }),
         };
 
         const {
@@ -162,76 +215,74 @@ const GuestInformationForm = (
             defaultValues,
         });
 
-
-
         const submitHandler = (data: FormValues) => {
 
-            // ✅ Lead passenger indexes
             const leadIndexes = roomsData.map(room => room.leadPassenger.index);
 
-            // ✅ Create passengerType map (index -> type)
             const passengerTypeMap: Record<number, "adult" | "child"> = {};
 
             roomsData.forEach(room => {
-                // Lead passenger = adult
                 passengerTypeMap[room.leadPassenger.index] = "adult";
 
-                // Additional guests
                 room.additionalGuests.forEach(g => {
                     passengerTypeMap[g.index] = g.type;
                 });
             });
 
+            // ✅ Step 1: Flat list (same as your code)
             const formattedPassengers: HotelPassenger[] = data.passengers.map((p, idx) => {
 
                 const isLeadPassenger = leadIndexes.includes(idx);
-
-                // 🔥 Correct type from map
                 const type = passengerTypeMap[idx];
 
                 const passenger = {
                     ...p,
-                    Title: p.Title,
                     Age: Number(p.Age) || 30,
-
-                    // ✅ PaxType from type
                     PaxType: type === "child" ? 2 : 1,
-
-                    // ✅ Only lead passenger
-                    ...(isLeadPassenger && {
-                        LeadPassenger: true,
-                    }),
+                    LeadPassenger: isLeadPassenger,
                 };
 
                 return removeEmptyValues(passenger) as HotelPassenger;
             });
 
-            onSubmit(formattedPassengers);
+            // ✅ Step 2: Convert to room-wise
+            const HotelRoomsDetails = roomsData.map(room => {
 
+                const indexes = [
+                    room.leadPassenger.index,
+                    ...room.additionalGuests.map(g => g.index),
+                ];
+
+                const passengers = indexes.map(idx => formattedPassengers[idx]);
+
+                return {
+                    HotelPassenger: passengers,
+                };
+            });
+
+            onSubmit(HotelRoomsDetails);
         };
-        useMemo(() => {
+        useEffect(() => {
             if (triggerSubmit) {
                 handleSubmit(submitHandler)();
+                isTriggerSubmit(false);
             }
-        }, [triggerSubmit, handleSubmit]);
+
+        }, [triggerSubmit]);
 
 
         // Helper components for labels
         const RequiredLabel = ({ text }: { text: string }) => (
             <>
-                <span className="text-gray-900 text-base font-normal font-['Inter'] leading-5">{text}</span>
-                <span className="text-red-600 text-base font-normal font-['Inter'] leading-5">*</span>
+                <span className="text-[##111111] !text-base font-normal leading-5">{text}</span>
+                <span className="text-red-600 !text-base font-normal leading-5">*</span>
             </>
-        );
-
-        const OptionalLabel = ({ text }: { text: string }) => (
-            <span className="text-gray-900 text-base font-normal font-['Inter'] leading-5">{text}</span>
         );
 
         return (
             <div className="w-full bg-neutral-50 rounded-xl shadow-[0px_5px_15px_5px_rgba(0,0,0,0.10)] overflow-hidden">
                 <div className="px-5 pt-6 pb-4">
-                    <h2 className="text-black text-xl font-semibold font-['Inter']">Guest Information</h2>
+                    <h2 className="text-black text-xl font-semibold">Guest Information</h2>
                 </div>
 
                 <div className="w-full h-px bg-black/10" />
@@ -245,14 +296,14 @@ const GuestInformationForm = (
                                 <div key={room.roomNumber} className="w-full flex flex-col justify-start items-start gap-6">
                                     {/* Room Header */}
                                     <div className="self-stretch flex flex-col justify-start items-start gap-3.5">
-                                        <div className="self-stretch justify-start text-black text-lg font-semibold font-['Inter']">
+                                        <div className="self-stretch justify-start text-black text-lg font-semibold">
                                             For Room {room.roomNumber}
                                         </div>
                                     </div>
 
                                     {/* Lead Passenger Section */}
                                     <div className="w-full flex flex-col justify-start items-start gap-3.5">
-                                        <div className="self-stretch justify-start text-black text-base font-semibold font-['Inter']">
+                                        <div className="self-stretch justify-start text-black !text-base font-semibold">
                                             Lead Passenger
                                         </div>
 
@@ -273,7 +324,7 @@ const GuestInformationForm = (
                                                             return (
                                                                 <Selection
                                                                     label="Title"
-                                                                    labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                                    labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                                     placeholder="Select Title"
                                                                     options={titleOptions}
                                                                     value={titleOptions.find(opt => opt.value === field.value) || null}
@@ -290,7 +341,7 @@ const GuestInformationForm = (
                                                 <div className="w-full">
                                                     <InputField
                                                         label="First Name"
-                                                        labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                        labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                         placeholder="Enter your First Name"
                                                         error={errors.passengers?.[leadIndex]?.FirstName?.message}
                                                         errorClassName="text-red-600 text-xs"
@@ -302,7 +353,7 @@ const GuestInformationForm = (
                                             <div>
                                                 <InputField
                                                     label="Middle Name"
-                                                    labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                    labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                     placeholder="Enter your Middle Name"
                                                     {...register(`passengers.${leadIndex}.MiddleName`)}
                                                 />
@@ -314,7 +365,7 @@ const GuestInformationForm = (
                                             <div>
                                                 <InputField
                                                     label="Last Name"
-                                                    labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                    labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                     placeholder="Enter your Last Name"
                                                     error={errors.passengers?.[leadIndex]?.LastName?.message}
                                                     errorClassName="text-red-600 text-xs"
@@ -325,7 +376,7 @@ const GuestInformationForm = (
                                             <div>
                                                 <InputField
                                                     label="Age"
-                                                    labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                    labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                     type="number"
                                                     placeholder="Enter your Age"
                                                     error={errors.passengers?.[leadIndex]?.Age?.message}
@@ -341,7 +392,7 @@ const GuestInformationForm = (
                                             <div>
                                                 <InputField
                                                     label="Email Address"
-                                                    labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                    labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                     type="email"
                                                     placeholder="Enter your Email Address"
                                                     error={errors.passengers?.[leadIndex]?.Email?.message}
@@ -351,7 +402,7 @@ const GuestInformationForm = (
                                                 />
                                             </div>
                                             <div>
-                                                <label className="block text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2">
+                                                <label className="block text-[##111111] !text-base font-normal leading-5 mb-2">
                                                     <RequiredLabel text="Phone Number" />
                                                 </label>
                                                 <Controller
@@ -377,7 +428,7 @@ const GuestInformationForm = (
                                                     <div>
                                                         <InputField
                                                             label="Pan Card"
-                                                            labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                            labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                             placeholder="Enter your Pan Card"
                                                             error={errors.passengers?.[leadIndex]?.PAN?.message}
                                                             errorClassName="text-red-600 text-xs"
@@ -390,7 +441,7 @@ const GuestInformationForm = (
                                                     <div>
                                                         <InputField
                                                             label="Passport Number"
-                                                            labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                            labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                             placeholder="Enter your Passport Number"
                                                             error={errors.passengers?.[leadIndex]?.PassportNo?.message}
                                                             errorClassName="text-red-600 text-xs"
@@ -408,7 +459,7 @@ const GuestInformationForm = (
                                                 <div>
                                                     <InputField
                                                         label="Passport Issue Date"
-                                                        labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                        labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                         type="date"
                                                         placeholder="Select issue date"
                                                         error={errors.passengers?.[leadIndex]?.PassportIssueDate?.message}
@@ -420,7 +471,7 @@ const GuestInformationForm = (
                                                 <div>
                                                     <InputField
                                                         label="Passport Expiry Date"
-                                                        labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                        labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                         type="date"
                                                         placeholder="Select expiry date"
                                                         error={errors.passengers?.[leadIndex]?.PassportExpiryDate?.message}
@@ -436,7 +487,7 @@ const GuestInformationForm = (
                                     {/* Additional Guests Section */}
                                     {room.additionalGuests.length > 0 && (
                                         <div className="w-full flex flex-col justify-start items-start gap-3.5 mt-4 pt-6 border-t border-gray-200">
-                                            <div className="self-stretch justify-start text-black text-lg font-semibold font-['Inter']">
+                                            <div className="self-stretch justify-start text-black text-lg font-semibold">
                                                 Additional Guest Details
                                             </div>
 
@@ -462,7 +513,6 @@ const GuestInformationForm = (
                                                             {displayLabel}
                                                         </div>
 
-                                                        {/* Title, First Name & Age */}
                                                         <div className="self-stretch grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
                                                             <div className="flex flex-row items-center gap-2.5">
                                                                 <div className="">
@@ -479,7 +529,7 @@ const GuestInformationForm = (
                                                                             return (
                                                                                 <Selection
                                                                                     label="Title"
-                                                                                    labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                                                    labelClassName="text-[##111111] !!text-base font-normal leading-5 mb-2"
                                                                                     placeholder="Select Title"
                                                                                     options={titleOptions}
                                                                                     value={titleOptions.find(opt => opt.value === field.value) || null}
@@ -496,7 +546,7 @@ const GuestInformationForm = (
                                                                 <div className="w-full">
                                                                     <InputField
                                                                         label="First Name"
-                                                                        labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                                        labelClassName="text-[##111111] !!text-base font-normal leading-5 mb-2"
                                                                         placeholder="Enter First Name"
                                                                         error={errors.passengers?.[guestIndex]?.FirstName?.message}
                                                                         errorClassName="text-red-600 text-xs"
@@ -508,17 +558,95 @@ const GuestInformationForm = (
 
                                                             <div className="">
                                                                 <InputField
+                                                                    label="Last Name"
+                                                                    labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
+                                                                    placeholder="Enter Last Name"
+                                                                    error={errors.passengers?.[guestIndex]?.LastName?.message}
+                                                                    errorClassName="text-red-600 text-xs"
+                                                                    required
+                                                                    {...register(`passengers.${guestIndex}.LastName`)}
+                                                                />
+                                                            </div>
+                                                        </div>
+
+                                                        {/* Age */}
+                                                        <div className="self-stretch grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                                            <div className="">
+                                                                <InputField
                                                                     label="Age"
-                                                                    labelClassName="text-gray-900 text-base font-normal font-['Inter'] leading-5 mb-2"
+                                                                    labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
                                                                     type="number"
                                                                     placeholder="Enter Age"
                                                                     error={errors.passengers?.[guestIndex]?.Age?.message}
                                                                     errorClassName="text-red-600 text-xs"
                                                                     required
+                                                                    disabled={guest.type === 'child'}
                                                                     {...register(`passengers.${guestIndex}.Age`)}
                                                                 />
                                                             </div>
                                                         </div>
+
+                                                        {/* PAN & Passport (conditionally displayed) for Additional Guests */}
+                                                        {(validationInfo.PanMandatory || validationInfo.PassportMandatory) && (
+                                                            <div className="self-stretch grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                                                {validationInfo.PanMandatory && (
+                                                                    <div>
+                                                                        <InputField
+                                                                            label="Pan Card"
+                                                                            labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
+                                                                            placeholder="Enter Pan Card"
+                                                                            error={errors.passengers?.[guestIndex]?.PAN?.message}
+                                                                            errorClassName="text-red-600 text-xs"
+                                                                            required
+                                                                            {...register(`passengers.${guestIndex}.PAN`)}
+                                                                        />
+                                                                    </div>
+                                                                )}
+                                                                {validationInfo.PassportMandatory && (
+                                                                    <div>
+                                                                        <InputField
+                                                                            label="Passport Number"
+                                                                            labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
+                                                                            placeholder="Enter Passport Number"
+                                                                            error={errors.passengers?.[guestIndex]?.PassportNo?.message}
+                                                                            errorClassName="text-red-600 text-xs"
+                                                                            required
+                                                                            {...register(`passengers.${guestIndex}.PassportNo`)}
+                                                                        />
+                                                                    </div>
+                                                                )}
+                                                            </div>
+                                                        )}
+
+                                                        {/* Passport Dates for Additional Guests */}
+                                                        {validationInfo.PassportMandatory && (
+                                                            <div className="self-stretch grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
+                                                                <div>
+                                                                    <InputField
+                                                                        label="Passport Issue Date"
+                                                                        labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
+                                                                        type="date"
+                                                                        placeholder="Select issue date"
+                                                                        error={errors.passengers?.[guestIndex]?.PassportIssueDate?.message}
+                                                                        errorClassName="text-red-600 text-xs"
+                                                                        required
+                                                                        {...register(`passengers.${guestIndex}.PassportIssueDate`)}
+                                                                    />
+                                                                </div>
+                                                                <div>
+                                                                    <InputField
+                                                                        label="Passport Expiry Date"
+                                                                        labelClassName="text-[##111111] !text-base font-normal leading-5 mb-2"
+                                                                        type="date"
+                                                                        placeholder="Select expiry date"
+                                                                        error={errors.passengers?.[guestIndex]?.PassportExpiryDate?.message}
+                                                                        errorClassName="text-red-600 text-xs"
+                                                                        required
+                                                                        {...register(`passengers.${guestIndex}.PassportExpiryDate`)}
+                                                                    />
+                                                                </div>
+                                                            </div>
+                                                        )}
                                                     </div>
                                                 );
                                             })}
