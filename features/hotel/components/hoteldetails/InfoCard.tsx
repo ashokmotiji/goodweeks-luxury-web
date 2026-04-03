@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { HotelDetailItem, HotelRoom } from "@/features/hotel/types/search.types";
 import { useBookingStore } from "@/features/booking/store/booking.store";
 import { formatDateForISO } from "@/lib/helpers";
+import { useAuth } from "@/features/auth/store/auth.store";
 
 export interface InfoCardProps {
     hotel: HotelDetailItem;
@@ -20,6 +21,7 @@ export interface InfoCardProps {
 const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
     const router = useRouter();
     const { setBookingData } = useBookingStore();
+    const { user } = useAuth();
 
     // Get nightly rate from selected room or default
     const nightlyRate = selectedRoom ? Math.ceil(selectedRoom.TotalFare - selectedRoom.TotalTax) : 0;
@@ -64,7 +66,15 @@ const InfoCard = ({ hotel, searchParams, selectedRoom }: InfoCardProps) => {
             checkOutTime: hotel.CheckOutTime || "11:00",
             checkIn: formatDateForISO(checkInDate),
             checkOut: formatDateForISO(checkOutDate),
+            phone: hotel.PhoneNumber || '',
+            email: hotel.Email || '',
+            website: hotel.HotelWebsiteUrl || '',
+            cityName: hotel.CityName || '',
+            countryName: hotel.CountryName || '',
             noOfRooms: rooms,
+            guestNationality: user?.tbo_country_code || '',
+            adult: searchParams?.adults || 0,
+            child: searchParams?.children || 0    
         };
 
         // Save to booking store
