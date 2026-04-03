@@ -25,6 +25,14 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
     // Store phone metadata from PhoneNumberField (reliable dial code + national number)
     const phoneMeta = useRef<PhoneMetadata | null>(null);
 
+    // Store registration data for OTP resend
+    const [registerData, setRegisterData] = useState<{
+        email: string;
+        firstName: string;
+        lastName: string;
+        country: string;
+    } | undefined>(undefined);
+
     // Function to get country name from ISO code
     const getCountryNameFromISO = (isoCode: string): string => {
         try {
@@ -92,6 +100,15 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
                 country: countryName, // Use country from phone metadata
                 device_token: deviceToken,
                 device_type: 'web',
+                device: 'web',
+            });
+
+            // Store registration data for OTP resend
+            setRegisterData({
+                email: data.email,
+                firstName: data.firstName.trim(),
+                lastName: data.lastName.trim(),
+                country: countryName,
             });
 
             // OTP is already sent by the backend — show verification screen
@@ -135,6 +152,7 @@ const Register = ({ onClose, onContinue, onLogin }: { onClose: () => void; onCon
                 phone={phoneMeta.current?.nationalNumber || ''}
                 countryCode={phoneMeta.current?.dialCode || '+91'}
                 mode="register"
+                registerData={registerData}
             />
         );
     }

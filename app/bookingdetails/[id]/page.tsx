@@ -70,9 +70,10 @@ const BookingDetailsPage = () => {
         try {
             setIsCancelling(true);
             const response = await cancelBooking(bookingId);
+            const ChancgeRequestId = response.data?.cancellation?.ChangeRequestId;
             if (response.success) {
                 const getCancelResponse = await getCancelBooking({
-                    ChangeRequestId: response.data?.ChangeRequestId || "",
+                    ChangeRequestId: String(ChancgeRequestId) || "",
                     bookingId: bookingId
                 });
                 console.log('Get cancel booking response:', getCancelResponse);

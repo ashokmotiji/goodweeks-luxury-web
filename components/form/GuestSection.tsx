@@ -110,9 +110,10 @@ const GuestSection = ({
   };
 
   const addRoom = () => {
+    const newRoomId = (guests.rooms.length + 1).toString();
     setGuests((prev) => {
       const newRoom: Room = {
-        id: (prev.rooms.length + 1).toString(),
+        id: newRoomId,
         adults: 1,
         children: 0,
         childrenAges: []
@@ -123,6 +124,7 @@ const GuestSection = ({
       setTimeout(() => onChange?.(updated), 0);
       return updated;
     });
+    setActiveRoomId(newRoomId);
   };
 
   const removeRoom = (roomId: string) => {
@@ -340,7 +342,6 @@ const GuestSection = ({
             <button
               onClick={() => {
                 addRoom();
-                setActiveRoomId(Date.now().toString());
               }}
               className="py-2 mt-3 px-4 text-sm font-medium text-gray-800 hover:text-black transition-all duration-200 hover:scale-[1.02] hover:shadow-md hover:bg-gray-100 relative group"
             >

@@ -2,6 +2,7 @@
 import { useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useSearchParams } from "next/navigation";
 import PopupLayout from "@/components/ui/PopupLayout";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
 import type { PhoneMetadata } from "@/components/form/PhoneNumberField";
@@ -15,6 +16,7 @@ const Login = ({ onClose, onContinue, onSignup }: { onClose: () => void; onConti
     const [showOtp, setShowOtp] = useState(false);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [apiError, setApiError] = useState<string | null>(null);
+    const searchParams = useSearchParams();
 
     // Store phone metadata from PhoneNumberField (reliable dial code + national number)
     const phoneMeta = useRef<PhoneMetadata | null>(null);
@@ -56,8 +58,16 @@ const Login = ({ onClose, onContinue, onSignup }: { onClose: () => void; onConti
     };
 
     const handleLoginSuccess = () => {
-        onContinue?.();
-        onClose();
+        // Check if there's a returnUrl to redirect to
+        const returnUrl = searchParams.get('returnUrl');
+        if (returnUrl) {
+            // Redirect to the original URL the user was trying to access
+            window.location.href = decodeURIComponent(returnUrl);
+        } else {
+            // Default behavior
+            onContinue?.();
+            onClose();
+        }
     };
 
     const handleOtpBack = () => {

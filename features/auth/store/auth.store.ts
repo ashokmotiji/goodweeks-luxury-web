@@ -15,6 +15,10 @@ interface AuthState {
     deviceToken: string;
     /** Whether auth state has been hydrated from storage */
     _hasHydrated: boolean;
+    /** Login modal state */
+    showLoginModal: boolean;
+    /** Register modal state */
+    showRegisterModal: boolean;
 }
 
 interface AuthActions {
@@ -26,6 +30,14 @@ interface AuthActions {
     updateUser: (user: Partial<AuthUser>) => void;
     /** Mark hydration as complete */
     setHasHydrated: (state: boolean) => void;
+    /** Open login modal */
+    openLoginModal: () => void;
+    /** Close login modal */
+    closeLoginModal: () => void;
+    /** Open register modal */
+    openRegisterModal: () => void;
+    /** Close register modal */
+    closeRegisterModal: () => void;
 }
 
 // ─── Helpers ─────────────────────────────────────────────────────────────────
@@ -50,6 +62,8 @@ export const useAuthStore = create<AuthState & AuthActions>()(
             token: null,
             deviceToken: typeof window !== 'undefined' ? generateDeviceToken() : 'ssr-placeholder',
             _hasHydrated: false,
+            showLoginModal: false,
+            showRegisterModal: false,
 
             // ── Actions ──
             setAuth: (token, user) => {
@@ -80,6 +94,22 @@ export const useAuthStore = create<AuthState & AuthActions>()(
 
             setHasHydrated: (state) => {
                 set({ _hasHydrated: state });
+            },
+
+            openLoginModal: () => {
+                set({ showLoginModal: true });
+            },
+
+            closeLoginModal: () => {
+                set({ showLoginModal: false });
+            },
+
+            openRegisterModal: () => {
+                set({ showRegisterModal: true });
+            },
+
+            closeRegisterModal: () => {
+                set({ showRegisterModal: false });
             },
         }),
         {

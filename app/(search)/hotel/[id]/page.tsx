@@ -45,6 +45,9 @@ const HotelDetailPage = () => {
     // Selected Room State for InfoCard pricing
     const [selectedRoom, setSelectedRoom] = useState<HotelRoom | null>(null);
 
+    // RoomList loading state for InfoCard skeleton
+    const [isRoomListLoading, setIsRoomListLoading] = useState(true);
+
     // Handle room selection
     const handleRoomSelect = (room: HotelRoom) => {
         setSelectedRoom(room);
@@ -54,7 +57,14 @@ const HotelDetailPage = () => {
     const handleRoomsLoaded = (rooms: HotelRoom[]) => {
         if (rooms.length > 0 && !selectedRoom) {
             setSelectedRoom(rooms[0]);
+        }else{
+            setSelectedRoom(null);
         }
+    };
+
+    // Handle RoomList loading state changes
+    const handleRoomListLoadingChange = (isLoading: boolean) => {
+        setIsRoomListLoading(isLoading);
     };
 
     // Sync URL search params back to the global store so that RoomList correctly fetches updated dates/guests
@@ -74,8 +84,36 @@ const HotelDetailPage = () => {
             } else if (children > 0) {
                 childrenAges = Array(children).fill(5);
             }
+
+            // Update store with current URL params
+            let parsedRoomData;
+            try {
+                const roomDataStr = searchParamsParams.get('roomData');
+                if (roomDataStr) {
+                    parsedRoomData = JSON.parse(roomDataStr);
+                }
+            } catch (error) {
+                console.error('Failed to parse roomData:', error);
+                parsedRoomData = undefined;
+            }
+
+            const storePayload = {
+                name: searchParamsParams.get('name') || '',
+                city: city,
+                country: searchParamsParams.get('country') || '',
+                checkIn: checkIn,
+                checkOut: checkOut,
+                adults: parseInt(searchParamsParams.get('adults') || '1', 10),
+                children: children,
+                rooms: parseInt(searchParamsParams.get('rooms') || '1', 10),
+                childrenAges: childrenAges,
+                roomData: parsedRoomData,
+                hotelCode: hotelId,
+            };
+
+            setStoreSearchParams(storePayload);
         }
-    }, [searchParamsParams, setStoreSearchParams]);
+    }, [searchParamsParams, setStoreSearchParams, hotelId]);
 
     // Build back URL from stored search params
     const searchParams = useSearchStore((s) => s.searchParams);
@@ -260,6 +298,7 @@ const HotelDetailPage = () => {
                                     onRoomSelect={handleRoomSelect}
                                     onRoomsLoaded={handleRoomsLoaded}
                                     onShowCancellationPolicy={handleShowCancellationPolicy}
+                                    onLoadingChange={handleRoomListLoadingChange}
                                 />
                             </section>
                         )}
@@ -287,7 +326,7 @@ const HotelDetailPage = () => {
 
                     {/* Right Column */}
                     <div className="w-full lg:w-80 xl:w-96 flex-shrink-0 lg:sticky lg:top-50 self-start">
-                        <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} />
+                        {selectedRoom && <InfoCard hotel={hotel} searchParams={searchParams} selectedRoom={selectedRoom} isLoading={isRoomListLoading} />}
                     </div>
                 </div>
             </div>

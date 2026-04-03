@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useMemo, useEffect, Suspense, useCallback, useRef } from "react";
+import Image from "next/image";
 import { useSearchParams, useRouter } from "next/navigation";
 import FilterSidebar, {
     FilterState,
@@ -21,6 +22,7 @@ import GoogleMap from "@/components/ui/GoogleMap";
 import type { SortOption } from "@/features/hotel/components/HotelGrid";
 import notify from "@/components/toastnotification/Notify";
 import { formatDateForISO } from "@/lib/helpers";
+import HotelEmptyPage from "@/components/emptypage/HotelEmptyPage";
 
 // ─── Sort options ─────────────────────────────────────────────────────────────
 
@@ -630,6 +632,26 @@ const HotelPageContent = () => {
                                 onSortChange={setSortBy}
                             />
                         </div>
+                    </div>
+                )}
+
+                {/* Empty State - Show when no hotels found */}
+                {!isLoading && !searchError && filteredHotels.length === 0 && hasValidParams && (
+                    <div className="flex justify-center items-center py-12">
+                        <HotelEmptyPage
+                            illustration={
+                                <Image src="/images/emptyhotel.svg" alt="No hotels found" width={383} height={356} />
+                            }
+                            title="No Hotels Available Right Now"
+                            description="We couldn't find any hotels matching your search. Try changing your dates, destination, or filters to see more available options."
+                            actions={[{ 
+                                label: "Update Search", 
+                                onClick: () => {
+                                    // Reset filters or navigate to search
+                                    setFilters(defaultFilters);
+                                }
+                            }]}
+                        />
                     </div>
                 )}
             </div>

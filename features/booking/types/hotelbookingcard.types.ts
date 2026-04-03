@@ -51,6 +51,8 @@ export interface ApiBookingItem {
   created_at: string;
   payments: Payment[];
   refunds: Refund[];
+  adult_count: number;
+  child_count: number;
 }
 
 export interface BookingsResponse {

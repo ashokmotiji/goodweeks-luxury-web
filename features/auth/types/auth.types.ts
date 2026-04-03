@@ -11,6 +11,7 @@ export interface VerifyOtpRequest {
     otp: string;
     device_token: string;
     device_type: 'ios' | 'android' | 'web';
+    device: 'web';
 }
 
 export interface RegisterEmailRequest {
@@ -22,6 +23,7 @@ export interface RegisterEmailRequest {
     country: string;
     device_token: string;
     device_type: 'ios' | 'android' | 'web';
+    device: 'web';
 }
 
 export interface SendPhoneOtpRequest {
@@ -58,6 +60,7 @@ export interface AuthUser {
     address: string | null;
     city: string | null;
     country: string;
+    tbo_country_code: string;
     is_email_verified?: boolean;
     is_phone_verified?: boolean;
 }
@@ -76,6 +79,7 @@ export interface ProfileResponseData {
     address: string | null;
     city: string | null;
     country: string;
+    tboCountryCode: string;
     isEmailVerified: boolean;
     isPhoneVerified: boolean;
     createdAt?: string;
@@ -107,6 +111,7 @@ export function mapProfileToUser(data: ProfileResponseData): AuthUser {
         address: data.address,
         city: data.city,
         country: data.country,
+        tbo_country_code: data.tboCountryCode,
         is_email_verified: data.isEmailVerified,
         is_phone_verified: data.isPhoneVerified,
     };

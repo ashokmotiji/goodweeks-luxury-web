@@ -1,13 +1,11 @@
 "use client";
 
-import { useEffect, useState, useMemo, useRef } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useForm, Controller } from "react-hook-form";
-import { User, MapPin, Camera, Loader2 } from "lucide-react";
+import { User, Camera, Loader2 } from "lucide-react";
 import { toast } from "react-toastify";
-import { Country, City } from "country-state-city";
 import Button from "@/components/ui/Button";
 import InputField from "@/components/form/InputField";
-import Selection, { SelectionOption } from "@/components/form/Selection";
 import PhoneNumberField from "@/components/form/PhoneNumberField";
 import type { PhoneMetadata } from "@/components/form/PhoneNumberField";
 import SingleDatePicker from "@/components/form/SingleDatePicker";
