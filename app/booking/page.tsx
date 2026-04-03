@@ -72,7 +72,6 @@ const BookingContent = () => {
     [bookings, activeTab]
   );
 
-
   const handleViewDetails = (bookingId: string) => {
     // TODO: Navigate to booking details page
     router.push(`/bookingdetails/${bookingId}`);
@@ -145,30 +144,33 @@ const BookingContent = () => {
           {filteredBookings.length === 0 ? (
             <EmptyState status={activeTab} />
           ) : (
-            filteredBookings.map((item) => (
-              <HotelBookingCard
-                key={item.id}
-                id={item.id}
-                imageUrl={item.image_url || ''}
-                imageAlt={item.hotel_name || ''}
-                hotelName={item.hotel_name || ''}
-                location={`${item.city_name || ''}, ${item.country_name || ''}`}
-                checkIn={item.check_in || ''}
-                checkOut={item.check_out || ''}
-                guests={item.no_of_rooms || 1}
-                roomType={`${item.no_of_rooms || 1} Room(s)`}
-                rating={parseFloat(item.star_rating || '0')}
-                reviewCount={0}
-                bookingId={item.tbo_booking_id || ''}
-                bookedOn={item.created_at}
-                price={parseFloat(item.net_amount)}
-                currency={item.currency}
-                status={item.booking_status as BookingStatus}
-                ctaLabel={CTA_LABEL[item.booking_status as BookingStatus]}
-                onViewDetails={() => handleViewDetails(item.tbo_booking_id)}
-                onCancelBooking={() => handleCancelBooking(item.tbo_booking_id)}
-              />
-            ))
+            filteredBookings.map((item) => {
+              const itemGuestCount = (item.adult_count || 0) + (item.child_count || 0);
+              return (
+                <HotelBookingCard
+                  key={item.id}
+                  id={item.id}
+                  imageUrl={item.image_url || ''}
+                  imageAlt={item.hotel_name || ''}
+                  hotelName={item.hotel_name || ''}
+                  location={`${item.city_name || ''}, ${item.country_name || ''}`}
+                  checkIn={item.check_in || ''}
+                  checkOut={item.check_out || ''}
+                  guests={itemGuestCount}
+                  roomType={`${item.no_of_rooms || 1} Room(s)`}
+                  rating={parseFloat(item.star_rating || '0')}
+                  reviewCount={0}
+                  bookingId={item.tbo_booking_id || ''}
+                  bookedOn={item.created_at}
+                  price={parseFloat(item.net_amount)}
+                  currency={item.currency}
+                  status={item.booking_status as BookingStatus}
+                  ctaLabel={CTA_LABEL[item.booking_status as BookingStatus]}
+                  onViewDetails={() => handleViewDetails(item.tbo_booking_id)}
+                  onCancelBooking={() => handleCancelBooking(item.tbo_booking_id)}
+                />
+              );
+            })
           )}
         </div>
       </div>
