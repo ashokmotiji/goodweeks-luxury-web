@@ -179,8 +179,8 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
 
   if (error) {
     return (
-      <div className="mt-8 bg-red-50 border border-red-100 rounded-xl p-6 text-center">
-        <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-3" />
+      <div className="mt-8">
+        {/* <AlertCircle className="w-8 h-8 text-red-500 mx-auto mb-3" />
         <h3 className="text-lg font-medium text-gray-900 mb-1">Room Loading Error</h3>
         <p className="text-sm text-gray-600 mb-4">{error}</p>
         <button
@@ -188,8 +188,8 @@ const RoomList = ({ hotelCode, hotelDetails, selectedRoom, onRoomSelect, onRooms
           className="inline-flex items-center gap-2 px-4 py-2 bg-gray-900 text-white text-sm font-medium rounded-lg hover:bg-gray-800 transition-colors"
         >
           <RefreshCw size={14} /> Retry
-        </button>
-        {/* <RoomEmptySection icon={<BedDouble size={20} />} title="No Rooms Found" /> */}
+        </button> */}
+        <RoomEmptySection icon={<BedDouble size={20} />} title="No Rooms Found" />
       </div>
     );
   }
