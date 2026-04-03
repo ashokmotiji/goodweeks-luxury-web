@@ -127,7 +127,11 @@ const PhoneNumberField: React.FC<PhoneNumberFieldProps> = ({
                 }}
                 {...rest}
             />
-            {displayError && <p className="mt-1 text-xs text-red-500">{displayError}</p>}
+            {displayError ? (
+                <p className="mt-1 text-xs text-red-500">{displayError}</p>
+            ) : (
+                <p className="mt-1 text-xs text-transparent">&nbsp;</p>
+            )}
         </div>
     );
 };
