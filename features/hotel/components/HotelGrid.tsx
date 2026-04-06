@@ -6,8 +6,10 @@ import HotelCard, { HotelCardProps } from "./HotelCard";
 interface HotelGridProps {
   hotels: HotelCardProps[];
   loading?: boolean;
+  loadingMore?: boolean;
   onBook?: (id: string | number) => void;
   className?: string;
+  totalItems?: number;
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
@@ -35,7 +37,7 @@ const HotelCardSkeleton = () => {
 // ─── HotelGrid ────────────────────────────────────────────────────────────────
 
 const HotelGrid = forwardRef<HTMLDivElement, HotelGridProps>(
-  ({ hotels, loading = false, onBook, className = "" }, ref) => {
+  ({ hotels, loading = false, loadingMore = false, onBook, className = "", totalItems }, ref) => {
     if (loading) {
       return (
         <div
@@ -77,13 +79,17 @@ const HotelGrid = forwardRef<HTMLDivElement, HotelGridProps>(
       <div ref={ref} className={className}>
           <div className="flex items-center justify-between mb-4 text-3xl">
             <div>
-              <h3>{`${hotels[0]?.location}: ${hotels.length} properties found`}</h3>
+              <h3>{`${hotels[0]?.location}: ${totalItems} properties found`}</h3>
             </div>
            
           </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {hotels.map((hotel) => (
             <HotelCard key={hotel.id} {...hotel} onBook={onBook} />
+          ))}
+          {/* Render skeletons in the same grid to fill remaining space */}
+          {loadingMore && Array.from({ length: 3 }).map((_, i) => (
+            <HotelCardSkeleton key={`skeleton-${i}`} />
           ))}
         </div>
       </div>

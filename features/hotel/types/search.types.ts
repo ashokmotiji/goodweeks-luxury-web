@@ -27,6 +27,8 @@ export interface SearchRequest {
     startPrice?: number;
     endPrice?: number;
     starRating?: string;
+    page?: number;
+    limit?: number;
 }
 
 // ─── Search Response Types ────────────────────────────────────────────────────
@@ -87,7 +89,12 @@ export interface HotelResultItem {
     Rooms: HotelRoom[];
     hotel_details: HotelDetails | null;
 }
-
+export interface SearchPagination {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
 export interface SearchData {
     Status?: {
         Code: number;
@@ -95,6 +102,7 @@ export interface SearchData {
     };
     HotelResult?: HotelResultItem[];
     searchId?: number;
+    pagination?: SearchPagination;
 }
 
 /** Raw API envelope for search responses */
@@ -102,6 +110,7 @@ export interface SearchApiResponse {
     success: boolean;
     message: string;
     data: SearchData;
+    pagination?: SearchPagination;
 }
 
 // ─── Hotel Details Request/Response Types ─────────────────────────────────────
