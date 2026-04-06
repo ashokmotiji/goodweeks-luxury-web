@@ -1,0 +1,92 @@
+name: Build & Deploy
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+      - development
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v3
+
+      - name: Docker Login
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+      - name: Build & Push Image
+        run: |
+          SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-7)
+
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            ENV_TAG=prod
+          elif [ "${{ github.ref }}" = "refs/heads/staging" ]; then
+            ENV_TAG=staging
+          elif [ "${{ github.ref }}" = "refs/heads/development" ]; then
+            ENV_TAG=development
+          fi
+
+          IMAGE=goodweeks/goodweeks-luxury-webpanel
+
+          echo "Building image with tags: $SHORT_SHA and $ENV_TAG"
+
+          docker build \
+            --build-arg NEXT_PUBLIC_API_URL="${{ vars.NEXT_PUBLIC_API_URL }}" \
+            --build-arg NEXT_PUBLIC_SITE_URL="${{ vars.NEXT_PUBLIC_SITE_URL }}" \
+            --build-arg NEXT_PUBLIC_SITE_NAME="${{ vars.NEXT_PUBLIC_SITE_NAME }}" \
+            --build-arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="${{ vars.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}" \
+            -t $IMAGE:$SHORT_SHA \
+            -t $IMAGE:$ENV_TAG \
+            .
+
+          docker push $IMAGE:$SHORT_SHA
+          docker push $IMAGE:$ENV_TAG
+
+  deploy-staging:
+    needs: build
+    if: github.ref == 'refs/heads/staging'
+    runs-on: [self-hosted, env-staging, app-webpanel, project-luxury]
+    environment: staging 
+
+    steps:
+    - name: Docker Login      
+      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+    - name: Deploy to Staging
+      run: |
+        cd /home/ubuntu/06-luxury-web-stag
+        docker pull goodweeks/goodweeks-luxury-webpanel:staging
+        IMAGE_TAG=staging docker compose -f docker-compose.yml up -d
+
+    - name: Verify Deployment
+      run: |
+        sleep 10
+        docker compose -f /home/ubuntu/06-luxury-web-stag/docker-compose.yml ps
+        echo "Staging deployment complete ✓"
+
+  deploy-production:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, env-production, app-webpanel, project-luxury]
+    environment: production
+
+    steps:
+    - name: Docker Login
+      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+
+    - name: Deploy to Production
+      run: |
+        cd /home/ubuntu/04-luxury-web-prod
+        docker pull goodweeks/goodweeks-luxury-webpanel:prod
+        IMAGE_TAG=prod docker compose -f docker-compose.yml up -d
+
+    - name: Verify Deployment
+      run: |
+        sleep 10
+        docker compose -f /home/ubuntu/04-luxury-web-prod/docker-compose.yml ps
+        echo "Production deployment complete ✓"

@@ -1,0 +1,242 @@
+@import "tailwindcss";
+
+/*
+ * ============================================
+ *  THEME — CSS Variables (Design Tokens)
+ *
+ *  Change these variables to update the entire
+ *  theme across the application. All components
+ *  reference these through Tailwind utilities
+ *  mapped via @theme below.
+ * ============================================
+ */
+
+:root {
+    /* Brand */
+    --color-primary: #1a56db;
+    --color-primary-dark: #1242b0;
+    --color-primary-light: #3b82f6;
+    --color-secondary: #0f172a;
+    --color-accent: #f59e0b;
+
+    /* Backgrounds */
+    --color-bg: #ffffff;
+    --color-bg-alt: #f8fafc;
+    --color-bg-dark: #0f172a;
+
+    /* Text */
+    --color-text: #000000;
+    --color-text-light: #64748b;
+    --color-text-inverse: #f8fafc;
+
+    /* Borders */
+    --color-border: #e2e8f0;
+    --color-border-dark: #cbd5e1;
+
+    /* Feedback */
+    --color-success: #10b981;
+    --color-error: #ef4444;
+    --color-warning: #f59e0b;
+
+    /* Sizing */
+    --header-height: 72px;
+    --lh-fix: 4px;
+
+    /* base */
+    --text-base--line-height: calc(1em + var(--lh-fix));
+
+    /* lg */
+    --text-lg--line-height: calc(1em + var(--lh-fix));
+
+    /* xl */
+    --text-xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 2xl */
+    --text-2xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 3xl */
+    --text-3xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 4xl */
+    --text-4xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 5xl */
+    --text-5xl--line-height: calc(1em + var(--lh-fix));
+
+    /* 6xl */
+    --text-6xl--line-height: calc(1em + var(--lh-fix));
+
+}
+
+/*
+ * ============================================
+ *  TAILWIND v4 — @theme inline config
+ *
+ *  Maps CSS variables into Tailwind utilities
+ *  so you can use e.g. `bg-primary`, `text-muted`,
+ *  `border-default`, `shadow-card`, etc.
+ * ============================================
+ */
+
+@theme inline {
+    /* Colors */
+    --color-primary: var(--color-primary);
+    --color-primary-dark: var(--color-primary-dark);
+    --color-primary-light: var(--color-primary-light);
+    --color-secondary: var(--color-secondary);
+    --color-accent: var(--color-accent);
+
+    --color-bg: var(--color-bg);
+    --color-bg-alt: var(--color-bg-alt);
+    --color-bg-dark: var(--color-bg-dark);
+
+    --color-text-default: var(--color-text);
+    --color-muted: var(--color-text-light);
+    --color-inverse: var(--color-text-inverse);
+
+    --color-border-default: var(--color-border);
+    --color-border-dark: var(--color-border-dark);
+
+    --color-success: var(--color-success);
+    --color-error: var(--color-error);
+    --color-warning: var(--color-warning);
+
+    /* Font family */
+    --font-body: var(--font-body);
+    --font-heading: var(--font-heading);
+
+    /* Container */
+    --container-2xl: 1200px;
+
+    /* Shadows */
+    --shadow-card: 0 4px 12px rgba(0, 0, 0, 0.08);
+    --shadow-card-hover: 0 12px 32px rgba(0, 0, 0, 0.12);
+    --shadow-nav: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+/*
+ * ============================================
+ *  BASE LAYER — global resets & defaults
+ * ============================================
+ */
+
+@layer base {
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: var(--font-body);
+        font-size: 16px;
+        font-weight: 400;
+        color: var(--color-text);
+        background: var(--color-bg);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
+        font-family: var(--font-heading);
+        font-weight: 700;
+        line-height: 1.25;
+        color: var(--color-text);
+    }
+
+    address {
+        font-style: normal;
+    }
+}
+
+/*
+ * ============================================
+ *  COMPONENTS LAYER — reusable component classes
+ *  that can't easily be expressed as utilities
+ * ============================================
+ */
+
+@layer components {
+
+    /* Hamburger icon */
+    .hamburger-line {
+        @apply block w-5.5 h-0.5 bg-text-default transition-all duration-150 ease-in-out;
+    }
+
+    /* Spinner */
+    .spinner {
+        @apply w-10 h-10 border-3 border-border-default border-t-primary rounded-full animate-spin;
+    }
+
+    .container {
+        margin: 0 auto;
+        padding: 0 16px;
+    }
+
+    @media (min-width: 768px) {
+        .container {
+            padding: 0 30px;
+        }
+    }
+}
+
+/*
+ * ============================================
+ *  UTILITIES LAYER — custom one-off utilities
+ * ============================================
+ */
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+}
+
+/* ------------------- */
+
+@layer utilities {
+    .animate-fade-in {
+        animation: fadeIn 0.2s ease-out;
+    }
+
+    .animate-slide-up {
+        animation: slideUp 0.3s ease-out;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+        }
+
+        to {
+            opacity: 1;
+        }
+    }
+
+    @keyframes slideUp {
+        from {
+            opacity: 0;
+            transform: translateY(16px);
+        }
+
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+}
+
+
+/* ----------Phone Number Field---------- */
+.react-tel-input .flag-dropdown.open .selected-flag {
+    border-radius: 8px 0px 0px 8px !important;
+}
+
+.react-tel-input .selected-flag {
+    border-radius: 8px 0px 0px 8px !important;
+    padding-left: 12px !important;
+    width: 41px !important;
+}

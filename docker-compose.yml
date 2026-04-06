@@ -1,0 +1,14 @@
+services:
+  luxury_webpanel:
+    image: goodweeks/goodweeks-luxury-webpanel:${IMAGE_TAG}
+    container_name: luxury_prod_webpanel
+    environment:
+      - PORT=${PORT}
+      - IMAGE_TAG=${IMAGE_TAG}
+    restart: unless-stopped
+    networks:
+      - nginx-network
+
+networks:
+  nginx-network:
+    external: true
