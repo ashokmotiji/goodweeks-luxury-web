@@ -1,28 +1,13 @@
 "use client";
 
-import { forwardRef, useState } from "react";
-import { ArrowDownUp } from "lucide-react";
+import { forwardRef } from "react";
 import HotelCard, { HotelCardProps } from "./HotelCard";
-import Button from "@/components/ui/Button";
-
-// ─── Types ────────────────────────────────────────────────────────────────────
-
-type SortOption = "recommended" | "price_asc" | "price_desc" | "rating";
-
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-  { value: "recommended", label: "Recommended" },
-  { value: "price_asc", label: "Price: Low to High" },
-  { value: "price_desc", label: "Price: High to Low" },
-  { value: "rating", label: "Top Rated" },
-];
 
 interface HotelGridProps {
   hotels: HotelCardProps[];
   loading?: boolean;
   onBook?: (id: string | number) => void;
   className?: string;
-  sortBy?: SortOption;
-  onSortChange?: (sort: SortOption) => void;
 }
 
 // ─── Skeleton ─────────────────────────────────────────────────────────────────
@@ -47,60 +32,10 @@ const HotelCardSkeleton = () => {
   );
 };
 
-// ─── Sort Dropdown ───────────────────────────────────────────────────────────
-
-const SortDropdown = ({
-  sortBy,
-  onSortChange,
-}: {
-  sortBy: SortOption;
-  onSortChange: (sort: SortOption) => void;
-}) => {
-  const [isOpen, setIsOpen] = useState(false);
-
-  return (
-    <div className="relative">
-      <Button
-        onClick={() => setIsOpen((v) => !v)}
-        size="md"
-        icon={<ArrowDownUp size={16} />}
-        className="!flex !items-center !gap-2 !border !border-gray-200 !bg-white !rounded-lg !px-3 !py-2 !text-sm !font-medium !text-gray-700 hover:!border-gray-400 transition-colors"
-      >
-        Sort
-      </Button>
-      {isOpen && (
-        <>
-          <div
-            className="fixed inset-0 z-10"
-            onClick={() => setIsOpen(false)}
-          />
-          <div className="absolute right-0 top-full mt-1 z-20 bg-white border border-gray-200 rounded-xl shadow-lg py-1 w-48">
-            {SORT_OPTIONS.map((opt) => (
-              <button
-                key={opt.value}
-                onClick={() => {
-                  onSortChange(opt.value);
-                  setIsOpen(false);
-                }}
-                className={`w-full text-left px-4 py-2 text-sm hover:bg-gray-50 cursor-pointer ${sortBy === opt.value
-                  ? "font-semibold text-gray-900"
-                  : "text-gray-700"
-                  }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </>
-      )}
-    </div>
-  );
-};
-
 // ─── HotelGrid ────────────────────────────────────────────────────────────────
 
 const HotelGrid = forwardRef<HTMLDivElement, HotelGridProps>(
-  ({ hotels, loading = false, onBook, className = "", sortBy = "recommended", onSortChange }, ref) => {
+  ({ hotels, loading = false, onBook, className = "" }, ref) => {
     if (loading) {
       return (
         <div
@@ -140,15 +75,12 @@ const HotelGrid = forwardRef<HTMLDivElement, HotelGridProps>(
 
     return (
       <div ref={ref} className={className}>
-        {/* Sort bar */}
-        {onSortChange && (
           <div className="flex items-center justify-between mb-4 text-3xl">
             <div>
               <h3>{`${hotels[0]?.location}: ${hotels.length} properties found`}</h3>
             </div>
-            <SortDropdown sortBy={sortBy} onSortChange={onSortChange} />
+           
           </div>
-        )}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {hotels.map((hotel) => (
             <HotelCard key={hotel.id} {...hotel} onBook={onBook} />
@@ -162,4 +94,3 @@ const HotelGrid = forwardRef<HTMLDivElement, HotelGridProps>(
 HotelGrid.displayName = "HotelGrid";
 
 export default HotelGrid;
-export type { SortOption };
