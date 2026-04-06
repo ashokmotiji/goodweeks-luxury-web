@@ -172,15 +172,19 @@ const HotelPageContent = () => {
         refundable: parsedParams?.refundable ?? false,
     }));
     const [isLoading, setIsLoading] = useState(false);
+    const [isLoadingMore, setIsLoadingMore] = useState(false);
     const [hotels, setHotels] = useState<HotelCardProps[]>([]);
+    const [currentPage, setCurrentPage] = useState(1);
+    const [totalPages, setTotalPages] = useState(1);
+    const [totalItems, setTotalItems] = useState(0);
+    const [hasMore, setHasMore] = useState(true);
     const [searchError, setSearchError] = useState<string | null>(null);
     const [maxPrice, setMaxPrice] = useState(500000);
     const hotelGridRef = useRef<HTMLDivElement>(null);
     const [visibleHotelIds, setVisibleHotelIds] = useState<Set<string | number>>(new Set());
-
-    // Track whether current search should include filter parameters in API call
-    // true = include filters (from FilterSidebar), false = exclude filters (from HotelSearch)
     const [includeFiltersInSearch, setIncludeFiltersInSearch] = useState(false);
+    // Ref for infinite scroll sentinel
+    const loadMoreRef = useRef<HTMLDivElement>(null);
 
     // Search bar state — prefilled from URL params
     const [dates, setDates] = useState<DateRange | undefined>(() => {
@@ -252,10 +256,14 @@ const HotelPageContent = () => {
         updateUrlWithFilters(newFilters);
     }, [updateUrlWithFilters]);
 
-    const fetchHotels = async () => {
+    const fetchHotels = useCallback(async (page: number = 1, isLoadMore: boolean = false) => {
         if (!parsedParams) return;
 
-        setIsLoading(true);
+        if (isLoadMore) {
+            setIsLoadingMore(true);
+        } else {
+            setIsLoading(true);
+        }
         setSearchError(null);
 
         try {
@@ -278,6 +286,8 @@ const HotelPageContent = () => {
                 PaxRooms: paxRooms,
                 ResponseTime: 23,
                 IsDetailedResponse: true,
+                page: page,
+                limit: 10,
                 // Only include filter parameters when triggered from FilterSidebar
                 ...(includeFiltersInSearch && {
                     startPrice: filters.priceRange[0],
@@ -341,33 +351,58 @@ const HotelPageContent = () => {
                 const transformed = results.HotelResult.map((hotel) =>
                     transformHotelResult(hotel, parsedParams.city, parsedParams.country)
                 );
-                setHotels(transformed);
+
+                // Append data if loading more, otherwise replace
+                setHotels((prev) => isLoadMore ? [...prev, ...transformed] : transformed);
+                // Update pagination state
+                if (results.pagination) {
+                    setCurrentPage(results.pagination.page);
+                    setTotalPages(results.pagination.totalPages);
+                    setTotalItems(results.pagination.total);
+                    setHasMore(results.pagination.page < results.pagination.totalPages);
+                } else {
+                    // Fallback if pagination not provided
+                    setHasMore(transformed.length === 10);
+                }
 
                 // Dynamic max price for filter slider (capped at 500000)
-                const highest = Math.max(...transformed.map(h => h.pricePerNight));
+                const allHotels = isLoadMore ? [...hotels, ...transformed] : transformed;
+                const highest = Math.max(...allHotels.map(h => h.pricePerNight));
                 const roundedMax = Math.min(Math.ceil(highest / 5000) * 5000, 500000);
                 if (maxPrice < roundedMax) {
                     setFilters(prev => ({ ...prev, priceRange: [0, Math.max(roundedMax, 500000)] }));
                 }
             } else {
-                setHotels([]);
+                if (!isLoadMore) {
+                    setHotels([]);
+                }
+                setHasMore(false);
             }
         } catch (error: any) {
             console.error('Hotel search failed:', error);
             notify('Hotel search failed', error?.message || error?.body?.message || 'Something went wrong. Please try again.');
             const message = error?.message || error?.body?.message || 'Something went wrong. Please try again.';
             setSearchError(message);
-            setHotels([]);
+            // Only clear hotels on initial load error, preserve existing during pagination
+            if (!isLoadMore) {
+                setHotels([]);
+            }
+            setHasMore(false);
         } finally {
-            setIsLoading(false);
+            if (isLoadMore) {
+                setIsLoadingMore(false);
+            } else {
+                setIsLoading(false);
+            }
         }
-    };
+    }, [parsedParams, includeFiltersInSearch, filters, maxPrice, hotels, setSearchId, setStoreSearchParams]);
 
     useEffect(() => {
         if (!hasValidParams) return;
-        // When searchParams change (from HotelSearch), exclude filters from API
         setIncludeFiltersInSearch(false);
-        fetchHotels();
+        setCurrentPage(1);
+        setHasMore(true);
+        fetchHotels(1, false);
     }, [searchParams.toString()]);
 
 
@@ -405,6 +440,32 @@ const HotelPageContent = () => {
 
         return () => observer.disconnect();
     }, [hotels]);
+
+    // ─── Infinite Scroll Intersection Observer ────────────────────────────────
+    useEffect(() => {
+        if (!loadMoreRef.current || !hasMore || isLoadingMore) return;
+
+        const observer = new IntersectionObserver(
+            (entries) => {
+                const [entry] = entries;
+                if (entry.isIntersecting && hasMore && !isLoadingMore && !isLoading) {
+                    const nextPage = currentPage + 1;
+                    if (nextPage <= totalPages) {
+                        fetchHotels(nextPage, true);
+                    }
+                }
+            },
+            {
+                root: null,
+                rootMargin: "100px", // Start loading 100px before reaching the bottom
+                threshold: 0.1,
+            }
+        );
+
+        observer.observe(loadMoreRef.current);
+
+        return () => observer.disconnect();
+    }, [hasMore, isLoadingMore, isLoading, currentPage, totalPages, fetchHotels]);
 
     // Compute visible hotel locations for the map
     const visibleHotelLocations = useMemo(() => {
@@ -603,8 +664,18 @@ const HotelPageContent = () => {
                                 ref={hotelGridRef}
                                 hotels={hotels}
                                 loading={isLoading}
+                                loadingMore={isLoadingMore}
                                 onBook={handleBook}
+                                totalItems={totalItems}
                             />
+                            {/* Infinite scroll sentinel - triggers loading more */}
+                            <div ref={loadMoreRef} className="py-2">
+                                {!hasMore && hotels.length > 0 && (
+                                    <p className="text-sm text-gray-400 text-center py-4">
+                                        Showing all {hotels.length} properties
+                                    </p>
+                                )}
+                            </div>
                         </div>
                     </div>
                 )}
