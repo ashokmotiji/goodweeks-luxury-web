@@ -34,7 +34,7 @@ const MEAL_PLANS = ["All", "WithMeal", "RoomOnly"];
 // ─── Default filter state export ─────────────────────────────────────────────
 
 export const defaultFilters: FilterState = {
-  priceRange: [0, 50000],
+  priceRange: [0, 500000],
   propertyRating: [],
   mealPlan: [],
   refundable: false,
@@ -112,8 +112,7 @@ export const FilterSidebar = ({
   maxPrice: maxPriceProp,
 }: FilterSidebarProps) => {
   const [isOpen, setIsOpen] = useState(false);
-  const pMax = maxPriceProp || 50000;
-
+  const pMax = maxPriceProp || 500000;
   const toggleArrayItem = useCallback(
     (key: keyof FilterState, item: string) => {
       const arr = filters[key] as string[];
@@ -127,6 +126,35 @@ export const FilterSidebar = ({
 
   const isChecked = (key: keyof FilterState, item: string) =>
     (filters[key] as string[]).includes(item);
+
+  // Custom meal plan selection logic
+  const handleMealPlanChange = useCallback((item: string) => {
+    if (item === "All") {
+      // When All is selected, select All, WithMeal, and RoomOnly (all appear checked)
+      onChange({ ...filters, mealPlan: ["All", "WithMeal", "RoomOnly"] });
+    } else {
+      // WithMeal or RoomOnly clicked
+      const hasAll = filters.mealPlan.includes("All");
+      const isCurrentlySelected = filters.mealPlan.includes(item);
+      
+      if (hasAll) {
+        // All was selected, now select only the OTHER option (not the clicked one)
+        // This deselects All and the clicked item, keeping only the alternative
+        const otherOption = item === "WithMeal" ? "RoomOnly" : "WithMeal";
+        onChange({ ...filters, mealPlan: [otherOption] });
+      } else if (isCurrentlySelected) {
+        // Already selected - unselect it
+        onChange({ ...filters, mealPlan: [] });
+      } else {
+        // Not selected - select only this one (mutually exclusive)
+        onChange({ ...filters, mealPlan: [item] });
+      }
+    }
+  }, [filters, onChange]);
+
+  const isMealPlanChecked = (item: string) => {
+    return filters.mealPlan.includes(item);
+  };
 
   const handleClear = () => onChange(defaultFilters);
 
@@ -192,8 +220,8 @@ export const FilterSidebar = ({
               <CheckboxItem
                 key={item}
                 label={item}
-                checked={isChecked("mealPlan", item)}
-                onChange={() => toggleArrayItem("mealPlan", item)}
+                checked={isMealPlanChecked(item)}
+                onChange={() => handleMealPlanChange(item)}
               />
             ))}
           </div>

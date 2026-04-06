@@ -17,40 +17,10 @@ import { GuestCounts, Room } from "@/components/form/GuestSection";
 import { searchHotels } from "@/features/hotel/services/search.service";
 import { SearchRequest, HotelResultItem } from "@/features/hotel/types/search.types";
 import { useSearchStore } from "@/features/hotel/store/search.store";
-import Button from "@/components/ui/Button";
 import GoogleMap from "@/components/ui/GoogleMap";
-import type { SortOption } from "@/features/hotel/components/HotelGrid";
 import notify from "@/components/toastnotification/Notify";
 import { formatDateForISO } from "@/lib/helpers";
 import HotelEmptyPage from "@/components/emptypage/HotelEmptyPage";
-
-// ─── Sort options ─────────────────────────────────────────────────────────────
-
-const SORT_OPTIONS: { value: SortOption; label: string }[] = [
-    { value: "recommended", label: "Recommended" },
-    { value: "price_asc", label: "Price: Low to High" },
-    { value: "price_desc", label: "Price: High to Low" },
-    { value: "rating", label: "Top Rated" },
-];
-// ─── Param validation ─────────────────────────────────────────────────────────
-
-// interface SearchParams {
-//     city?: string;
-//     country?: string;
-//     checkIn?: string;
-//     checkOut?: string;
-//     adults?: string;
-//     children?: string;
-//     childrenAges?: string;
-//     rooms?: string;
-//     roomsData?: string;
-//     hotelCode?: string;
-//     priceMin?: string;
-//     priceMax?: string;
-//     starRating?: string;
-//     mealPlan?: string;
-//     refundable?: string;
-// }
 
 interface ParsedSearchParams {
     name: string;
@@ -133,7 +103,7 @@ export const parseSearchParams = (params: URLSearchParams): ParsedSearchParams |
         rooms: rooms,
         hotelCode: params.get('hotelCode') || undefined,
         priceMin: parseInt(params.get('priceMin') || '0', 10),
-        priceMax: parseInt(params.get('priceMax') || '50000', 10),
+        priceMax: parseInt(params.get('priceMax') || '500000', 10),
         starRating: params.get('starRating') || undefined,
         mealPlan: params.get('mealPlan') || undefined,
         refundable: params.get('refundable') === 'true',
@@ -196,18 +166,21 @@ const HotelPageContent = () => {
 
     // ─── State ────────────────────────────────────────────────────────────────
     const [filters, setFilters] = useState<FilterState>(() => ({
-        priceRange: [parsedParams?.priceMin ?? 0, parsedParams?.priceMax ?? 50000] as [number, number],
+        priceRange: [parsedParams?.priceMin ?? 0, parsedParams?.priceMax ?? 500000] as [number, number],
         propertyRating: parsedParams?.starRating ? [parsedParams.starRating] : [],
         mealPlan: parsedParams?.mealPlan ? [parsedParams.mealPlan] : [],
         refundable: parsedParams?.refundable ?? false,
     }));
-    const [sortBy, setSortBy] = useState<SortOption>("recommended");
     const [isLoading, setIsLoading] = useState(false);
     const [hotels, setHotels] = useState<HotelCardProps[]>([]);
     const [searchError, setSearchError] = useState<string | null>(null);
-    const [maxPrice, setMaxPrice] = useState(50000);
+    const [maxPrice, setMaxPrice] = useState(500000);
     const hotelGridRef = useRef<HTMLDivElement>(null);
     const [visibleHotelIds, setVisibleHotelIds] = useState<Set<string | number>>(new Set());
+
+    // Track whether current search should include filter parameters in API call
+    // true = include filters (from FilterSidebar), false = exclude filters (from HotelSearch)
+    const [includeFiltersInSearch, setIncludeFiltersInSearch] = useState(false);
 
     // Search bar state — prefilled from URL params
     const [dates, setDates] = useState<DateRange | undefined>(() => {
@@ -249,7 +222,11 @@ const HotelPageContent = () => {
         params.set('priceMax', String(newFilters.priceRange[1]));
 
         if (newFilters.propertyRating.length > 0) {
-            params.set('starRating', newFilters.propertyRating[0]);
+            // Convert star labels (e.g., "3 star") to numbers and join with commas
+            const starRatings = newFilters.propertyRating
+                .map(r => r.split(' ')[0]) // Extract number from "3 star"
+                .join(',');
+            params.set('starRating', starRatings);
         } else {
             params.delete('starRating');
         }
@@ -271,6 +248,7 @@ const HotelPageContent = () => {
 
     const handleFilterChange = useCallback((newFilters: FilterState) => {
         setFilters(newFilters);
+        setIncludeFiltersInSearch(true); // Mark that filters should be included
         updateUrlWithFilters(newFilters);
     }, [updateUrlWithFilters]);
 
@@ -300,16 +278,33 @@ const HotelPageContent = () => {
                 PaxRooms: paxRooms,
                 ResponseTime: 23,
                 IsDetailedResponse: true,
-                startPrice: filters.priceRange[0],
-                endPrice: filters.priceRange[1],
-                starRating: filters.propertyRating.length > 0
-                    ? filters.propertyRating[0].split(' ')[0] + '.0'
-                    : undefined,
-                Filters: {
-                    Refundable: filters.refundable,
-                    NoOfRooms: parsedParams.rooms.length,
-                    MealType: filters.mealPlan.length > 0 ? filters.mealPlan[0] : "All"
-                }
+                // Only include filter parameters when triggered from FilterSidebar
+                ...(includeFiltersInSearch && {
+                    startPrice: filters.priceRange[0],
+                    endPrice: filters.priceRange[1],
+                    starRating: filters.propertyRating.length > 0
+                        ? filters.propertyRating
+                            .map(r => r.split(' ')[0]) // Extract number from "3 star", etc.
+                            .join(',')
+                        : undefined,
+                    Filters: {
+                        Refundable: filters.refundable,
+                        NoOfRooms: 0,
+                        MealType: (() => {
+                            // Check if "All" is explicitly selected (stored internally as all three values)
+                            const hasAll = filters.mealPlan.includes("All");
+                            const hasWithMeal = filters.mealPlan.includes("WithMeal");
+                            const hasRoomOnly = filters.mealPlan.includes("RoomOnly");
+                            // If All is selected, send "All"
+                            if (hasAll) return "All";
+                            // If only one is selected, send that specific value
+                            if (hasWithMeal && !hasRoomOnly) return "WithMeal";
+                            if (hasRoomOnly && !hasWithMeal) return "RoomOnly";
+                            // If both specific options selected without All, or nothing selected, default to All
+                            return "All";
+                        })()
+                    }
+                })
             };
 
             // Handle selected location from HotelSearch
@@ -348,12 +343,11 @@ const HotelPageContent = () => {
                 );
                 setHotels(transformed);
 
-                // Dynamic max price for filter slider
+                // Dynamic max price for filter slider (capped at 500000)
                 const highest = Math.max(...transformed.map(h => h.pricePerNight));
-                const roundedMax = Math.ceil(highest / 5000) * 5000;
+                const roundedMax = Math.min(Math.ceil(highest / 5000) * 5000, 500000);
                 if (maxPrice < roundedMax) {
-                    setMaxPrice(Math.max(roundedMax, 10000));
-                    setFilters(prev => ({ ...prev, priceRange: [0, Math.max(roundedMax, 10000)] }));
+                    setFilters(prev => ({ ...prev, priceRange: [0, Math.max(roundedMax, 500000)] }));
                 }
             } else {
                 setHotels([]);
@@ -371,33 +365,15 @@ const HotelPageContent = () => {
 
     useEffect(() => {
         if (!hasValidParams) return;
+        // When searchParams change (from HotelSearch), exclude filters from API
+        setIncludeFiltersInSearch(false);
         fetchHotels();
     }, [searchParams.toString()]);
 
-    // ─── Client-side filtering + sorting ──────────────────────────────────────
-    const filteredHotels = useMemo(() => {
-        let results = hotels.filter(
-            (h) => h.pricePerNight >= filters.priceRange[0] && h.pricePerNight <= filters.priceRange[1]
-        );
-
-        switch (sortBy) {
-            case "price_asc":
-                results = [...results].sort((a, b) => a.pricePerNight - b.pricePerNight);
-                break;
-            case "price_desc":
-                results = [...results].sort((a, b) => b.pricePerNight - a.pricePerNight);
-                break;
-            case "rating":
-                results = [...results].sort((a, b) => b.rating - a.rating);
-                break;
-        }
-
-        return results;
-    }, [hotels, filters, sortBy]);
 
     // ─── Intersection Observer for visible hotels ─────────────────────────────
     useEffect(() => {
-        if (!hotelGridRef.current || filteredHotels.length === 0) return;
+        if (!hotelGridRef.current || hotels.length === 0) return;
 
         const observer = new IntersectionObserver(
             (entries) => {
@@ -428,11 +404,11 @@ const HotelPageContent = () => {
         hotelCards.forEach((card) => observer.observe(card));
 
         return () => observer.disconnect();
-    }, [filteredHotels]);
+    }, [hotels]);
 
     // Compute visible hotel locations for the map
     const visibleHotelLocations = useMemo(() => {
-        return filteredHotels
+        return hotels
             .filter((hotel) => visibleHotelIds.has(hotel.id))
             .filter((hotel) => hotel.latitude !== undefined && hotel.longitude !== undefined)
             .map((hotel) => ({
@@ -440,7 +416,7 @@ const HotelPageContent = () => {
                 lng: hotel.longitude!,
                 title: hotel.name,
             }));
-    }, [filteredHotels, visibleHotelIds]);
+    }, [hotels, visibleHotelIds]);
 
     const handleBook = (id: string | number) => {
         router.push(`/hotel/${id}`);
@@ -625,18 +601,16 @@ const HotelPageContent = () => {
                         <div className="flex-1 min-w-0">
                             <HotelGrid
                                 ref={hotelGridRef}
-                                hotels={filteredHotels}
+                                hotels={hotels}
                                 loading={isLoading}
                                 onBook={handleBook}
-                                sortBy={sortBy}
-                                onSortChange={setSortBy}
                             />
                         </div>
                     </div>
                 )}
 
                 {/* Empty State - Show when no hotels found */}
-                {!isLoading && !searchError && filteredHotels.length === 0 && hasValidParams && (
+                {!isLoading && !searchError && hotels.length === 0 && hasValidParams && (
                     <div className="flex justify-center items-center py-12">
                         <HotelEmptyPage
                             illustration={
