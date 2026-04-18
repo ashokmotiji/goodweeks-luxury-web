@@ -5,88 +5,120 @@ on:
     branches:
       - main
       - staging
-      - development
+
+concurrency:
+  group: luxury-web-${{ github.ref_name }}
+  cancel-in-progress: false
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    environment: ${{ github.ref == 'refs/heads/main' && 'production' || 'staging' }}
+  deploy-production:
+    if: github.ref == 'refs/heads/main'
+    runs-on: [self-hosted, env-production, app-webpanel, project-luxury]
+    environment: production
+    timeout-minutes: 20
 
     steps:
-      - name: Checkout Code
-        uses: actions/checkout@v3
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-      - name: Docker Login
+      - name: Docker login
         run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
-      - name: Build & Push Image
+      - name: Pull cache image
+        run: docker pull goodweeks/goodweeks-luxury-webpanel:prod-cache || true
+
+      - name: Build image
         run: |
-          SHORT_SHA=$(echo $GITHUB_SHA | cut -c1-7)
-
-          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
-            ENV_TAG=prod
-          elif [ "${{ github.ref }}" = "refs/heads/staging" ]; then
-            ENV_TAG=staging
-          elif [ "${{ github.ref }}" = "refs/heads/development" ]; then
-            ENV_TAG=development
-          fi
-
-          IMAGE=goodweeks/goodweeks-luxury-webpanel
-
-          echo "Building image with tags: $SHORT_SHA and $ENV_TAG"
-
           docker build \
+            --cache-from goodweeks/goodweeks-luxury-webpanel:prod-cache \
             --build-arg NEXT_PUBLIC_API_URL="${{ vars.NEXT_PUBLIC_API_URL }}" \
             --build-arg NEXT_PUBLIC_SITE_URL="${{ vars.NEXT_PUBLIC_SITE_URL }}" \
             --build-arg NEXT_PUBLIC_SITE_NAME="${{ vars.NEXT_PUBLIC_SITE_NAME }}" \
             --build-arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="${{ vars.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}" \
-            -t $IMAGE:$SHORT_SHA \
-            -t $IMAGE:$ENV_TAG \
+            -t goodweeks/goodweeks-luxury-webpanel:prod \
+            -t goodweeks/goodweeks-luxury-webpanel:prod-cache \
             .
 
-          docker push $IMAGE:$SHORT_SHA
-          docker push $IMAGE:$ENV_TAG
+      - name: Push cache to registry
+        run: docker push goodweeks/goodweeks-luxury-webpanel:prod-cache
+
+      - name: Deploy
+        run: |
+          cd /home/ubuntu/04-luxury-web-prod
+          docker compose up -d
+
+      - name: Verify container healthy
+        run: |
+          echo "Waiting for container to become healthy..."
+          for i in $(seq 1 18); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' luxury_prod_webpanel 2>/dev/null || echo "missing")
+            echo "  attempt $i: $STATUS"
+            if [ "$STATUS" = "healthy" ]; then
+              echo "Container is healthy ✓"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Container did not become healthy in time"
+          docker logs luxury_prod_webpanel --tail 50
+          exit 1
+
+      - name: Cleanup old images
+        if: always()
+        run: docker image prune -f
 
   deploy-staging:
-    needs: build
     if: github.ref == 'refs/heads/staging'
     runs-on: [self-hosted, env-staging, app-webpanel, project-luxury]
-    environment: staging 
+    environment: staging
+    timeout-minutes: 20
 
     steps:
-    - name: Docker Login      
-      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      - name: Checkout code
+        uses: actions/checkout@v4
 
-    - name: Deploy to Staging
-      run: |
-        cd /home/ubuntu/06-luxury-web-stag
-        docker pull goodweeks/goodweeks-luxury-webpanel:staging
-        IMAGE_TAG=staging docker compose -f docker-compose.yml up -d
+      - name: Docker login
+        run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
 
-    - name: Verify Deployment
-      run: |
-        sleep 10
-        docker compose -f /home/ubuntu/06-luxury-web-stag/docker-compose.yml ps
-        echo "Staging deployment complete ✓"
+      - name: Pull cache image
+        run: docker pull goodweeks/goodweeks-luxury-webpanel:staging-cache || true
 
-  deploy-production:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: [self-hosted, env-production, app-webpanel, project-luxury]
-    environment: production
+      - name: Build image
+        run: |
+          docker build \
+            --cache-from goodweeks/goodweeks-luxury-webpanel:staging-cache \
+            --build-arg NEXT_PUBLIC_API_URL="${{ vars.NEXT_PUBLIC_API_URL }}" \
+            --build-arg NEXT_PUBLIC_SITE_URL="${{ vars.NEXT_PUBLIC_SITE_URL }}" \
+            --build-arg NEXT_PUBLIC_SITE_NAME="${{ vars.NEXT_PUBLIC_SITE_NAME }}" \
+            --build-arg NEXT_PUBLIC_GOOGLE_MAPS_API_KEY="${{ vars.NEXT_PUBLIC_GOOGLE_MAPS_API_KEY }}" \
+            -t goodweeks/goodweeks-luxury-webpanel:staging \
+            -t goodweeks/goodweeks-luxury-webpanel:staging-cache \
+            .
 
-    steps:
-    - name: Docker Login
-      run: echo "${{ secrets.DOCKER_PASSWORD }}" | docker login -u "${{ secrets.DOCKER_USERNAME }}" --password-stdin
+      - name: Push cache to registry
+        run: docker push goodweeks/goodweeks-luxury-webpanel:staging-cache
 
-    - name: Deploy to Production
-      run: |
-        cd /home/ubuntu/04-luxury-web-prod
-        docker pull goodweeks/goodweeks-luxury-webpanel:prod
-        IMAGE_TAG=prod docker compose -f docker-compose.yml up -d
+      - name: Deploy
+        run: |
+          cd /home/ubuntu/06-luxury-web-stag
+          docker compose up -d
 
-    - name: Verify Deployment
-      run: |
-        sleep 10
-        docker compose -f /home/ubuntu/04-luxury-web-prod/docker-compose.yml ps
-        echo "Production deployment complete ✓"
+      - name: Verify container healthy
+        run: |
+          echo "Waiting for container to become healthy..."
+          for i in $(seq 1 18); do
+            STATUS=$(docker inspect --format='{{.State.Health.Status}}' luxury_stag_webpanel 2>/dev/null || echo "missing")
+            echo "  attempt $i: $STATUS"
+            if [ "$STATUS" = "healthy" ]; then
+              echo "Container is healthy ✓"
+              exit 0
+            fi
+            sleep 10
+          done
+          echo "Container did not become healthy in time"
+          docker logs luxury_stag_webpanel --tail 50
+          exit 1
+
+      - name: Cleanup old images
+        if: always()
+        run: docker image prune -f
